@@ -7,7 +7,7 @@ import { SITE_URL } from '../config';
 import { Viewer, VIEW_DIR, type View } from '../viewer/viewer';
 import { SearchBox } from './search';
 import { zhDisplay, zhLangAttr, isZh, toHant } from './zh';
-import { locationText, boneZh, mmToInch } from './bone';
+import { locationText, boneZh, mmToCun } from './bone';
 
 const $ = <T extends HTMLElement>(sel: string, root: ParentNode = document) => root.querySelector(sel) as T;
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
@@ -15,6 +15,15 @@ const fmt = (v: number) => v.toFixed(2);
 const mobile = () => matchMedia('(max-width: 760px)').matches;
 const coarse = () => matchMedia('(pointer: coarse)').matches;
 const AUTO_SKIN = 0.32;
+
+// 分區英文短標（資料欄 region 為完整英文片語，UI 用精簡寫）
+const REGION_EN: Record<string, string> = {
+  'head and face': 'Head & face',
+  'chest and abdomen': 'Chest & abdomen',
+  'back': 'Back',
+  'upper limb': 'Upper limb',
+  'lower limb': 'Lower limb',
+};
 
 export function isDark() {
   const th = document.documentElement.dataset.theme;
@@ -47,6 +56,8 @@ export class Explorer {
   private isolate: string | null = null;
   private hoverMer: string | null = null;
   private show = { points: true, lines: true, rulers: false };
+  private region: string | null = null;
+  private autoZoom = true;
   private autoSkin = false;
   private ui = $<HTMLElement>('#ui');
   private card!: HTMLElement;
@@ -77,6 +88,10 @@ export class Explorer {
       `<span class="bar" hidden><span></span></span></label>${l.id === 'skin' ? `<div class="slider"><span data-t="skinOpacity"></span><output>100%</output><input type="range" min="0" max="100" value="100" step="1" data-t-aria="skinOpacity"></div>` : ''}</li>`).join('');
     const merRows = MERIDIANS.map((m) => `<li><button type="button" data-mer="${m.code}" aria-pressed="false"><span class="dot" style="background:${m.color}"></span>` +
       `<span class="mc">${m.code}</span><span class="mn" data-mname="${m.code}"></span><span class="mk">${counts.get(m.code) || 0}</span></button></li>`).join('');
+    // 骨度分寸分區（依資料出現順序去重）
+    const regionCodes: string[] = [];
+    for (const r of this.atlas.rulers.rulers) if (!regionCodes.includes(r.region)) regionCodes.push(r.region);
+    const regionRows = regionCodes.map((c) => `<button type="button" class="rbtn" data-region="${esc(c)}" aria-pressed="false"></button>`).join('');
     this.ui.innerHTML = `
       <aside class="panel" id="panel" aria-label="Controls">
         <div class="panel-head"><b data-t="controls"></b><button type="button" class="icon-btn" data-close-panel data-t-aria="close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -86,6 +101,13 @@ export class Explorer {
           <li><label class="toggle" data-ov="points"><span class="sw" style="background:conic-gradient(${MERIDIANS.map((m, i) => `${m.color} ${i * 25.7}deg ${(i + 1) * 25.7}deg`).join(',')});border-radius:50%"></span><span data-t="points"></span><span class="st"></span><input type="checkbox" checked><span class="knob"></span></label></li>
           <li><label class="toggle" data-ov="lines"><span class="sw" style="background:linear-gradient(90deg,#d9648a,#3d8fd6,#1e9aa0);height:3px;border-radius:2px;box-shadow:none"></span><span data-t="lines"></span><span class="st"></span><input type="checkbox" checked><span class="knob"></span></label></li>
           <li><label class="toggle" data-ov="rulers"><span class="sw" style="background:repeating-linear-gradient(90deg,var(--ink) 0 3px,transparent 3px 5px);height:2px;box-shadow:none;border-radius:0"></span><span data-t="rulers"></span><span class="st"></span><input type="checkbox"><span class="knob"></span></label></li>
+          <li class="rwrap" hidden>
+            <div class="rbtns" role="group">
+              <button type="button" class="rbtn" data-region="" aria-pressed="true" data-t="regionAll"></button>
+              ${regionRows}
+            </div>
+            <label class="toggle azwrap"><input type="checkbox" class="az" checked><span data-t="autoZoom"></span></label>
+          </li>
         </ul></section>
       </aside>
       <section class="card" id="card" aria-live="polite" hidden></section>
@@ -150,6 +172,20 @@ export class Explorer {
       box.addEventListener('change', () => { this.show[k] = box.checked; this.refresh(); });
     });
 
+    // 骨度分寸分區按鈕
+    this.panel.querySelectorAll<HTMLButtonElement>('.rbtn').forEach((b) => b.addEventListener('click', () => {
+      this.region = b.dataset.region || null;
+      if (!this.show.rulers) {
+        this.show.rulers = true;
+        $<HTMLInputElement>('[data-ov="rulers"] input', this.panel).checked = true;
+      }
+      this.applyRegion();
+      this.refresh();
+    }));
+    $<HTMLInputElement>('.az', this.panel).addEventListener('change', (e) => {
+      this.autoZoom = (e.target as HTMLInputElement).checked;
+    });
+
     // views
     this.ui.querySelectorAll<HTMLElement>('[data-view]').forEach((b) => b.addEventListener('click', () => {
       this.v.setView(b.dataset.view as View);
@@ -173,7 +209,28 @@ export class Explorer {
     document.querySelectorAll<HTMLButtonElement>('[data-set-lang]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.setLang === lang)));
     const tb = $('#theme-btn'); tb.title = t().theme; tb.setAttribute('aria-label', t().theme);
     if (this.sel) this.renderCard();
+    this.relabelRegions();
     this.buildRulerLabels();
+  }
+
+  /** 分區按鈕文字依語言填入；「全部」按鈕走 data-t 機制不在此處理。 */
+  private relabelRegions() {
+    const lang = getLang();
+    this.panel.querySelectorAll<HTMLButtonElement>('.rbtn[data-region]').forEach((b) => {
+      const code = b.dataset.region;
+      if (!code) return;
+      if (lang === 'en') { b.textContent = REGION_EN[code] || code; return; }
+      const r = this.atlas.rulers.rulers.find((x) => x.region === code)!;
+      b.textContent = lang === 'zh-Hant' ? toHant(r.region_zh) : r.region_zh;
+    });
+  }
+
+  /** 套用分區篩選與按鈕 pressed 狀態，並依設定飛去放大。 */
+  private applyRegion() {
+    this.v.rulers.setRegion(this.region);
+    this.panel.querySelectorAll<HTMLButtonElement>('.rbtn').forEach((b) =>
+      b.setAttribute('aria-pressed', String((b.dataset.region || null) === this.region)));
+    if (this.autoZoom && this.region) this.v.focusRegion(this.region);
   }
 
   // ------------------------------------------------------------------ state -> scene
@@ -197,6 +254,8 @@ export class Explorer {
     }
     this.v.rulers.group.visible = this.show.rulers;
     this.labels.hidden = !this.show.rulers;
+    $('.rwrap', this.panel).hidden = !this.show.rulers;
+    this.v.rulers.setRegion(this.region);
     const mlist = $('.mlist', this.panel);
     mlist.classList.toggle('isolating', !!this.isolate);
     mlist.querySelectorAll<HTMLElement>('button[data-mer]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mer === this.isolate)));
@@ -281,7 +340,7 @@ export class Explorer {
       <dl>
         <dt>${esc(s.side)}</dt><dd>${p.side === 'M' ? esc(s.side_M) : esc(p.side === 'L' ? s.side_L : s.side_R)}${mirror ? ` <button type="button" class="mini" data-act="mirror">${esc(s.mirror)} →</button>` : ''}</dd>
         <dt>${esc(s.nearestBone)}</dt><dd title="${esc(p.nearest_bone)}">${isZh(lang) ? esc(boneZh(p.nearest_bone)) : esc(bone.name) + esc(boneSide)}</dd>
-        <dt>${esc(s.boneDistance)}</dt><dd><span class="tnum">${mmToInch(p.bone_distance_mm)} ${lang === 'en' ? 'in' : '吋'}</span><span class="sub">${esc(s.boneNote)}</span></dd>
+        <dt>${esc(s.boneDistance)}</dt><dd><span class="tnum">${mmToCun(p.bone_distance_mm)} ${lang === 'en' ? 'cun' : '寸'}</span><span class="sub">${esc(s.boneNote)}</span></dd>
         <dt>${esc(s.locTitle)}</dt><dd>${esc(locationText(p.nearest_bone, p.bone_distance_mm, lang))}</dd>
       </dl>
       ${lifted ? `<p class="card-note"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8v.01"/></svg>${esc(s.lifted)}</p>` : ''}
@@ -403,7 +462,9 @@ export class Explorer {
     if (this.show.rulers) {
       const camDir = new THREE.Vector3(); this.v.camera.getWorldDirection(camDir);
       for (const L of this.v.rulers.labels) {
-        const s = this.v.project(L.mid); if (!L.el) continue;
+        if (!L.el) continue;
+        if (!this.v.rulers.isRulerVisible(L.ruler.id)) { L.el.style.display = 'none'; continue; }
+        const s = this.v.project(L.mid);
         if (!s) { L.el.style.display = 'none'; continue; }
         L.el.style.display = '';
         L.el.style.transform = `translate(${s.x.toFixed(1)}px, ${s.y.toFixed(1)}px) translate(-50%, -50%)`;

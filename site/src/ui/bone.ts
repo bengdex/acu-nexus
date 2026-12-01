@@ -73,16 +73,20 @@ export function boneZh(en: string): string {
   return core + (side ? `（${side === 'L' ? '左' : '右'}）` : '');
 }
 
-/** mm 轉吋（1 吋 = 25.4 mm），保留兩位小數。 */
-export const mmToInch = (mm: number) => (mm / 25.4).toFixed(2);
+/**
+ * 模型標準同身寸：由上肢長骨骨度分寸校正（前臂 12 寸、上臂 9 寸，實測每寸約 21.5 mm）。
+ * 同身寸為比例單位，此單一尺度用於把模型中的參考物直線距離折算為 cun。
+ */
+export const MM_PER_CUN = 21.5;
+export const mmToCun = (mm: number) => (mm / MM_PER_CUN).toFixed(1);
 
-/** 定位句：依語言回傳；參考物距離以吋為單位，固定聲明非進針深度。 */
+/** 定位句：依語言回傳；參考物距離以同身寸（cun）為單位，固定聲明非進針深度。 */
 export function locationText(en: string, distMm: number, lang: string): string {
-  const inch = mmToInch(distMm);
+  const cun = mmToCun(distMm);
   if (lang === 'en') {
     const { name } = boneName(en);
-    return `${inch} in from the ${name} (straight-line distance in this model, not a needling depth)`;
+    return `${cun} cun from the ${name} (straight-line distance in this model, not a needling depth)`;
   }
-  const zh = `距${boneZh(en)} ${inch} 吋（模型中的直线几何距离，非进针深度）`;
+  const zh = `距${boneZh(en)} ${cun} 寸（模型中的直线几何距离，非进针深度）`;
   return lang === 'zh-Hant' ? toHant(zh) : zh;
 }

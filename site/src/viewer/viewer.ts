@@ -258,6 +258,31 @@ export class Viewer {
     this.flyTo(pos, pos.clone().addScaledVector(dir, distance), animate);
   }
 
+  // 飛到某一骨度分寸分區：用該區端點算包圍盒，沿用目前視角方向把該部位框滿
+  focusRegion(region: string, animate = true) {
+    const box = new THREE.Box3();
+    let n = 0;
+    for (const r of this.atlas.rulers.rulers) {
+      if (r.region !== region) continue;
+      for (const inst of r.instances) {
+        box.expandByPoint(new THREE.Vector3(...inst.a));
+        box.expandByPoint(new THREE.Vector3(...inst.b));
+        n++;
+      }
+    }
+    if (!n) return;
+    const center = box.getCenter(new THREE.Vector3());
+    const size = box.getSize(new THREE.Vector3());
+    const vfov = THREE.MathUtils.degToRad(this.camera.fov);
+    const margin = 1.3;
+    const fitH = size.y * margin / 2 / Math.tan(vfov / 2);
+    const fitW = size.x * margin / 2 / (Math.tan(vfov / 2) * Math.max(this.camera.aspect, 0.2));
+    const dist = Math.max(fitH, fitW, 240);
+    const base = this.controls?.target || BODY_CENTER;
+    const dir = this.camera.position.clone().sub(base).normalize();
+    this.flyTo(center, center.clone().addScaledVector(dir, dist), animate);
+  }
+
   pointPosition(i: number) { return new THREE.Vector3().fromArray(this.liftOn ? this.liftPos : this.rawPos, i * 3); }
 
   private updateLift() {
@@ -304,7 +329,7 @@ export class Viewer {
       if (lw !== this.lastLw) { this.lastLw = lw; this.lines.setWidth(lw); }
     }
     this.points.setView(this.camera, { w: this.width * this.dpr, h: this.height * this.dpr });
-    this.rulers.ends.setView(this.camera, { w: this.width * this.dpr, h: this.height * this.dpr });
+    this.rulers.setEndsView(this.camera, { w: this.width * this.dpr, h: this.height * this.dpr });
     (this.backdrop.material as THREE.ShaderMaterial).uniforms.uRes.value.set(this.width * this.dpr, this.height * this.dpr);
     this.renderer.setRenderTarget(null);
     this.renderer.setViewport(0, 0, this.width, this.height);
