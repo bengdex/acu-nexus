@@ -56,9 +56,11 @@ body {
   margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.6 var(--sans);
   font-feature-settings: "kern"; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
 }
-[data-l="zh"] { display: none !important; }
+[data-l="zh"], [data-l="zh-Hant"] { display: none !important; }
 html[data-lang="zh"] [data-l="zh"] { display: revert !important; }
-html[data-lang="zh"] [data-l="en"] { display: none !important; }
+html[data-lang="zh"] [data-l="en"], html[data-lang="zh"] [data-l="zh-Hant"] { display: none !important; }
+html[data-lang="zh-Hant"] [data-l="zh-Hant"] { display: revert !important; }
+html[data-lang="zh-Hant"] [data-l="en"], html[data-lang="zh-Hant"] [data-l="zh"] { display: none !important; }
 a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 2px; }
 a:hover { color: var(--accent-2); }
 code, kbd, pre { font-family: var(--mono); font-size: 0.9em; }

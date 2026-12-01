@@ -1,6 +1,9 @@
 // Interface strings of the explorer. The static page text lives in index.html in both languages
 // (elements marked data-l="en" / data-l="zh"; CSS shows one set).
-export type Lang = 'en' | 'zh';
+// 第三語言 zh-Hant（繁）由 zh 簡體表經反向字表自動轉換，不另維護一份翻譯。
+import { toHant } from './ui/zh';
+
+export type Lang = 'en' | 'zh' | 'zh-Hant';
 
 const S = {
   en: {
@@ -74,6 +77,12 @@ const S = {
 };
 export type Strings = typeof S.en;
 
+// 由簡體表反向轉繁；函數型字串（帶參數）原樣保留。
+const zhHant = Object.fromEntries(
+  Object.entries(S.zh).map(([k, v]) => [k, typeof v === 'function' ? v : toHant(String(v))]),
+) as Strings;
+const STR: Record<Lang, Strings> = { en: S.en, zh: S.zh, 'zh-Hant': zhHant };
+
 let lang: Lang = 'en';
 const listeners = new Set<(l: Lang) => void>();
 
@@ -81,17 +90,43 @@ export function initLang(): Lang {
   const q = new URLSearchParams(location.search).get('lang');
   let saved: string | null = null;
   try { saved = localStorage.getItem('acu361.lang'); } catch { /* storage unavailable */ }
-  const pick = q === 'zh' || q === 'en' ? q : saved === 'zh' || saved === 'en' ? saved : 'en';
+  const pick = q === 'zh' || q === 'en' || q === 'zh-Hant' ? q
+    : saved === 'zh' || saved === 'en' || saved === 'zh-Hant' ? saved : 'en';
   setLang(pick as Lang, false);
+  injectHantStatic();
   return lang;
 }
+
 export function setLang(l: Lang, persist = true) {
   lang = l;
-  document.documentElement.lang = l === 'zh' ? 'zh-Hans' : 'en';
+  document.documentElement.lang = l === 'zh' ? 'zh-Hans' : l === 'zh-Hant' ? 'zh-Hant' : 'en';
   document.documentElement.dataset.lang = l;
   if (persist) { try { localStorage.setItem('acu361.lang', l); } catch { /* storage unavailable */ } }
   for (const f of listeners) f(l);
 }
 export const getLang = () => lang;
-export const t = (): Strings => S[lang] as Strings;
+export const t = (): Strings => STR[lang];
 export const onLang = (f: (l: Lang) => void) => { listeners.add(f); };
+
+/** 遞迴把元素內文字節點轉繁，保留 <code>/<a> 等巢狀標籤與屬性。 */
+function convertTree(node: HTMLElement) {
+  node.childNodes.forEach((child) => {
+    if (child.nodeType === Node.TEXT_NODE) {
+      if (child.textContent) child.textContent = toHant(child.textContent);
+    } else if (child.nodeType === Node.ELEMENT_NODE) {
+      convertTree(child as HTMLElement);
+    }
+  });
+}
+
+/** 為 HTML 中每一對 [data-l="zh"] 補一個 [data-l="zh-Hant"] 節點，文本由簡體轉繁。 */
+export function injectHantStatic() {
+  document.querySelectorAll<HTMLElement>('[data-l="zh"]').forEach((el) => {
+    const parent = el.parentElement; if (!parent) return;
+    if (parent.querySelector('[data-l="zh-Hant"]')) return;
+    const h = el.cloneNode(true) as HTMLElement;
+    h.setAttribute('data-l', 'zh-Hant');
+    convertTree(h);
+    el.after(h);
+  });
+}

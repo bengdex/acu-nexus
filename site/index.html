@@ -36,9 +36,10 @@
     var d = document.documentElement, q = new URLSearchParams(location.search), th = null, lg = null;
     try { th = localStorage.getItem('acu361.theme'); lg = localStorage.getItem('acu361.lang'); } catch (e) {}
     if (q.get('theme') === 'dark' || q.get('theme') === 'light') th = q.get('theme');
-    if (q.get('lang') === 'zh' || q.get('lang') === 'en') lg = q.get('lang');
+    if (q.get('lang') === 'zh' || q.get('lang') === 'en' || q.get('lang') === 'zh-Hant') lg = q.get('lang');
     if (th === 'dark' || th === 'light') d.setAttribute('data-theme', th);
     if (lg === 'zh') { d.setAttribute('data-lang', 'zh'); d.lang = 'zh-Hans'; }
+    if (lg === 'zh-Hant') { d.setAttribute('data-lang', 'zh-Hant'); d.lang = 'zh-Hant'; }
     if (q.has('figure')) d.setAttribute('data-figure', q.get('figure'));
   })();
 </script>
@@ -57,7 +58,8 @@
     <a class="top-link" href="#about"><span data-l="en">About</span><span data-l="zh">项目说明</span></a>
     <div class="seg lang-seg" role="group" aria-label="Language">
       <button type="button" data-set-lang="en" aria-pressed="true">EN</button>
-      <button type="button" data-set-lang="zh" aria-pressed="false" lang="zh-Hans">中文</button>
+      <button type="button" data-set-lang="zh" aria-pressed="false" lang="zh-Hans">簡</button>
+      <button type="button" data-set-lang="zh-Hant" aria-pressed="false" lang="zh-Hant">繁</button>
     </div>
     <button type="button" class="icon-btn" id="theme-btn" aria-label="Switch colour theme" title="Switch colour theme">
       <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>
