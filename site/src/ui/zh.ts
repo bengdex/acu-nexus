@@ -45,13 +45,18 @@ const S2T_EXTRA: Record<string, string> = {
   统: '統', 问: '問', 误: '誤', 汉: '漢', 义: '義', 属: '屬', 质: '質',
   没: '沒', 据: '據', 请: '請', 么: '麼', 连: '連', 许: '許', 采: '採', 节: '節',
   诸: '諸', 诊: '診', 务: '務', 献: '獻', 纲: '綱', 维: '維',
+  // 解剖骨名專用
+  锁: '鎖', 颈: '頸', 桡: '橈', 髌: '髕', 颧: '顴', 颞: '顳', 颌: '頜', 额: '額',
+  顶: '頂', 齿: '齒', 跖: '蹠', 髋: '髖', 远: '遠', 剑: '劍', 胫: '脛',
+  针: '針',
 };
 Object.assign(S2T, S2T_EXTRA);
 
-/** 簡體轉繁體（字層級；歧義字保留原樣）。 */
+/** 簡體轉繁體（字層級；歧義字保留原樣）。「复制」一對多固定為「複製」。 */
 export function toHant(s: string): string {
+  const pre = s.replaceAll('复制', '複製').replaceAll('链接', '連結');
   let out = '';
-  for (const ch of s) out += S2T[ch] ?? ch;
+  for (const ch of pre) out += S2T[ch] ?? ch;
   return out;
 }
 
