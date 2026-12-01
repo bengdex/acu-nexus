@@ -17,6 +17,7 @@ uniform float uProjScale;
 uniform vec2 uPxToNdc;
 uniform float uLift;
 uniform float uPick;
+uniform vec3 uNear;
 varying vec2 vUv;
 varying vec3 vColor;
 varying float vFlag;
@@ -31,6 +32,7 @@ void main() {
   float w = ortho ? 1.0 : -mv.z;
   float px = clamp(uWorld * uProjScale / w, uMinPx, uMaxPx) * iSize;
   if (iFlag > 0.5 && iFlag < 1.5) px *= 1.9;
+  if (iFlag > 1.5 && iFlag < 2.5) px *= 1.35;
   if (uPick > 0.5) px = max(px * 1.4, uMinPx * 2.4) * step(0.001, iSize);
   vPx = px;
   vUv = position.xy * 2.0;
@@ -45,6 +47,7 @@ const FRAG = /* glsl */ `
 uniform vec3 uRim;
 uniform vec3 uInk;
 uniform vec3 uRing;
+uniform vec3 uNear;
 uniform float uStyle;
 varying vec2 vUv;
 varying vec3 vColor;
@@ -83,6 +86,12 @@ void main() {
       col = mix(col, uRim, halo * 0.85);
       col = mix(col, uRing, ring);
       alpha = max(edge, max(ring, halo * 0.85));
+    }
+    // nearby points: gold ring, disc itself keeps the meridian colour
+    if (!sel && vFlag > 1.5 && vFlag < 2.5) {
+      float ring = band(d, 0.76, 0.96, aa);
+      col = mix(col, uNear, ring);
+      alpha = max(edge, ring);
     }
   }
   if (alpha < 0.01) discard;
@@ -132,6 +141,7 @@ export class PointCloud {
       uWorld: { value: style.worldMm }, uMinPx: { value: style.minPx }, uMaxPx: { value: style.maxPx },
       uProjScale: { value: 1 }, uPxToNdc: { value: new THREE.Vector2(0.001, 0.001) }, uLift: { value: style.lift }, uPick: { value: 0 },
       uRim: { value: new THREE.Color('#fbf8f2') }, uInk: { value: new THREE.Color('#2a2622') }, uRing: { value: new THREE.Color('#1d1b19') },
+      uNear: { value: new THREE.Color('#d99a2b') },
       uStyle: { value: style.style || 0 },
     };
     this.material = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms, alphaToCoverage: true });
