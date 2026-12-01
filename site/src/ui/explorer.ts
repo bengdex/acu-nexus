@@ -326,6 +326,19 @@ export class Explorer {
     const { prev, next } = this.neighbours(p);
     const mirror = p.side === 'M' ? null : this.atlas.byId.get(`${p.code}_${p.side === 'L' ? 'R' : 'L'}`);
     const lifted = this.v.lifted && !!this.atlas.lift.points[p.id];
+    // 主治：最多 5 條，超過補「等等」；無資料時顯示暫無資料說明
+    const ind = this.atlas.indications.points[p.code];
+    let indHtml: string;
+    if (ind && ind.zh.length > 0) {
+      const items = lang === 'en'
+        ? ind.en.map((x) => x.replace(/\.$/, ''))
+        : ind.zh.map((x) => lang === 'zh-Hant' ? toHant(x) : x);
+      const shown = items.slice(0, 5);
+      if (items.length > 5) shown.push(s.etc);
+      indHtml = `<dt>${esc(s.indications)}</dt><dd><ul class="ind-list">${shown.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></dd>`;
+    } else {
+      indHtml = `<dt>${esc(s.indications)}</dt><dd class="sub">${esc(s.noData)}</dd>`;
+    }
     this.card.innerHTML = `
       <div class="card-top">
         <div class="card-code"><b>${p.code}</b><span class="badge">${esc(p.side === 'M' ? s.side_M : p.side === 'L' ? s.side_L : s.side_R)}</span></div>
@@ -342,6 +355,7 @@ export class Explorer {
         <dt>${esc(s.nearestBone)}</dt><dd title="${esc(p.nearest_bone)}">${isZh(lang) ? esc(boneZh(p.nearest_bone)) : esc(bone.name) + esc(boneSide)}</dd>
         <dt>${esc(s.boneDistance)}</dt><dd><span class="tnum">${mmToCun(p.bone_distance_mm)} ${lang === 'en' ? 'cun' : '寸'}</span><span class="sub">${esc(s.boneNote)}</span></dd>
         <dt>${esc(s.locTitle)}</dt><dd>${esc(locationText(p.nearest_bone, p.bone_distance_mm, lang))}</dd>
+        ${indHtml}
       </dl>
       ${lifted ? `<p class="card-note"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8v.01"/></svg>${esc(s.lifted)}</p>` : ''}
       <div class="card-actions">

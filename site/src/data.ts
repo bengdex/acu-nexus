@@ -14,6 +14,10 @@ export interface Ruler {
   note_en: string; note_zh: string; instances: { side: Side; a: Vec3; b: Vec3; length_mm: number }[];
 }
 export interface Rulers { rulers: Ruler[]; landmarks: Record<string, { pos: Vec3; definition: string }> }
+export interface Indications {
+  license: { name: string; source: string; url: string; adapted: boolean };
+  points: Record<string, { en: string[]; zh: string[] }>;
+}
 export interface Lift { points: Record<string, Vec3>; lines: Record<string, Record<string, Record<string, [number, number, number, number][]>>> }
 export interface BodyIndex { layers: Record<string, { file: string; bytes: number; nodes: number }> }
 
@@ -23,6 +27,7 @@ export interface Atlas {
   codes: { code: string; meridian: string; index: number; pinyin: string; zh: string; ids: string[] }[];
   meridians: Meridians;
   rulers: Rulers;
+  indications: Indications;
   lift: Lift;
   body: BodyIndex;
 }
@@ -37,8 +42,9 @@ async function json<T>(p: string): Promise<T> {
 }
 
 export async function loadAtlas(): Promise<Atlas> {
-  const [pts, meridians, rulers, lift, body] = await Promise.all([
+  const [pts, meridians, rulers, indications, lift, body] = await Promise.all([
     json<{ points: Point[] }>('data/points.json'), json<Meridians>('data/meridians.json'), json<Rulers>('data/rulers.json'),
+    json<Indications>('data/indications.json'),
     json<Lift>('body/lift.json'), json<BodyIndex>('body/index.json'),
   ]);
   const points = pts.points;
@@ -49,7 +55,7 @@ export async function loadAtlas(): Promise<Atlas> {
     if (!c) codeMap.set(p.code, (c = { code: p.code, meridian: p.meridian, index: p.index, pinyin: p.name_pinyin, zh: p.name_zh, ids: [] }));
     c.ids.push(p.id);
   }
-  return { points, byId, codes: [...codeMap.values()], meridians, rulers, lift, body };
+  return { points, byId, codes: [...codeMap.values()], meridians, rulers, indications, lift, body };
 }
 
 // "Second rib.l" -> { name: "Second rib", side: "L" }

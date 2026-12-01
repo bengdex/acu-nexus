@@ -220,6 +220,11 @@ html[data-lang="zh"] .psec h3 { letter-spacing: 0.04em; }
 .azwrap { display: grid; grid-template-columns: 1fr 30px; align-items: center; gap: 9px; font-size: 12px; color: var(--muted); padding: 0 2px; cursor: pointer; }
 .azwrap input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 
+/* 主治清單 */
+.ind-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; font-size: 13px; }
+.ind-list li { padding-left: 12px; position: relative; }
+.ind-list li::before { content: "·"; position: absolute; left: 4px; }
+
 /* point card */
 .card { position: absolute; z-index: 11; top: calc(var(--top) + 10px); right: 16px; width: 324px; padding: 16px 16px 14px; max-height: calc(100% - var(--top) - 96px); overflow: auto; }
 .card[hidden] { display: none; }
