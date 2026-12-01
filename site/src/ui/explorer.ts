@@ -7,7 +7,7 @@ import { SITE_URL } from '../config';
 import { Viewer, VIEW_DIR, type View } from '../viewer/viewer';
 import { SearchBox } from './search';
 import { zhDisplay, zhLangAttr, isZh, toHant } from './zh';
-import { locationText, boneZh, mmToCun } from './bone';
+import { locationText, boneZh, mmToCun, MM_PER_CUN } from './bone';
 import { nearbyIndices, NEARBY_RADII_CUN } from './nearby';
 
 const $ = <T extends HTMLElement>(sel: string, root: ParentNode = document) => root.querySelector(sel) as T;
@@ -206,9 +206,7 @@ export class Explorer {
       if (!sel || !this.sel) return;
       this.nearbyRadius = +sel.value;
       this.refresh();
-      // 更新數量文字（refresh 不重繪卡片，避免下拉中斷選擇）
-      const cnt = $('.nearby-count', this.card);
-      if (cnt) cnt.textContent = getLang() === 'zh-Hant' ? toHant(t().nearbyCount(this.nearbySet.size)) : t().nearbyCount(this.nearbySet.size);
+      this.renderCard(); // 重繪數量與名單（下拉已完成選擇，重繪安全）
     });
   }
 
@@ -278,7 +276,7 @@ export class Explorer {
       if (nearbyOn) {
         const relevant = m.code === this.sel!.meridian ||
           [...this.nearbySet].some((i) => pts[i].meridian === m.code);
-        this.v.lines.setState(m.code, relevant ? 1 : 0, dim);
+        this.v.lines.setState(m.code, relevant ? 2 : 0, dim);
         continue;
       }
       const hidden = !this.show.lines || (this.isolate !== null && m.code !== this.isolate);
@@ -293,6 +291,9 @@ export class Explorer {
     mlist.classList.toggle('isolating', !!this.isolate);
     mlist.querySelectorAll<HTMLElement>('button[data-mer]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mer === this.isolate)));
     ($('[data-showall]', this.panel) as HTMLElement).hidden = !this.isolate;
+    // 範圍圈：開啟時圆心＝選取點、半徑＝寸數換算 mm；關閉時隱藏
+    if (nearbyOn) this.v.nearbyRing.set(this.v.pointPosition(selIndex), this.nearbyRadius * MM_PER_CUN);
+    else this.v.nearbyRing.set(new THREE.Vector3(), 0);
     this.v.requestRender();
   }
 
@@ -376,10 +377,23 @@ export class Explorer {
     // 鄰近穴位下拉：關閉或 0.5/1/2/3 寸，並顯示命中數量
     const unit = lang === 'en' ? 'cun' : '寸';
     const cntText = lang === 'zh-Hant' ? toHant(s.nearbyCount(this.nearbySet.size)) : s.nearbyCount(this.nearbySet.size);
+    // 名單：只顯示名稱（英文用拼音），依距離排序，可點擊跳轉；零命中顯示說明
+    let nearbyListHtml = '';
+    if (this.nearbyRadius > 0) {
+      const rows = [...this.nearbySet].map((i) => {
+        const q = this.atlas.points[i];
+        const d = Math.hypot(q.pos[0] - p.pos[0], q.pos[1] - p.pos[1], q.pos[2] - p.pos[2]);
+        const label = lang === 'en' ? q.name_pinyin : lang === 'zh-Hant' ? toHant(q.name_zh) : q.name_zh;
+        return { i, d, label };
+      }).sort((a, b) => a.d - b.d);
+      nearbyListHtml = rows.length
+        ? `<ul class="nearby-names">${rows.map((o) => `<li><button type="button" class="link-btn" data-act="nearby-jump" data-i="${o.i}">${esc(o.label)}</button></li>`).join('')}</ul>`
+        : `<span class="sub">${esc(s.nearbyEmpty)}</span>`;
+    }
     const nearbyHtml = `<dt>${esc(s.nearbyTitle)}</dt><dd><select class="nearby-select" data-nearby aria-label="${esc(s.nearbyTitle)}">
       <option value="0">${esc(s.nearbyOff)}</option>
       ${NEARBY_RADII_CUN.map((r) => `<option value="${r}" ${r === this.nearbyRadius ? 'selected' : ''}>${r} ${unit}</option>`).join('')}
-    </select><span class="sub nearby-count">${cntText}</span></dd>`;
+    </select><span class="sub nearby-count">${cntText}</span>${nearbyListHtml}</dd>`;
     this.card.innerHTML = `
       <div class="card-top">
         <div class="card-code"><b>${p.code}</b><span class="badge">${esc(p.side === 'M' ? s.side_M : p.side === 'L' ? s.side_L : s.side_R)}</span></div>
@@ -417,6 +431,7 @@ export class Explorer {
       case 'link': copyText(`${SITE_URL}#${p.id}`).then((ok) => ok && flash(b, t().copied)); break;
       case 'mirror': { const q = this.atlas.byId.get(`${p.code}_${p.side === 'L' ? 'R' : 'L'}`); if (q) this.select(q, true); break; }
       case 'prev': case 'next': { const n = this.neighbours(p)[b.dataset.act as 'prev' | 'next']; if (n) this.select(n, true); break; }
+      case 'nearby-jump': { const q = this.atlas.points[+(b as HTMLElement).dataset.i!]; if (q) this.select(q, true); break; }
     }
   }
 

@@ -7,6 +7,7 @@ import { Body } from './body';
 import { PointCloud } from './points';
 import { MeridianLines } from './lines';
 import { RulerSet } from './rulers';
+import { NearbyRing } from './nearby-ring';
 
 export const BODY_CENTER = new THREE.Vector3(0, 865, 0);
 export const BODY_HEIGHT = 1709.5;
@@ -31,6 +32,7 @@ export class Viewer {
   readonly points: PointCloud;
   readonly lines: MeridianLines;
   readonly rulers: RulerSet;
+  readonly nearbyRing: NearbyRing;
   readonly floor: THREE.Group;
   readonly backdrop: THREE.Mesh;
   readonly atlas: Atlas;
@@ -106,6 +108,8 @@ export class Viewer {
     this.scene.add(this.lines.group);
     this.rulers = new RulerSet(atlas, '#2a2622');
     this.scene.add(this.rulers.group);
+    this.nearbyRing = new NearbyRing();
+    this.scene.add(this.nearbyRing.object);
 
     if (opts.interactive !== false) {
       const c = new OrbitControls(this.camera, canvas);
@@ -329,6 +333,7 @@ export class Viewer {
       if (lw !== this.lastLw) { this.lastLw = lw; this.lines.setWidth(lw); }
     }
     this.points.setView(this.camera, { w: this.width * this.dpr, h: this.height * this.dpr });
+    this.nearbyRing.update(this.camera);
     this.rulers.setEndsView(this.camera, { w: this.width * this.dpr, h: this.height * this.dpr });
     (this.backdrop.material as THREE.ShaderMaterial).uniforms.uRes.value.set(this.width * this.dpr, this.height * this.dpr);
     this.renderer.setRenderTarget(null);

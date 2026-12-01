@@ -228,6 +228,9 @@ html[data-lang="zh"] .psec h3 { letter-spacing: 0.04em; }
 /* 鄰近穴位下拉 */
 .nearby-select { font: inherit; font-size: 13px; padding: 5px 8px; border-radius: 10px; border: 1px solid var(--line, rgba(0,0,0,.18)); background: var(--panel, #fff); color: var(--ink, #2a2622); max-width: 130px; }
 .nearby-count { display: inline-block; margin-left: 8px; }
+.nearby-names { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; font-size: 13px; }
+.link-btn { font: inherit; padding: 2px 6px; border: none; background: none; color: var(--ink, #2a2622); border-radius: 8px; cursor: pointer; text-align: left; }
+.link-btn:hover, .link-btn:focus-visible { background: var(--hover, rgba(0,0,0,.07)); }
 
 /* point card */
 .card { position: absolute; z-index: 11; top: calc(var(--top) + 10px); right: 16px; width: 324px; padding: 16px 16px 14px; max-height: calc(100% - var(--top) - 96px); overflow: auto; }
