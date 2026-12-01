@@ -8,6 +8,7 @@ import { Viewer, VIEW_DIR, type View } from '../viewer/viewer';
 import { SearchBox } from './search';
 import { zhDisplay, zhLangAttr, isZh, toHant } from './zh';
 import { locationText, boneZh, mmToCun } from './bone';
+import { nearbyIndices, NEARBY_RADII_CUN } from './nearby';
 
 const $ = <T extends HTMLElement>(sel: string, root: ParentNode = document) => root.querySelector(sel) as T;
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
@@ -58,6 +59,8 @@ export class Explorer {
   private show = { points: true, lines: true, rulers: false };
   private region: string | null = null;
   private autoZoom = true;
+  private nearbyRadius = 0; // 0＝關閉；或 0.5/1/2/3 寸
+  private nearbySet = new Set<number>();
   private autoSkin = false;
   private ui = $<HTMLElement>('#ui');
   private card!: HTMLElement;
@@ -198,6 +201,15 @@ export class Explorer {
     scrim.addEventListener('click', () => setPanel(false));
     $('[data-close-panel]', this.panel).addEventListener('click', () => setPanel(false));
     this.card.addEventListener('click', (e) => this.cardClick(e));
+    this.card.addEventListener('change', (e) => {
+      const sel = (e.target as HTMLElement).closest('select[data-nearby]') as HTMLSelectElement | null;
+      if (!sel || !this.sel) return;
+      this.nearbyRadius = +sel.value;
+      this.refresh();
+      // 更新數量文字（refresh 不重繪卡片，避免下拉中斷選擇）
+      const cnt = $('.nearby-count', this.card);
+      if (cnt) cnt.textContent = getLang() === 'zh-Hant' ? toHant(t().nearbyCount(this.nearbySet.size)) : t().nearbyCount(this.nearbySet.size);
+    });
   }
 
   private relang() {
@@ -237,17 +249,38 @@ export class Explorer {
   refresh() {
     const pts = this.atlas.points, P = this.v.points, dim = this.v.dimColor;
     const c = new THREE.Color();
+    // 鄰近模式：只留選取點與同側＋中線的鄰近點，其餘穴位與經脈全部隱藏
+    const nearbyOn = this.nearbyRadius > 0 && !!this.sel;
+    let selIndex = -1;
+    if (nearbyOn) {
+      selIndex = pts.indexOf(this.sel!);
+      this.nearbySet = new Set(nearbyIndices(pts, selIndex, this.nearbyRadius));
+    } else this.nearbySet = new Set();
     for (let i = 0; i < pts.length; i++) {
       const m = pts[i].meridian;
+      const isSel = this.sel === pts[i];
+      c.copy(this.colors[i]);
+      if (nearbyOn) {
+        const keep = isSel || this.nearbySet.has(i);
+        P.setColor(i, c);
+        P.setFlag(i, isSel ? 1 : this.nearbySet.has(i) ? 2 : 0);
+        P.setSize(i, keep ? 1 : 0);
+        continue;
+      }
       const hidden = !this.show.points || (this.isolate !== null && m !== this.isolate);
       const dimmed = this.hoverMer !== null && m !== this.hoverMer && !hidden;
-      const isSel = this.sel === pts[i];
-      c.copy(this.colors[i]); if (dimmed && !isSel) c.lerp(dim, 0.72);
+      if (dimmed && !isSel) c.lerp(dim, 0.72);
       P.setColor(i, c);
       P.setFlag(i, isSel ? 1 : 0);
       P.setSize(i, hidden && !isSel ? 0 : isSel ? 1 : i === this.hover ? 1.4 : dimmed ? 0.72 : 1);
     }
     for (const m of MERIDIANS) {
+      if (nearbyOn) {
+        const relevant = m.code === this.sel!.meridian ||
+          [...this.nearbySet].some((i) => pts[i].meridian === m.code);
+        this.v.lines.setState(m.code, relevant ? 1 : 0, dim);
+        continue;
+      }
       const hidden = !this.show.lines || (this.isolate !== null && m.code !== this.isolate);
       const s = hidden ? 0 : this.hoverMer === m.code ? 2 : this.hoverMer ? 0.5 : 1;
       this.v.lines.setState(m.code, s, dim);
@@ -283,6 +316,7 @@ export class Explorer {
   // ------------------------------------------------------------------ selection
   select(p: Point | null, fly = false, animate = true) {
     this.sel = p;
+    if (!p) this.nearbyRadius = 0; // 關卡後重置，下次開卡從關閉開始
     if (p && this.isolate && p.meridian !== this.isolate) this.isolate = null;
     this.refresh();
     this.card.hidden = !p;
@@ -339,6 +373,13 @@ export class Explorer {
     } else {
       indHtml = `<dt>${esc(s.indications)}</dt><dd class="sub">${esc(s.noData)}</dd>`;
     }
+    // 鄰近穴位下拉：關閉或 0.5/1/2/3 寸，並顯示命中數量
+    const unit = lang === 'en' ? 'cun' : '寸';
+    const cntText = lang === 'zh-Hant' ? toHant(s.nearbyCount(this.nearbySet.size)) : s.nearbyCount(this.nearbySet.size);
+    const nearbyHtml = `<dt>${esc(s.nearbyTitle)}</dt><dd><select class="nearby-select" data-nearby aria-label="${esc(s.nearbyTitle)}">
+      <option value="0">${esc(s.nearbyOff)}</option>
+      ${NEARBY_RADII_CUN.map((r) => `<option value="${r}" ${r === this.nearbyRadius ? 'selected' : ''}>${r} ${unit}</option>`).join('')}
+    </select><span class="sub nearby-count">${cntText}</span></dd>`;
     this.card.innerHTML = `
       <div class="card-top">
         <div class="card-code"><b>${p.code}</b><span class="badge">${esc(p.side === 'M' ? s.side_M : p.side === 'L' ? s.side_L : s.side_R)}</span></div>
@@ -356,6 +397,7 @@ export class Explorer {
         <dt>${esc(s.boneDistance)}</dt><dd><span class="tnum">${mmToCun(p.bone_distance_mm)} ${lang === 'en' ? 'cun' : '寸'}</span><span class="sub">${esc(s.boneNote)}</span></dd>
         <dt>${esc(s.locTitle)}</dt><dd>${esc(locationText(p.nearest_bone, p.bone_distance_mm, lang))}</dd>
         ${indHtml}
+        ${nearbyHtml}
       </dl>
       ${lifted ? `<p class="card-note"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8v.01"/></svg>${esc(s.lifted)}</p>` : ''}
       <div class="card-actions">

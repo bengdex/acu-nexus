@@ -225,6 +225,10 @@ html[data-lang="zh"] .psec h3 { letter-spacing: 0.04em; }
 .ind-list li { padding-left: 12px; position: relative; }
 .ind-list li::before { content: "·"; position: absolute; left: 4px; }
 
+/* 鄰近穴位下拉 */
+.nearby-select { font: inherit; font-size: 13px; padding: 5px 8px; border-radius: 10px; border: 1px solid var(--line, rgba(0,0,0,.18)); background: var(--panel, #fff); color: var(--ink, #2a2622); max-width: 130px; }
+.nearby-count { display: inline-block; margin-left: 8px; }
+
 /* point card */
 .card { position: absolute; z-index: 11; top: calc(var(--top) + 10px); right: 16px; width: 324px; padding: 16px 16px 14px; max-height: calc(100% - var(--top) - 96px); overflow: auto; }
 .card[hidden] { display: none; }
