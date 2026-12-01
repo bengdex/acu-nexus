@@ -1,4 +1,6 @@
 // Colours of the 14 meridians and the 7 anatomical layers.
+import type { Lang } from './i18n';
+import { toHant } from './ui/zh';
 //
 // Meridian colours: 14 enamel tones with OKLab lightness 0.42-0.69, so that every one stands out against the light
 // body in both page themes. They were assigned to meridians by minimising, over all pairs of meridians, the
@@ -25,9 +27,10 @@ export const MERIDIANS: MeridianInfo[] = [
   { code: 'CV', en: 'Conception Vessel', zh: '任脉', color: '#7a8b2a' },
 ];
 export const MERIDIAN = new Map(MERIDIANS.map((m) => [m.code, m]));
-export const meridianName = (code: string, lang: 'en' | 'zh') => {
+export const meridianName = (code: string, lang: Lang) => {
   const m = MERIDIAN.get(code);
   if (!m) return code;
+  if (lang === 'zh-Hant') return toHant(m.zh);
   if (lang === 'zh') return m.zh;
   return m.code === 'GV' || m.code === 'CV' ? m.en : `${m.en} Meridian`;
 };

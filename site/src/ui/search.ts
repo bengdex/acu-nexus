@@ -1,7 +1,7 @@
 import type { Atlas } from '../data';
-import { MERIDIAN, MERIDIANS } from '../palette';
+import { MERIDIAN, MERIDIANS, meridianName } from '../palette';
 import { getLang, t } from '../i18n';
-import { foldZh } from './zh';
+import { foldZh, zhDisplay, zhLangAttr, isZh } from './zh';
 
 type Code = Atlas['codes'][number];
 const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[\s\-_'’·.]/g, '');
@@ -80,13 +80,14 @@ export class SearchBox {
     this.items = searchCodes(this.atlas, q);
     this.active = this.items.length ? 0 : -1;
     if (!q.trim()) { this.close(); return; }
-    const zh = getLang() === 'zh';
+    const zh = isZh(getLang());
     const zhq = foldZh(q); // 中文列用折疊後的字串標記，繁體輸入也能高亮
+    const lang = getLang();
     this.list.innerHTML = this.items.length
       ? this.items.map((c, i) => {
         const m = MERIDIAN.get(c.meridian)!;
         return `<li role="option" id="sr-${i}" data-i="${i}" aria-selected="${i === this.active}"><span class="dot" style="background:${m.color}"></span>` +
-          `<span class="code">${hl(c.code, q)}</span><span class="nm">${hl(c.pinyin, q)}<i lang="zh-Hans">${hl(c.zh, zhq)}</i></span><span class="mer">${zh ? m.zh : m.code}</span></li>`;
+          `<span class="code">${hl(c.code, q)}</span><span class="nm">${hl(c.pinyin, q)}<i lang="${zhLangAttr(lang)}">${hl(zhDisplay(c.zh, lang), zhq)}</i></span><span class="mer">${zh ? meridianName(c.meridian, lang) : m.code}</span></li>`;
       }).join('')
       : `<li class="empty" role="option" aria-disabled="true">${esc(t().noResults)}</li>`;
     this.list.hidden = false;

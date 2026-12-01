@@ -6,6 +6,7 @@ import { getLang, onLang, setLang, t, type Lang } from '../i18n';
 import { SITE_URL } from '../config';
 import { Viewer, VIEW_DIR, type View } from '../viewer/viewer';
 import { SearchBox } from './search';
+import { zhDisplay, zhLangAttr, isZh, toHant } from './zh';
 
 const $ = <T extends HTMLElement>(sel: string, root: ParentNode = document) => root.querySelector(sel) as T;
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
@@ -270,7 +271,7 @@ export class Explorer {
         <div class="card-code"><b>${p.code}</b><span class="badge">${esc(p.side === 'M' ? s.side_M : p.side === 'L' ? s.side_L : s.side_R)}</span></div>
         <button type="button" class="icon-btn" data-act="close" aria-label="${esc(s.close)}" title="${esc(s.close)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       </div>
-      <h2 class="card-name">${esc(p.name_pinyin)}<span class="zh" lang="zh-Hans">${esc(p.name_zh)}</span></h2>
+      <h2 class="card-name">${esc(p.name_pinyin)}<span class="zh" lang="${zhLangAttr(lang)}">${esc(zhDisplay(p.name_zh, lang))}</span></h2>
       <div class="card-mer"><span class="dot" style="background:${m.color}"></span>${esc(meridianName(p.meridian, lang))}<span class="mk">· ${p.meridian}${p.index}</span></div>
       <div class="readout" role="group" aria-label="${esc(s.position)} (mm)">
         <div class="ro-head"><span>${esc(s.position)} <small>mm</small></span><button type="button" class="mini" data-act="copy-pos">${esc(s.copy)}</button></div>
@@ -368,9 +369,9 @@ export class Explorer {
     if (i >= 0 && this.atlas.points[i] !== this.sel) P.setSize(i, 1.4);
     this.v.canvas.classList.toggle('over-point', i >= 0);
     if (i < 0) { this.tooltip.hidden = true; } else {
-      const p = this.atlas.points[i]; const m = MERIDIAN.get(p.meridian)!;
+      const p = this.atlas.points[i]; const m = MERIDIAN.get(p.meridian)!; const lang = getLang();
       const side = p.side === 'M' ? '' : ` <span class="zh">${p.side === 'L' ? t().side_L : t().side_R}</span>`;
-      this.tooltip.innerHTML = `<span class="sw" style="background:${m.color}"></span><b>${p.code}</b>${esc(p.name_pinyin)} <span class="zh" lang="zh-Hans">${esc(p.name_zh)}</span>${side}`;
+      this.tooltip.innerHTML = `<span class="sw" style="background:${m.color}"></span><b>${p.code}</b>${esc(p.name_pinyin)} <span class="zh" lang="${zhLangAttr(lang)}">${esc(zhDisplay(p.name_zh, lang))}</span>${side}`;
       this.tooltip.hidden = false;
       this.placeTooltip();
     }
@@ -389,8 +390,8 @@ export class Explorer {
     const lang = getLang();
     for (const L of this.v.rulers.labels) {
       const el = document.createElement('span'); el.className = 'rlabel';
-      el.textContent = lang === 'zh' ? `${L.ruler.cun} ${t().cun}` : `${L.ruler.cun} cun`;
-      el.title = lang === 'zh' ? L.ruler.label_zh : L.ruler.label_en;
+      el.textContent = isZh(lang) ? `${L.ruler.cun} ${t().cun}` : `${L.ruler.cun} cun`;
+      el.title = isZh(lang) ? (lang === 'zh-Hant' ? toHant(L.ruler.label_zh) : L.ruler.label_zh) : L.ruler.label_en;
       this.labels.append(el); L.el = el;
     }
     this.v.requestRender();
