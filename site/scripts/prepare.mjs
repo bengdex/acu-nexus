@@ -29,7 +29,7 @@ const OUT_DATA = path.join(SITE, 'public/data');
 const GLTFPACK = path.join(SITE, 'node_modules/gltfpack/cli.js');
 const FLAGS = ['-cc', '-ce', 'ext', '-vp', '16', '-kn', '-ke'];
 const LAYERS = ['skin', 'muscle', 'bone', 'ligament', 'organ', 'vessel', 'nerve'];
-const DATA_FILES = ['points.json', 'points.csv', 'meridians.json', 'rulers.json', 'manifest.json'];
+const DATA_FILES = ['points.json', 'points.csv', 'meridians.json', 'rulers.json', 'manifest.json', 'indications.json'];
 const MAX_ERR_MM = 0.1;
 const VERSION = 'prepare/3';
 const rel = (p) => path.relative(REPO, p).split(path.sep).join('/');

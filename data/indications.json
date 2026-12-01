@@ -1,0 +1,4104 @@
+{
+ "license": {
+  "name": "CC BY 4.0",
+  "source": "AcuAtlas 361-Point Acupuncture Atlas Dataset",
+  "url": "https://acupointatlas.com/atlas/",
+  "adapted": true
+ },
+ "points": {
+  "LU1": {
+   "en": [
+    "Cough",
+    "wheezing",
+    "chest pain."
+   ],
+   "zh": [
+    "咳嗽",
+    "喘息",
+    "胸痛"
+   ]
+  },
+  "LU2": {
+   "en": [
+    "Cough",
+    "wheezing",
+    "chest oppression",
+    "difficult breathing."
+   ],
+   "zh": [
+    "咳嗽",
+    "喘息",
+    "胸闷",
+    "呼吸困难"
+   ]
+  },
+  "LU3": {
+   "en": [
+    "Cough",
+    "wheezing",
+    "nosebleed."
+   ],
+   "zh": [
+    "咳嗽",
+    "喘息",
+    "鼻衄"
+   ]
+  },
+  "LU4": {
+   "en": [
+    "Cough",
+    "wheezing",
+    "chest congestion",
+    "nausea."
+   ],
+   "zh": [
+    "咳嗽",
+    "喘息",
+    "胸壅",
+    "恶心"
+   ]
+  },
+  "LU5": {
+   "en": [
+    "Cough",
+    "wheezing",
+    "coughing blood",
+    "sore throat",
+    "chest congestion."
+   ],
+   "zh": [
+    "咳嗽",
+    "喘息",
+    "咳血",
+    "咽喉肿痛",
+    "胸壅"
+   ]
+  },
+  "LU6": {
+   "en": [
+    "Cough or wheezing",
+    "coughing blood",
+    "sore throat",
+    "nosebleed."
+   ],
+   "zh": [
+    "咳嗽或喘息",
+    "咳血",
+    "咽喉肿痛",
+    "鼻衄"
+   ]
+  },
+  "LU7": {
+   "en": [
+    "Early-stage exterior illness",
+    "cough",
+    "nasal blockage",
+    "sore throat",
+    "headache",
+    "stiff neck."
+   ],
+   "zh": [
+    "初期外感病",
+    "咳嗽",
+    "鼻塞",
+    "咽喉肿痛",
+    "头痛",
+    "颈项僵硬"
+   ]
+  },
+  "LU8": {
+   "en": [
+    "Cough",
+    "wheezing",
+    "chest discomfort",
+    "sore throat."
+   ],
+   "zh": [
+    "咳嗽",
+    "喘息",
+    "胸部不适",
+    "咽喉肿痛"
+   ]
+  },
+  "LU9": {
+   "en": [
+    "Chronic weak cough",
+    "wheezing with deficiency",
+    "copious phlegm",
+    "shortness of breath."
+   ],
+   "zh": [
+    "久咳虚喘",
+    "虚喘",
+    "痰多",
+    "气短"
+   ]
+  },
+  "LU10": {
+   "en": [
+    "Sore throat",
+    "hoarse voice",
+    "fever",
+    "cough",
+    "wheezing."
+   ],
+   "zh": [
+    "咽喉肿痛",
+    "声音嘶哑",
+    "发热",
+    "咳嗽",
+    "喘息"
+   ]
+  },
+  "LU11": {
+   "en": [
+    "Severe sore throat",
+    "fever",
+    "cough",
+    "nosebleed."
+   ],
+   "zh": [
+    "咽喉重痛",
+    "发热",
+    "咳嗽",
+    "鼻衄"
+   ]
+  },
+  "LI1": {
+   "en": [
+    "Sudden sore throat",
+    "swelling beneath the jaw",
+    "fever with agitation",
+    "loss of consciousness."
+   ],
+   "zh": [
+    "突发咽喉痛",
+    "肿下颌下",
+    "发热烦躁",
+    "神志不清"
+   ]
+  },
+  "LI2": {
+   "en": [
+    "Toothache",
+    "sore throat",
+    "red or painful eyes",
+    "fever",
+    "swelling of the face."
+   ],
+   "zh": [
+    "牙痛",
+    "咽喉肿痛",
+    "红或痛目",
+    "发热",
+    "肿面"
+   ]
+  },
+  "LI3": {
+   "en": [
+    "Pain or stiffness of the index finger and hand",
+    "toothache",
+    "sore throat",
+    "eye redness."
+   ],
+   "zh": [
+    "痛或僵硬食指、手",
+    "牙痛",
+    "咽喉肿痛",
+    "目赤"
+   ]
+  },
+  "LI4": {
+   "en": [
+    "Headache",
+    "toothache",
+    "facial pain",
+    "nasal obstruction",
+    "sore throat."
+   ],
+   "zh": [
+    "头痛",
+    "牙痛",
+    "面痛",
+    "鼻塞",
+    "咽喉肿痛"
+   ]
+  },
+  "LI5": {
+   "en": [
+    "Wrist pain",
+    "thumb-side hand weakness",
+    "headache",
+    "red eyes",
+    "toothache."
+   ],
+   "zh": [
+    "腕痛",
+    "拇指侧手无力",
+    "头痛",
+    "红目",
+    "牙痛"
+   ]
+  },
+  "LI6": {
+   "en": [
+    "Forearm pain",
+    "ringing in the ears",
+    "reduced hearing",
+    "nosebleed",
+    "nasal congestion."
+   ],
+   "zh": [
+    "前臂痛",
+    "耳鸣",
+    "听力减退",
+    "鼻衄",
+    "鼻塞"
+   ]
+  },
+  "LI7": {
+   "en": [
+    "Acute toothache",
+    "facial swelling",
+    "sore throat",
+    "headache",
+    "forearm pain."
+   ],
+   "zh": [
+    "急性牙痛",
+    "面肿",
+    "咽喉肿痛",
+    "头痛",
+    "前臂痛"
+   ]
+  },
+  "LI8": {
+   "en": [
+    "Forearm or elbow pain",
+    "arm weakness",
+    "abdominal pain",
+    "loose stool."
+   ],
+   "zh": [
+    "前臂或肘痛",
+    "臂无力",
+    "腹痛",
+    "便溏"
+   ]
+  },
+  "LI9": {
+   "en": [
+    "Elbow or forearm pain",
+    "reduced grip strength",
+    "abdominal pain",
+    "constipation."
+   ],
+   "zh": [
+    "肘或前臂痛",
+    "减退握力",
+    "腹痛",
+    "便秘"
+   ]
+  },
+  "LI10": {
+   "en": [
+    "Elbow or forearm pain",
+    "weakness of the arm",
+    "abdominal discomfort",
+    "diarrhoea."
+   ],
+   "zh": [
+    "肘或前臂痛",
+    "无力臂",
+    "腹部不适",
+    "腹泻"
+   ]
+  },
+  "LI11": {
+   "en": [
+    "Fever",
+    "sore throat",
+    "red or itchy skin eruptions",
+    "elbow pain",
+    "limited elbow movement."
+   ],
+   "zh": [
+    "发热",
+    "咽喉肿痛",
+    "红或痒皮肤疹",
+    "肘痛",
+    "受限肘活动"
+   ]
+  },
+  "LI12": {
+   "en": [
+    "Lateral elbow pain",
+    "stiffness",
+    "difficulty flexing or extending the arm",
+    "upper-arm weakness."
+   ],
+   "zh": [
+    "外侧肘痛",
+    "僵硬",
+    "困难屈曲或伸展臂",
+    "上臂无力"
+   ]
+  },
+  "LI13": {
+   "en": [
+    "Upper-arm pain",
+    "elbow pain",
+    "weakness or reduced movement of the arm",
+    "localized swelling."
+   ],
+   "zh": [
+    "上臂痛",
+    "肘痛",
+    "无力或活动减少臂",
+    "局部肿"
+   ]
+  },
+  "LI14": {
+   "en": [
+    "Shoulder or upper-arm pain",
+    "difficulty lifting the arm",
+    "weakness of the upper limb",
+    "eye discomfort."
+   ],
+   "zh": [
+    "肩或上臂痛",
+    "困难举臂",
+    "无力上肢",
+    "目不适"
+   ]
+  },
+  "LI15": {
+   "en": [
+    "Shoulder pain",
+    "restricted abduction",
+    "weakness of the arm",
+    "post-stroke upper-limb impairment."
+   ],
+   "zh": [
+    "肩痛",
+    "外展受限",
+    "无力臂",
+    "中风后上肢损伤"
+   ]
+  },
+  "LI16": {
+   "en": [
+    "Top-of-shoulder pain",
+    "limited shoulder movement",
+    "upper-arm weakness",
+    "localized shoulder swelling."
+   ],
+   "zh": [
+    "肩峰痛",
+    "受限肩活动",
+    "上臂无力",
+    "局部肩肿"
+   ]
+  },
+  "LI17": {
+   "en": [
+    "Sore or swollen throat",
+    "sudden hoarseness",
+    "difficulty swallowing",
+    "neck stiffness."
+   ],
+   "zh": [
+    "痛或肿咽喉",
+    "突发声音嘶哑",
+    "吞咽困难",
+    "颈项僵硬"
+   ]
+  },
+  "LI18": {
+   "en": [
+    "Throat pain or swelling",
+    "hoarseness",
+    "cough",
+    "wheezing",
+    "difficulty swallowing."
+   ],
+   "zh": [
+    "咽喉痛或肿",
+    "声音嘶哑",
+    "咳嗽",
+    "喘息",
+    "吞咽困难"
+   ]
+  },
+  "LI19": {
+   "en": [
+    "Nasal obstruction",
+    "nasal discharge",
+    "nosebleed",
+    "reduced sense of smell",
+    "facial weakness."
+   ],
+   "zh": [
+    "鼻塞",
+    "鼻流清涕",
+    "鼻衄",
+    "嗅觉减退",
+    "面肌无力"
+   ]
+  },
+  "LI20": {
+   "en": [
+    "Blocked or runny nose",
+    "rhinitis",
+    "sinus pressure",
+    "reduced sense of smell."
+   ],
+   "zh": [
+    "阻滞或鼻流清涕",
+    "鼻炎",
+    "鼻窦胀感",
+    "嗅觉减退"
+   ]
+  },
+  "ST1": {
+   "en": [
+    "Red, swollen, or painful eyes",
+    "excessive tearing",
+    "impaired night vision."
+   ],
+   "zh": [
+    "红、肿或痛目",
+    "流泪过多",
+    "夜盲"
+   ]
+  },
+  "ST2": {
+   "en": [
+    "Eye redness, itching, or pain",
+    "blurred vision",
+    "eyelid twitching."
+   ],
+   "zh": [
+    "目赤、痒或痛",
+    "视物模糊",
+    "眼睑瞤动"
+   ]
+  },
+  "ST3": {
+   "en": [
+    "Facial weakness or spasm",
+    "cheek swelling",
+    "toothache."
+   ],
+   "zh": [
+    "面肌无力或痉挛",
+    "面颊肿",
+    "牙痛"
+   ]
+  },
+  "ST4": {
+   "en": [
+    "Deviation of the mouth",
+    "drooling",
+    "twitching at the lip or mouth corner."
+   ],
+   "zh": [
+    "口眼歪斜",
+    "流涎",
+    "瞤动唇部或口角"
+   ]
+  },
+  "ST5": {
+   "en": [
+    "Cheek swelling",
+    "lower toothache",
+    "jaw pain",
+    "limited mouth opening."
+   ],
+   "zh": [
+    "面颊肿",
+    "下牙痛",
+    "下颌痛",
+    "张口受限"
+   ]
+  },
+  "ST6": {
+   "en": [
+    "Jaw pain or spasm",
+    "difficulty opening the mouth",
+    "lower toothache."
+   ],
+   "zh": [
+    "下颌痛或痉挛",
+    "口噤不开",
+    "下牙痛"
+   ]
+  },
+  "ST7": {
+   "en": [
+    "Temporomandibular pain",
+    "restricted mouth opening",
+    "toothache",
+    "facial pain."
+   ],
+   "zh": [
+    "颞下颌痛",
+    "张口受限",
+    "牙痛",
+    "面痛"
+   ]
+  },
+  "ST8": {
+   "en": [
+    "Frontal or temporal headache",
+    "dizziness",
+    "blurred vision."
+   ],
+   "zh": [
+    "前额或颞侧头痛",
+    "眩晕",
+    "视物模糊"
+   ]
+  },
+  "ST9": {
+   "en": [
+    "Sore throat",
+    "goiter or neck swelling",
+    "cough",
+    "wheezing."
+   ],
+   "zh": [
+    "咽喉肿痛",
+    "瘿瘤或颈部肿胀",
+    "咳嗽",
+    "喘息"
+   ]
+  },
+  "ST10": {
+   "en": [
+    "Sore throat."
+   ],
+   "zh": [
+    "咽喉肿痛"
+   ]
+  },
+  "ST11": {
+   "en": [
+    "Cough",
+    "wheezing",
+    "chest oppression",
+    "sore throat."
+   ],
+   "zh": [
+    "咳嗽",
+    "喘息",
+    "胸闷",
+    "咽喉肿痛"
+   ]
+  },
+  "ST12": {
+   "en": [
+    "Cough",
+    "wheezing",
+    "sore throat."
+   ],
+   "zh": [
+    "咳嗽",
+    "喘息",
+    "咽喉肿痛"
+   ]
+  },
+  "ST13": {
+   "en": [
+    "Cough",
+    "wheezing."
+   ],
+   "zh": [
+    "咳嗽",
+    "喘息"
+   ]
+  },
+  "ST14": {
+   "en": [
+    "Cough",
+    "wheezing",
+    "chest distention or pain."
+   ],
+   "zh": [
+    "咳嗽",
+    "喘息",
+    "胸胀或痛"
+   ]
+  },
+  "ST15": {
+   "en": [
+    "Cough",
+    "wheezing",
+    "chest or rib-side pain."
+   ],
+   "zh": [
+    "咳嗽",
+    "喘息",
+    "胸或胁痛"
+   ]
+  },
+  "ST16": {
+   "en": [
+    "Cough",
+    "wheezing",
+    "chest distention or pain."
+   ],
+   "zh": [
+    "咳嗽",
+    "喘息",
+    "胸胀或痛"
+   ]
+  },
+  "ST17": {
+   "en": [
+    "No therapeutic needling indication",
+    "location reference only."
+   ],
+   "zh": [
+    "无主治参考",
+    "仅定位参考"
+   ]
+  },
+  "ST18": {
+   "en": [
+    "Breast pain, swelling, inflammation, or reduced lactation."
+   ],
+   "zh": [
+    "乳房痛、肿、炎症或减退泌乳"
+   ]
+  },
+  "ST19": {
+   "en": [
+    "Upper abdominal or epigastric pain",
+    "nausea",
+    "vomiting."
+   ],
+   "zh": [
+    "上腹或胃脘痛",
+    "恶心",
+    "呕吐"
+   ]
+  },
+  "ST20": {
+   "en": [
+    "Epigastric pain",
+    "nausea",
+    "vomiting",
+    "poor appetite."
+   ],
+   "zh": [
+    "胃脘痛",
+    "恶心",
+    "呕吐",
+    "食欲不振"
+   ]
+  },
+  "ST21": {
+   "en": [
+    "Epigastric pain",
+    "vomiting",
+    "poor appetite",
+    "abdominal fullness."
+   ],
+   "zh": [
+    "胃脘痛",
+    "呕吐",
+    "食欲不振",
+    "腹满"
+   ]
+  },
+  "ST22": {
+   "en": [
+    "Abdominal pain or distention",
+    "diarrhea",
+    "intestinal rumbling."
+   ],
+   "zh": [
+    "腹痛或胀",
+    "腹泻",
+    "肠鸣"
+   ]
+  },
+  "ST23": {
+   "en": [
+    "Irritability",
+    "manic agitation in traditional presentations."
+   ],
+   "zh": [
+    "烦躁",
+    "狂躁"
+   ]
+  },
+  "ST24": {
+   "en": [
+    "Vomiting",
+    "manic agitation in traditional presentations."
+   ],
+   "zh": [
+    "呕吐",
+    "狂躁"
+   ]
+  },
+  "ST25": {
+   "en": [
+    "Constipation",
+    "diarrhea",
+    "abdominal pain or distention",
+    "dysentery."
+   ],
+   "zh": [
+    "便秘",
+    "腹泻",
+    "腹痛或胀",
+    "痢疾"
+   ]
+  },
+  "ST26": {
+   "en": [
+    "Lower abdominal pain",
+    "hernia-type groin pain."
+   ],
+   "zh": [
+    "下腹痛",
+    "腹股沟疝气痛"
+   ]
+  },
+  "ST27": {
+   "en": [
+    "Lower abdominal pain or distention",
+    "difficult urination",
+    "hernia-type pain."
+   ],
+   "zh": [
+    "下腹痛或胀",
+    "小便不利",
+    "疝气痛"
+   ]
+  },
+  "ST28": {
+   "en": [
+    "Difficult urination",
+    "lower abdominal distention."
+   ],
+   "zh": [
+    "小便不利",
+    "下腹胀"
+   ]
+  },
+  "ST29": {
+   "en": [
+    "Irregular or absent menstruation",
+    "uterine prolapse",
+    "vaginal discharge."
+   ],
+   "zh": [
+    "不调或经闭",
+    "子宫脱垂",
+    "带下"
+   ]
+  },
+  "ST30": {
+   "en": [
+    "Groin or lower abdominal pain",
+    "hernia-type pain",
+    "menstrual irregularity."
+   ],
+   "zh": [
+    "腹股沟或下腹痛",
+    "疝气痛",
+    "月经不调"
+   ]
+  },
+  "ST31": {
+   "en": [
+    "Hip or thigh pain",
+    "weakness, numbness, or reduced movement of the leg."
+   ],
+   "zh": [
+    "髋或大腿痛",
+    "无力、麻木或活动减少小腿"
+   ]
+  },
+  "ST32": {
+   "en": [
+    "Thigh or knee pain",
+    "weakness or paralysis of the leg."
+   ],
+   "zh": [
+    "大腿或膝痛",
+    "无力或瘫痪小腿"
+   ]
+  },
+  "ST33": {
+   "en": [
+    "Cold or painful knee and thigh",
+    "restricted movement of the leg."
+   ],
+   "zh": [
+    "寒或痛膝、大腿",
+    "活动受限小腿"
+   ]
+  },
+  "ST34": {
+   "en": [
+    "Sudden epigastric pain",
+    "acute breast pain or inflammation."
+   ],
+   "zh": [
+    "突发胃脘痛",
+    "急性乳房痛或炎症"
+   ]
+  },
+  "ST35": {
+   "en": [
+    "Knee pain or swelling."
+   ],
+   "zh": [
+    "膝痛或肿"
+   ]
+  },
+  "ST36": {
+   "en": [
+    "Abdominal pain or distention",
+    "nausea",
+    "vomiting",
+    "poor appetite",
+    "diarrhea or constipation."
+   ],
+   "zh": [
+    "腹痛或胀",
+    "恶心",
+    "呕吐",
+    "食欲不振",
+    "腹泻或便秘"
+   ]
+  },
+  "ST37": {
+   "en": [
+    "Abdominal pain",
+    "diarrhea",
+    "dysentery",
+    "constipation",
+    "intestinal rumbling."
+   ],
+   "zh": [
+    "腹痛",
+    "腹泻",
+    "痢疾",
+    "便秘",
+    "肠鸣"
+   ]
+  },
+  "ST38": {
+   "en": [
+    "Shoulder pain or restricted movement",
+    "lower-leg pain or weakness."
+   ],
+   "zh": [
+    "肩痛或活动受限",
+    "小腿痛或无力"
+   ]
+  },
+  "ST39": {
+   "en": [
+    "Lower abdominal pain",
+    "diarrhea",
+    "dysentery",
+    "intestinal disorder."
+   ],
+   "zh": [
+    "下腹痛",
+    "腹泻",
+    "痢疾",
+    "肠道病"
+   ]
+  },
+  "ST40": {
+   "en": [
+    "Cough with phlegm",
+    "wheezing",
+    "headache",
+    "dizziness."
+   ],
+   "zh": [
+    "咳嗽有痰",
+    "喘息",
+    "头痛",
+    "眩晕"
+   ]
+  },
+  "ST41": {
+   "en": [
+    "Ankle pain",
+    "weakness or numbness of the lower leg and foot."
+   ],
+   "zh": [
+    "踝痛",
+    "无力或麻木小腿、足"
+   ]
+  },
+  "ST42": {
+   "en": [
+    "Epigastric pain",
+    "abdominal distention",
+    "swelling or pain on the dorsum of the foot."
+   ],
+   "zh": [
+    "胃脘痛",
+    "腹胀",
+    "肿或痛足背"
+   ]
+  },
+  "ST43": {
+   "en": [
+    "Weak upper eyelids or difficulty opening the eyes",
+    "swelling or pain on the dorsum of the foot."
+   ],
+   "zh": [
+    "上睑无力或困难睁眼",
+    "肿或痛足背"
+   ]
+  },
+  "ST44": {
+   "en": [
+    "Upper toothache",
+    "sore throat",
+    "nosebleed",
+    "deviation of the mouth."
+   ],
+   "zh": [
+    "上牙痛",
+    "咽喉肿痛",
+    "鼻衄",
+    "口眼歪斜"
+   ]
+  },
+  "ST45": {
+   "en": [
+    "Facial swelling",
+    "toothache",
+    "sore throat",
+    "nosebleed."
+   ],
+   "zh": [
+    "面肿",
+    "牙痛",
+    "咽喉肿痛",
+    "鼻衄"
+   ]
+  },
+  "SP1": {
+   "en": [
+    "Heavy uterine bleeding",
+    "blood in the stool",
+    "abdominal distension",
+    "sudden loss of consciousness."
+   ],
+   "zh": [
+    "子宫大量出血",
+    "便血",
+    "腹胀",
+    "突然神志不清"
+   ]
+  },
+  "SP2": {
+   "en": [
+    "Abdominal bloating",
+    "epigastric discomfort",
+    "loose stools",
+    "pain at the great toe."
+   ],
+   "zh": [
+    "腹胀",
+    "胃脘不适",
+    "便溏",
+    "痛大趾处"
+   ]
+  },
+  "SP3": {
+   "en": [
+    "Poor appetite",
+    "abdominal distension",
+    "loose stools",
+    "fatigue with limb heaviness."
+   ],
+   "zh": [
+    "食欲不振",
+    "腹胀",
+    "便溏",
+    "乏力肢体沉重"
+   ]
+  },
+  "SP4": {
+   "en": [
+    "Epigastric pain",
+    "nausea",
+    "vomiting",
+    "abdominal fullness",
+    "irregular menstruation."
+   ],
+   "zh": [
+    "胃脘痛",
+    "恶心",
+    "呕吐",
+    "腹满",
+    "月经不调"
+   ]
+  },
+  "SP5": {
+   "en": [
+    "Ankle pain",
+    "abdominal distension",
+    "diarrhoea",
+    "reduced appetite."
+   ],
+   "zh": [
+    "踝痛",
+    "腹胀",
+    "腹泻",
+    "食欲不振"
+   ]
+  },
+  "SP6": {
+   "en": [
+    "Menstrual irregularity",
+    "pelvic discomfort",
+    "digestive weakness",
+    "urinary difficulty",
+    "insomnia."
+   ],
+   "zh": [
+    "月经不调",
+    "盆腔不适",
+    "消化虚弱",
+    "小便不利",
+    "失眠"
+   ]
+  },
+  "SP7": {
+   "en": [
+    "Abdominal distension",
+    "intestinal rumbling",
+    "difficult urination",
+    "swelling of the lower leg."
+   ],
+   "zh": [
+    "腹胀",
+    "肠鸣",
+    "小便不利",
+    "肿小腿"
+   ]
+  },
+  "SP8": {
+   "en": [
+    "Acute menstrual pain",
+    "irregular bleeding",
+    "abdominal pain",
+    "diarrhoea."
+   ],
+   "zh": [
+    "急性痛经",
+    "出血不规则",
+    "腹痛",
+    "腹泻"
+   ]
+  },
+  "SP9": {
+   "en": [
+    "Oedema",
+    "difficult urination",
+    "diarrhoea",
+    "abdominal fullness",
+    "medial knee pain."
+   ],
+   "zh": [
+    "水肿",
+    "小便不利",
+    "腹泻",
+    "腹满",
+    "内侧膝痛"
+   ]
+  },
+  "SP10": {
+   "en": [
+    "Irregular menstruation",
+    "painful periods",
+    "uterine bleeding",
+    "itchy or inflamed skin."
+   ],
+   "zh": [
+    "月经不调",
+    "痛经",
+    "子宫出血",
+    "痒或皮肤炎症"
+   ]
+  },
+  "SP11": {
+   "en": [
+    "Urinary difficulty",
+    "groin discomfort",
+    "swelling or pain of the medial thigh."
+   ],
+   "zh": [
+    "小便不利",
+    "腹股沟不适",
+    "肿或痛内侧大腿"
+   ]
+  },
+  "SP12": {
+   "en": [
+    "Groin pain",
+    "lower abdominal pain",
+    "urinary difficulty",
+    "genital discomfort."
+   ],
+   "zh": [
+    "腹股沟痛",
+    "下腹痛",
+    "小便不利",
+    "前阴不适"
+   ]
+  },
+  "SP13": {
+   "en": [
+    "Lower abdominal pain",
+    "constipation",
+    "diarrhoea",
+    "groin discomfort."
+   ],
+   "zh": [
+    "下腹痛",
+    "便秘",
+    "腹泻",
+    "腹股沟不适"
+   ]
+  },
+  "SP14": {
+   "en": [
+    "Constipation",
+    "diarrhoea",
+    "abdominal pain",
+    "distension around the lower abdomen."
+   ],
+   "zh": [
+    "便秘",
+    "腹泻",
+    "腹痛",
+    "胀下腹周围"
+   ]
+  },
+  "SP15": {
+   "en": [
+    "Constipation",
+    "diarrhoea",
+    "abdominal distension",
+    "pain around the umbilicus."
+   ],
+   "zh": [
+    "便秘",
+    "腹泻",
+    "腹胀",
+    "痛脐周"
+   ]
+  },
+  "SP16": {
+   "en": [
+    "Upper abdominal pain",
+    "indigestion",
+    "constipation",
+    "diarrhoea."
+   ],
+   "zh": [
+    "上腹痛",
+    "消化不良",
+    "便秘",
+    "腹泻"
+   ]
+  },
+  "SP17": {
+   "en": [
+    "Chest fullness",
+    "cough",
+    "shortness of breath",
+    "discomfort below the breast."
+   ],
+   "zh": [
+    "胸满",
+    "咳嗽",
+    "气短",
+    "不适乳房下"
+   ]
+  },
+  "SP18": {
+   "en": [
+    "Chest tightness",
+    "cough",
+    "breast pain or swelling",
+    "shortness of breath."
+   ],
+   "zh": [
+    "胸部紧",
+    "咳嗽",
+    "乳房痛或肿",
+    "气短"
+   ]
+  },
+  "SP19": {
+   "en": [
+    "Chest pain",
+    "cough",
+    "shortness of breath",
+    "a sensation of fullness in the chest."
+   ],
+   "zh": [
+    "胸痛",
+    "咳嗽",
+    "气短",
+    "胸满"
+   ]
+  },
+  "SP20": {
+   "en": [
+    "Cough",
+    "chest pain",
+    "shortness of breath",
+    "rib-side fullness."
+   ],
+   "zh": [
+    "咳嗽",
+    "胸痛",
+    "气短",
+    "胁满"
+   ]
+  },
+  "SP21": {
+   "en": [
+    "Generalized aching",
+    "weakness of the limbs",
+    "pain or fullness of the lateral chest."
+   ],
+   "zh": [
+    "全身疼痛",
+    "无力肢体",
+    "痛或满外侧胸"
+   ]
+  },
+  "HT1": {
+   "en": [
+    "Chest or precordial discomfort",
+    "palpitations",
+    "pain of the shoulder and medial arm."
+   ],
+   "zh": [
+    "胸或心前区不适",
+    "心悸",
+    "痛肩、内侧臂"
+   ]
+  },
+  "HT2": {
+   "en": [
+    "Pain in the shoulder or medial arm",
+    "restricted arm movement",
+    "chest discomfort."
+   ],
+   "zh": [
+    "痛肩部或内侧臂",
+    "臂活动受限",
+    "胸部不适"
+   ]
+  },
+  "HT3": {
+   "en": [
+    "Elbow and medial arm pain",
+    "palpitations",
+    "agitation",
+    "tremor."
+   ],
+   "zh": [
+    "肘、内侧臂痛",
+    "心悸",
+    "躁动",
+    "震颤"
+   ]
+  },
+  "HT4": {
+   "en": [
+    "Palpitations",
+    "anxiety",
+    "wrist or forearm pain",
+    "sudden loss of voice."
+   ],
+   "zh": [
+    "心悸",
+    "焦虑",
+    "腕或前臂痛",
+    "暴喑"
+   ]
+  },
+  "HT5": {
+   "en": [
+    "Palpitations",
+    "anxiety",
+    "speech difficulty",
+    "tongue stiffness."
+   ],
+   "zh": [
+    "心悸",
+    "焦虑",
+    "言语不利",
+    "舌僵硬"
+   ]
+  },
+  "HT6": {
+   "en": [
+    "Night sweating",
+    "palpitations",
+    "anxiety",
+    "sudden chest discomfort."
+   ],
+   "zh": [
+    "盗汗",
+    "心悸",
+    "焦虑",
+    "突发胸部不适"
+   ]
+  },
+  "HT7": {
+   "en": [
+    "Insomnia",
+    "anxiety",
+    "palpitations",
+    "poor memory",
+    "restlessness."
+   ],
+   "zh": [
+    "失眠",
+    "焦虑",
+    "心悸",
+    "健忘",
+    "心烦"
+   ]
+  },
+  "HT8": {
+   "en": [
+    "Palpitations",
+    "restlessness",
+    "mouth or tongue ulcers",
+    "painful urination."
+   ],
+   "zh": [
+    "心悸",
+    "心烦",
+    "口或舌溃疡",
+    "尿痛"
+   ]
+  },
+  "HT9": {
+   "en": [
+    "Sudden loss of consciousness",
+    "high fever",
+    "chest pain",
+    "palpitations."
+   ],
+   "zh": [
+    "突然神志不清",
+    "高热",
+    "胸痛",
+    "心悸"
+   ]
+  },
+  "SI1": {
+   "en": [
+    "High fever",
+    "sudden loss of consciousness",
+    "sore throat",
+    "breast swelling or low milk flow."
+   ],
+   "zh": [
+    "高热",
+    "突然神志不清",
+    "咽喉肿痛",
+    "乳房肿胀或乳汁少"
+   ]
+  },
+  "SI2": {
+   "en": [
+    "Sore throat",
+    "red eyes",
+    "ear pain",
+    "fever",
+    "little-finger pain."
+   ],
+   "zh": [
+    "咽喉肿痛",
+    "红目",
+    "耳痛",
+    "发热",
+    "小指痛"
+   ]
+  },
+  "SI3": {
+   "en": [
+    "Neck stiffness",
+    "upper back pain",
+    "headache",
+    "fever",
+    "finger or hand pain."
+   ],
+   "zh": [
+    "颈项僵硬",
+    "上背痛",
+    "头痛",
+    "发热",
+    "指或手痛"
+   ]
+  },
+  "SI4": {
+   "en": [
+    "Wrist pain",
+    "finger stiffness",
+    "jaundice",
+    "fever",
+    "headache."
+   ],
+   "zh": [
+    "腕痛",
+    "指僵硬",
+    "黄疸",
+    "发热",
+    "头痛"
+   ]
+  },
+  "SI5": {
+   "en": [
+    "Wrist pain",
+    "ear symptoms",
+    "jaw swelling",
+    "fever",
+    "agitation."
+   ],
+   "zh": [
+    "腕痛",
+    "耳部症状",
+    "下颌肿",
+    "发热",
+    "躁动"
+   ]
+  },
+  "SI6": {
+   "en": [
+    "Sudden shoulder or arm pain",
+    "wrist pain",
+    "blurred vision",
+    "weakness of the hand."
+   ],
+   "zh": [
+    "突发肩或臂痛",
+    "腕痛",
+    "视物模糊",
+    "无力手"
+   ]
+  },
+  "SI7": {
+   "en": [
+    "Neck or elbow pain",
+    "finger stiffness",
+    "anxiety",
+    "febrile illness."
+   ],
+   "zh": [
+    "颈项或肘痛",
+    "指僵硬",
+    "焦虑",
+    "热病"
+   ]
+  },
+  "SI8": {
+   "en": [
+    "Medial elbow pain",
+    "tingling into the little finger",
+    "neck swelling",
+    "agitation."
+   ],
+   "zh": [
+    "内侧肘痛",
+    "麻木刺痛入小指",
+    "颈部肿胀",
+    "躁动"
+   ]
+  },
+  "SI9": {
+   "en": [
+    "Shoulder pain",
+    "limited arm elevation",
+    "pain along the posterior upper arm."
+   ],
+   "zh": [
+    "肩痛",
+    "受限臂上举",
+    "痛沿上臂后侧"
+   ]
+  },
+  "SI10": {
+   "en": [
+    "Shoulder pain",
+    "weakness of the upper arm",
+    "restricted shoulder movement."
+   ],
+   "zh": [
+    "肩痛",
+    "无力上臂",
+    "肩活动受限"
+   ]
+  },
+  "SI11": {
+   "en": [
+    "Scapular pain",
+    "shoulder stiffness",
+    "pain radiating into the arm",
+    "breast discomfort."
+   ],
+   "zh": [
+    "肩胛痛",
+    "肩僵硬",
+    "痛放射至臂",
+    "乳房不适"
+   ]
+  },
+  "SI12": {
+   "en": [
+    "Shoulder pain",
+    "inability to raise the arm",
+    "scapular aching."
+   ],
+   "zh": [
+    "肩痛",
+    "臂不能上举",
+    "肩胛酸痛"
+   ]
+  },
+  "SI13": {
+   "en": [
+    "Pain between the scapula and spine",
+    "shoulder stiffness",
+    "difficulty lifting the arm."
+   ],
+   "zh": [
+    "痛肩胛间、脊柱",
+    "肩僵硬",
+    "困难举臂"
+   ]
+  },
+  "SI14": {
+   "en": [
+    "Scapular pain",
+    "neck stiffness",
+    "shoulder pain",
+    "limited upper-limb movement."
+   ],
+   "zh": [
+    "肩胛痛",
+    "颈项僵硬",
+    "肩痛",
+    "受限上肢活动"
+   ]
+  },
+  "SI15": {
+   "en": [
+    "Neck and shoulder pain",
+    "cough",
+    "shortness of breath",
+    "blurred vision."
+   ],
+   "zh": [
+    "颈项、肩痛",
+    "咳嗽",
+    "气短",
+    "视物模糊"
+   ]
+  },
+  "SI16": {
+   "en": [
+    "Sore throat",
+    "sudden voice change",
+    "ear symptoms",
+    "neck stiffness."
+   ],
+   "zh": [
+    "咽喉肿痛",
+    "突发声音改变",
+    "耳部症状",
+    "颈项僵硬"
+   ]
+  },
+  "SI17": {
+   "en": [
+    "Ear pain or ringing",
+    "sore throat",
+    "neck swelling",
+    "difficulty swallowing."
+   ],
+   "zh": [
+    "耳痛或鸣",
+    "咽喉肿痛",
+    "颈部肿胀",
+    "吞咽困难"
+   ]
+  },
+  "SI18": {
+   "en": [
+    "Facial pain",
+    "facial weakness",
+    "twitching of the eyelid or cheek",
+    "toothache."
+   ],
+   "zh": [
+    "面痛",
+    "面肌无力",
+    "瞤动眼睑或面颊",
+    "牙痛"
+   ]
+  },
+  "SI19": {
+   "en": [
+    "Tinnitus",
+    "reduced hearing",
+    "ear pain",
+    "temporomandibular discomfort."
+   ],
+   "zh": [
+    "耳鸣",
+    "听力减退",
+    "耳痛",
+    "颞下颌不适"
+   ]
+  },
+  "BL1": {
+   "en": [
+    "Reference uses include red or painful eyes, blurred vision, excessive tearing, and night blindness."
+   ],
+   "zh": [
+    "参考主治：红或痛目、视物模糊、流泪过多、夜盲"
+   ]
+  },
+  "BL2": {
+   "en": [
+    "Reference uses include frontal headache, eye redness, tearing, blurred vision, and eyebrow pain."
+   ],
+   "zh": [
+    "参考主治：前额头痛、目赤、流泪、视物模糊、眉棱骨痛"
+   ]
+  },
+  "BL3": {
+   "en": [
+    "Reference uses include frontal headache, nasal blockage, dizziness, and seizure patterns."
+   ],
+   "zh": [
+    "参考主治：前额头痛、鼻塞、眩晕、癫痫证"
+   ]
+  },
+  "BL4": {
+   "en": [
+    "Reference uses include frontal headache, nasal congestion, eye pain, and visual disturbance."
+   ],
+   "zh": [
+    "参考主治：前额头痛、鼻塞、目痛、视物不清"
+   ]
+  },
+  "BL5": {
+   "en": [
+    "Reference uses include headache, dizziness, blurred vision, and seizure patterns."
+   ],
+   "zh": [
+    "参考主治：头痛、眩晕、视物模糊、癫痫证"
+   ]
+  },
+  "BL6": {
+   "en": [
+    "Reference uses include headache, visual dimness, nasal blockage, and dizziness."
+   ],
+   "zh": [
+    "参考主治：头痛、视物昏暗、鼻塞、眩晕"
+   ]
+  },
+  "BL7": {
+   "en": [
+    "Reference uses include vertex headache, nasal obstruction, dizziness, and reduced smell."
+   ],
+   "zh": [
+    "参考主治：巅顶头痛、鼻塞、眩晕、减退嗅觉"
+   ]
+  },
+  "BL8": {
+   "en": [
+    "Reference uses include headache, dizziness, tinnitus, and seizure patterns."
+   ],
+   "zh": [
+    "参考主治：头痛、眩晕、耳鸣、癫痫证"
+   ]
+  },
+  "BL9": {
+   "en": [
+    "Reference uses include occipital headache, neck pain, nasal blockage, and eye pain."
+   ],
+   "zh": [
+    "参考主治：后头痛、颈项痛、鼻塞、目痛"
+   ]
+  },
+  "BL10": {
+   "en": [
+    "Reference uses include occipital headache, neck stiffness, dizziness, and nasal congestion."
+   ],
+   "zh": [
+    "参考主治：后头痛、颈项僵硬、眩晕、鼻塞"
+   ]
+  },
+  "BL11": {
+   "en": [
+    "Reference uses include neck stiffness, upper-back pain, cough, and feverish exterior patterns."
+   ],
+   "zh": [
+    "参考主治：颈项僵硬、上背痛、咳嗽、发热表证"
+   ]
+  },
+  "BL12": {
+   "en": [
+    "Reference uses include early-stage cold symptoms, cough, fever, and neck or upper-back tension."
+   ],
+   "zh": [
+    "参考主治：初期感冒症状、咳嗽、发热、颈项或上背紧张"
+   ]
+  },
+  "BL13": {
+   "en": [
+    "Reference uses include cough, wheeze, shortness of breath, and recurrent exterior illness."
+   ],
+   "zh": [
+    "参考主治：咳嗽、喘息、气短、反复外感"
+   ]
+  },
+  "BL14": {
+   "en": [
+    "Reference uses include palpitations, chest tightness, cough, and anxiety-related restlessness."
+   ],
+   "zh": [
+    "参考主治：心悸、胸部紧、咳嗽、焦虑心烦"
+   ]
+  },
+  "BL15": {
+   "en": [
+    "Reference uses include palpitations, insomnia, poor memory, chest discomfort, and agitation."
+   ],
+   "zh": [
+    "参考主治：心悸、失眠、健忘、胸部不适、躁动"
+   ]
+  },
+  "BL16": {
+   "en": [
+    "Reference uses include chest discomfort, palpitations, abdominal pain, and thoracic stiffness."
+   ],
+   "zh": [
+    "参考主治：胸部不适、心悸、腹痛、胸僵硬"
+   ]
+  },
+  "BL17": {
+   "en": [
+    "Reference uses include blood-deficiency or stasis patterns, hiccup, vomiting, and chest or rib-side pain."
+   ],
+   "zh": [
+    "参考主治：血虚或瘀证、呃逆、呕吐、胸或胁痛"
+   ]
+  },
+  "BL18": {
+   "en": [
+    "Reference uses include rib-side discomfort, eye disorders, dizziness, menstrual irregularity, and tendon tightness."
+   ],
+   "zh": [
+    "参考主治：胁肋不适、目病、眩晕、月经不调、筋脉拘急"
+   ]
+  },
+  "BL19": {
+   "en": [
+    "Reference uses include jaundice patterns, bitter taste, rib-side pain, nausea, and poor digestion of fats."
+   ],
+   "zh": [
+    "参考主治：黄疸证、口苦、胁痛、恶心、脂肪消化差"
+   ]
+  },
+  "BL20": {
+   "en": [
+    "Reference uses include poor appetite, loose stool, abdominal bloating, fatigue, and chronic bleeding patterns."
+   ],
+   "zh": [
+    "参考主治：食欲不振、便溏、腹胀、乏力、慢性出血证"
+   ]
+  },
+  "BL21": {
+   "en": [
+    "Reference uses include epigastric pain, nausea, vomiting, poor appetite, and abdominal distension."
+   ],
+   "zh": [
+    "参考主治：胃脘痛、恶心、呕吐、食欲不振、腹胀"
+   ]
+  },
+  "BL22": {
+   "en": [
+    "Reference uses include edema, difficult urination, abdominal bloating, diarrhea, and low-back pain."
+   ],
+   "zh": [
+    "参考主治：水肿、小便不利、腹胀、腹泻、腰痛"
+   ]
+  },
+  "BL23": {
+   "en": [
+    "Reference uses include chronic low-back weakness, urinary disorders, reproductive deficiency patterns, tinnitus, and fatigue."
+   ],
+   "zh": [
+    "参考主治：慢性腰无力、泌尿病、生殖虚证、耳鸣、乏力"
+   ]
+  },
+  "BL24": {
+   "en": [
+    "Reference uses include low-back pain, menstrual irregularity, abdominal discomfort, and hemorrhoids."
+   ],
+   "zh": [
+    "参考主治：腰痛、月经不调、腹部不适、痔疮"
+   ]
+  },
+  "BL25": {
+   "en": [
+    "Reference uses include low-back pain, constipation, diarrhea, abdominal pain, and sciatica."
+   ],
+   "zh": [
+    "参考主治：腰痛、便秘、腹泻、腹痛、坐骨神经痛"
+   ]
+  },
+  "BL26": {
+   "en": [
+    "Reference uses include low-back pain, abdominal discomfort, diarrhea, and urinary difficulty."
+   ],
+   "zh": [
+    "参考主治：腰痛、腹部不适、腹泻、小便不利"
+   ]
+  },
+  "BL27": {
+   "en": [
+    "Reference uses include lower abdominal pain, urinary difficulty, diarrhea, and sacral pain."
+   ],
+   "zh": [
+    "参考主治：下腹痛、小便不利、腹泻、骶痛"
+   ]
+  },
+  "BL28": {
+   "en": [
+    "Reference uses include urinary frequency or retention, painful urination, low-back pain, and lower abdominal fullness."
+   ],
+   "zh": [
+    "参考主治：尿频或潴留、尿痛、腰痛、下腹满"
+   ]
+  },
+  "BL29": {
+   "en": [
+    "Reference uses include sacral pain, sciatica, diarrhea, and urinary or reproductive disorders."
+   ],
+   "zh": [
+    "参考主治：骶痛、坐骨神经痛、腹泻、泌尿或生殖病"
+   ]
+  },
+  "BL30": {
+   "en": [
+    "Reference uses include reproductive discharge, prolapse patterns, sacral pain, and irregular menstruation."
+   ],
+   "zh": [
+    "参考主治：生殖分泌物、脱垂证、骶痛、月经不调"
+   ]
+  },
+  "BL31": {
+   "en": [
+    "Reference uses include sacral pain, sciatica, urinary difficulty, menstrual irregularity, and reproductive disorders."
+   ],
+   "zh": [
+    "参考主治：骶痛、坐骨神经痛、小便不利、月经不调、生殖病"
+   ]
+  },
+  "BL32": {
+   "en": [
+    "Reference uses include painful or irregular menstruation, urinary disorders, infertility patterns, sacral pain, and sciatica."
+   ],
+   "zh": [
+    "参考主治：痛或月经不调、泌尿病、不孕证、骶痛、坐骨神经痛"
+   ]
+  },
+  "BL33": {
+   "en": [
+    "Reference uses include urinary difficulty, bowel dysfunction, menstrual disorders, sacral pain, and sciatica."
+   ],
+   "zh": [
+    "参考主治：小便不利、肠功能失常、月经病、骶痛、坐骨神经痛"
+   ]
+  },
+  "BL34": {
+   "en": [
+    "Reference uses include sacral pain, sciatica, urinary or bowel dysfunction, menstrual disorders, and reproductive discharge."
+   ],
+   "zh": [
+    "参考主治：骶痛、坐骨神经痛、泌尿或肠功能失常、月经病、生殖分泌物"
+   ]
+  },
+  "BL35": {
+   "en": [
+    "Reference uses include hemorrhoids, diarrhea, reproductive discharge, and coccyx pain."
+   ],
+   "zh": [
+    "参考主治：痔疮、腹泻、生殖分泌物、尾骨痛"
+   ]
+  },
+  "BL36": {
+   "en": [
+    "Reference uses include sciatica, buttock pain, posterior thigh pain, and low-back pain."
+   ],
+   "zh": [
+    "参考主治：坐骨神经痛、臀痛、后侧大腿痛、腰痛"
+   ]
+  },
+  "BL37": {
+   "en": [
+    "Reference uses include sciatica, posterior thigh pain, low-back pain, and leg weakness."
+   ],
+   "zh": [
+    "参考主治：坐骨神经痛、后侧大腿痛、腰痛、小腿无力"
+   ]
+  },
+  "BL38": {
+   "en": [
+    "Reference uses include knee pain, posterior thigh tightness, numbness, and lower abdominal urgency."
+   ],
+   "zh": [
+    "参考主治：膝痛、后侧大腿紧绷、麻木、下腹急迫"
+   ]
+  },
+  "BL39": {
+   "en": [
+    "Reference uses include urinary difficulty, edema, lower abdominal fullness, and lateral knee pain."
+   ],
+   "zh": [
+    "参考主治：小便不利、水肿、下腹满、外侧膝痛"
+   ]
+  },
+  "BL40": {
+   "en": [
+    "Reference uses include acute low-back pain, sciatica, knee pain, leg weakness, and heat-related skin eruptions."
+   ],
+   "zh": [
+    "参考主治：急性腰痛、坐骨神经痛、膝痛、小腿无力、热型皮肤疹"
+   ]
+  },
+  "BL41": {
+   "en": [
+    "Reference uses include shoulder-blade pain, neck stiffness, numbness of the arm, and chest constraint."
+   ],
+   "zh": [
+    "参考主治：肩胛痛、颈项僵硬、麻木臂、胸郁结"
+   ]
+  },
+  "BL42": {
+   "en": [
+    "Reference uses include cough, wheeze, shortness of breath, upper-back pain, and shoulder stiffness."
+   ],
+   "zh": [
+    "参考主治：咳嗽、喘息、气短、上背痛、肩僵硬"
+   ]
+  },
+  "BL43": {
+   "en": [
+    "Reference uses include chronic cough, breathlessness, night sweating, fatigue, and poor appetite in deficiency patterns."
+   ],
+   "zh": [
+    "参考主治：慢性咳嗽、气喘、盗汗、乏力、虚证食欲不振"
+   ]
+  },
+  "BL44": {
+   "en": [
+    "Reference uses include palpitations, insomnia, anxiety, chest tightness, and upper-back pain."
+   ],
+   "zh": [
+    "参考主治：心悸、失眠、焦虑、胸部紧、上背痛"
+   ]
+  },
+  "BL45": {
+   "en": [
+    "Reference uses include cough, wheeze, chest fullness, shoulder-blade pain, and feverish disorders."
+   ],
+   "zh": [
+    "参考主治：咳嗽、喘息、胸满、肩胛痛、热病"
+   ]
+  },
+  "BL46": {
+   "en": [
+    "Reference uses include hiccup, vomiting, difficulty swallowing, chest or rib-side pain, and back stiffness."
+   ],
+   "zh": [
+    "参考主治：呃逆、呕吐、吞咽困难、胸或胁痛、背僵硬"
+   ]
+  },
+  "BL47": {
+   "en": [
+    "Reference uses include rib-side pain, emotional constraint, disturbed sleep, tendon tightness, and back pain."
+   ],
+   "zh": [
+    "参考主治：胁痛、情志郁结、睡眠不安、筋脉拘急、背痛"
+   ]
+  },
+  "BL48": {
+   "en": [
+    "Reference uses include jaundice patterns, rib-side pain, poor appetite, abdominal distension, and diarrhea."
+   ],
+   "zh": [
+    "参考主治：黄疸证、胁痛、食欲不振、腹胀、腹泻"
+   ]
+  },
+  "BL49": {
+   "en": [
+    "Reference uses include poor appetite, abdominal bloating, loose stool, vomiting, and fatigue."
+   ],
+   "zh": [
+    "参考主治：食欲不振、腹胀、便溏、呕吐、乏力"
+   ]
+  },
+  "BL50": {
+   "en": [
+    "Reference uses include epigastric pain, poor appetite, abdominal distension, nausea, and infantile food accumulation."
+   ],
+   "zh": [
+    "参考主治：胃脘痛、食欲不振、腹胀、恶心、小儿食积"
+   ]
+  },
+  "BL51": {
+   "en": [
+    "Reference uses include abdominal pain, constipation, breast masses, and low-back pain."
+   ],
+   "zh": [
+    "参考主治：腹痛、便秘、乳房肿块、腰痛"
+   ]
+  },
+  "BL52": {
+   "en": [
+    "Reference uses include chronic lumbar weakness, urinary disorders, reproductive deficiency patterns, and fatigue."
+   ],
+   "zh": [
+    "参考主治：慢性腰无力、泌尿病、生殖虚证、乏力"
+   ]
+  },
+  "BL53": {
+   "en": [
+    "Reference uses include urinary retention, abdominal distension, sacral pain, and sciatica."
+   ],
+   "zh": [
+    "参考主治：尿潴留、腹胀、骶痛、坐骨神经痛"
+   ]
+  },
+  "BL54": {
+   "en": [
+    "Reference uses include sciatica, buttock pain, low-back pain, urinary difficulty, and hemorrhoids."
+   ],
+   "zh": [
+    "参考主治：坐骨神经痛、臀痛、腰痛、小便不利、痔疮"
+   ]
+  },
+  "BL55": {
+   "en": [
+    "Reference uses include calf pain, knee pain, sciatica, leg weakness, and low-back pain."
+   ],
+   "zh": [
+    "参考主治：小腿痛、膝痛、坐骨神经痛、小腿无力、腰痛"
+   ]
+  },
+  "BL56": {
+   "en": [
+    "Reference uses include calf spasm, leg pain, low-back pain, and hemorrhoids."
+   ],
+   "zh": [
+    "参考主治：小腿痉挛、小腿痛、腰痛、痔疮"
+   ]
+  },
+  "BL57": {
+   "en": [
+    "Reference uses include calf cramp, heel pain, sciatica, low-back pain, and hemorrhoids."
+   ],
+   "zh": [
+    "参考主治：小腿抽筋、足跟痛、坐骨神经痛、腰痛、痔疮"
+   ]
+  },
+  "BL58": {
+   "en": [
+    "Reference uses include headache, nasal blockage, low-back pain, sciatica, and calf weakness."
+   ],
+   "zh": [
+    "参考主治：头痛、鼻塞、腰痛、坐骨神经痛、小腿无力"
+   ]
+  },
+  "BL59": {
+   "en": [
+    "Reference uses include acute ankle pain, heel pain, leg weakness, headache, and low-back pain."
+   ],
+   "zh": [
+    "参考主治：急性踝痛、足跟痛、小腿无力、头痛、腰痛"
+   ]
+  },
+  "BL60": {
+   "en": [
+    "Reference uses include occipital headache, neck stiffness, low-back pain, sciatica, ankle pain, and difficult labor patterns."
+   ],
+   "zh": [
+    "参考主治：后头痛、颈项僵硬、腰痛、坐骨神经痛、踝痛、难产证"
+   ]
+  },
+  "BL61": {
+   "en": [
+    "Reference uses include heel pain, ankle swelling, leg weakness, and seizure patterns."
+   ],
+   "zh": [
+    "参考主治：足跟痛、踝肿、小腿无力、癫痫证"
+   ]
+  },
+  "BL62": {
+   "en": [
+    "Reference uses include insomnia, daytime sleepiness, seizure patterns, headache, and lateral ankle pain."
+   ],
+   "zh": [
+    "参考主治：失眠、嗜睡、癫痫证、头痛、外侧踝痛"
+   ]
+  },
+  "BL63": {
+   "en": [
+    "Reference uses include acute ankle or lateral foot pain, headache, low-back pain, and seizure patterns."
+   ],
+   "zh": [
+    "参考主治：急性踝或外侧足痛、头痛、腰痛、癫痫证"
+   ]
+  },
+  "BL64": {
+   "en": [
+    "Reference uses include occipital headache, neck stiffness, low-back pain, lateral foot pain, and palpitations."
+   ],
+   "zh": [
+    "参考主治：后头痛、颈项僵硬、腰痛、外侧足痛、心悸"
+   ]
+  },
+  "BL65": {
+   "en": [
+    "Reference uses include occipital headache, neck stiffness, back pain, lateral foot pain, and dizziness."
+   ],
+   "zh": [
+    "参考主治：后头痛、颈项僵硬、背痛、外侧足痛、眩晕"
+   ]
+  },
+  "BL66": {
+   "en": [
+    "Reference uses include headache, neck stiffness, eye redness, nasal bleeding, and foot pain."
+   ],
+   "zh": [
+    "参考主治：头痛、颈项僵硬、目赤、鼻衄、足痛"
+   ]
+  },
+  "BL67": {
+   "en": [
+    "Reference uses include headache, eye pain, nasal blockage, and little-toe pain",
+    "breech presentation belongs specifically to supervised BL-67 moxibustion evidence."
+   ],
+   "zh": [
+    "参考主治：头痛、目痛、鼻塞、小趾痛",
+    "胎位不正（仅 BL67 艾灸有专业指导证据）"
+   ]
+  },
+  "KI1": {
+   "en": [
+    "Fainting",
+    "dizziness",
+    "headache",
+    "agitation",
+    "heat in the soles."
+   ],
+   "zh": [
+    "晕厥",
+    "眩晕",
+    "头痛",
+    "躁动",
+    "足底热"
+   ]
+  },
+  "KI2": {
+   "en": [
+    "Genital itching",
+    "irregular menstruation",
+    "painful swelling of the medial foot."
+   ],
+   "zh": [
+    "前阴痒",
+    "月经不调",
+    "内侧足肿痛"
+   ]
+  },
+  "KI3": {
+   "en": [
+    "Low-back weakness",
+    "tinnitus",
+    "reduced hearing",
+    "urinary frequency",
+    "menstrual irregularity."
+   ],
+   "zh": [
+    "腰无力",
+    "耳鸣",
+    "听力减退",
+    "尿频",
+    "月经不调"
+   ]
+  },
+  "KI4": {
+   "en": [
+    "Urinary retention",
+    "enuresis",
+    "heel pain",
+    "shortness of breath."
+   ],
+   "zh": [
+    "尿潴留",
+    "遗尿",
+    "足跟痛",
+    "气短"
+   ]
+  },
+  "KI5": {
+   "en": [
+    "Painful or absent menstruation",
+    "irregular bleeding",
+    "urinary difficulty."
+   ],
+   "zh": [
+    "痛或经闭",
+    "出血不规则",
+    "小便不利"
+   ]
+  },
+  "KI6": {
+   "en": [
+    "Dry or sore throat",
+    "constipation",
+    "urinary retention",
+    "menstrual irregularity."
+   ],
+   "zh": [
+    "干或咽喉肿痛",
+    "便秘",
+    "尿潴留",
+    "月经不调"
+   ]
+  },
+  "KI7": {
+   "en": [
+    "Oedema",
+    "night sweating",
+    "absence of sweating during fever",
+    "lumbar weakness."
+   ],
+   "zh": [
+    "水肿",
+    "盗汗",
+    "发热无汗",
+    "腰无力"
+   ]
+  },
+  "KI8": {
+   "en": [
+    "Irregular menstruation",
+    "excessive uterine bleeding",
+    "uterine prolapse."
+   ],
+   "zh": [
+    "月经不调",
+    "子宫出血过多",
+    "子宫脱垂"
+   ]
+  },
+  "KI9": {
+   "en": [
+    "Manic agitation",
+    "hernia."
+   ],
+   "zh": [
+    "狂躁",
+    "疝气"
+   ]
+  },
+  "KI10": {
+   "en": [
+    "Difficult urination",
+    "pain of the knee or popliteal region."
+   ],
+   "zh": [
+    "小便不利",
+    "痛膝或腘"
+   ]
+  },
+  "KI11": {
+   "en": [
+    "Lower abdominal pain or fullness",
+    "urinary retention",
+    "enuresis."
+   ],
+   "zh": [
+    "下腹痛或满",
+    "尿潴留",
+    "遗尿"
+   ]
+  },
+  "KI12": {
+   "en": [
+    "Spermatorrhea",
+    "impotence."
+   ],
+   "zh": [
+    "遗精",
+    "阳痿"
+   ]
+  },
+  "KI13": {
+   "en": [
+    "Menstrual irregularity",
+    "chronic vaginal discharge",
+    "urinary difficulty."
+   ],
+   "zh": [
+    "月经不调",
+    "久带",
+    "小便不利"
+   ]
+  },
+  "KI14": {
+   "en": [
+    "Abdominal pain or distension",
+    "irregular or painful menstruation."
+   ],
+   "zh": [
+    "腹痛或胀",
+    "不调或痛月经"
+   ]
+  },
+  "KI15": {
+   "en": [
+    "Abdominal pain",
+    "constipation",
+    "diarrhoea."
+   ],
+   "zh": [
+    "腹痛",
+    "便秘",
+    "腹泻"
+   ]
+  },
+  "KI16": {
+   "en": [
+    "Abdominal pain or distension",
+    "vomiting."
+   ],
+   "zh": [
+    "腹痛或胀",
+    "呕吐"
+   ]
+  },
+  "KI17": {
+   "en": [
+    "Abdominal pain",
+    "diarrhoea."
+   ],
+   "zh": [
+    "腹痛",
+    "腹泻"
+   ]
+  },
+  "KI18": {
+   "en": [
+    "Vomiting",
+    "abdominal pain",
+    "constipation."
+   ],
+   "zh": [
+    "呕吐",
+    "腹痛",
+    "便秘"
+   ]
+  },
+  "KI19": {
+   "en": [
+    "Abdominal pain or distension",
+    "constipation."
+   ],
+   "zh": [
+    "腹痛或胀",
+    "便秘"
+   ]
+  },
+  "KI20": {
+   "en": [
+    "Abdominal distension",
+    "abdominal pain."
+   ],
+   "zh": [
+    "腹胀",
+    "腹痛"
+   ]
+  },
+  "KI21": {
+   "en": [
+    "Abdominal pain or distension",
+    "vomiting."
+   ],
+   "zh": [
+    "腹痛或胀",
+    "呕吐"
+   ]
+  },
+  "KI22": {
+   "en": [
+    "Cough",
+    "wheeze",
+    "chest fullness",
+    "rib-side discomfort."
+   ],
+   "zh": [
+    "咳嗽",
+    "喘息",
+    "胸满",
+    "胁肋不适"
+   ]
+  },
+  "KI23": {
+   "en": [
+    "Cough",
+    "asthma",
+    "chest or hypochondriac fullness."
+   ],
+   "zh": [
+    "咳嗽",
+    "哮喘",
+    "胸或胁满"
+   ]
+  },
+  "KI24": {
+   "en": [
+    "Cough",
+    "asthma",
+    "chest or hypochondriac fullness."
+   ],
+   "zh": [
+    "咳嗽",
+    "哮喘",
+    "胸或胁满"
+   ]
+  },
+  "KI25": {
+   "en": [
+    "Cough",
+    "asthma",
+    "chest pain."
+   ],
+   "zh": [
+    "咳嗽",
+    "哮喘",
+    "胸痛"
+   ]
+  },
+  "KI26": {
+   "en": [
+    "Cough",
+    "asthma",
+    "chest fullness."
+   ],
+   "zh": [
+    "咳嗽",
+    "哮喘",
+    "胸满"
+   ]
+  },
+  "KI27": {
+   "en": [
+    "Cough",
+    "asthma",
+    "chest pain."
+   ],
+   "zh": [
+    "咳嗽",
+    "哮喘",
+    "胸痛"
+   ]
+  },
+  "PC1": {
+   "en": [
+    "Chest oppression",
+    "cough",
+    "wheezing",
+    "breast pain or swelling."
+   ],
+   "zh": [
+    "胸闷",
+    "咳嗽",
+    "喘息",
+    "乳房痛或肿"
+   ]
+  },
+  "PC2": {
+   "en": [
+    "Cardiac-region pain",
+    "cough",
+    "chest or hypochondriac distension."
+   ],
+   "zh": [
+    "心区痛",
+    "咳嗽",
+    "胸或胁胀"
+   ]
+  },
+  "PC3": {
+   "en": [
+    "Cardiac-region pain",
+    "palpitations",
+    "gastric pain."
+   ],
+   "zh": [
+    "心区痛",
+    "心悸",
+    "胃痛"
+   ]
+  },
+  "PC4": {
+   "en": [
+    "Acute chest pain",
+    "palpitations",
+    "coughing or vomiting blood."
+   ],
+   "zh": [
+    "急性胸痛",
+    "心悸",
+    "咳嗽或呕吐血"
+   ]
+  },
+  "PC5": {
+   "en": [
+    "Palpitations",
+    "chest pain",
+    "nausea or vomiting."
+   ],
+   "zh": [
+    "心悸",
+    "胸痛",
+    "恶心或呕吐"
+   ]
+  },
+  "PC6": {
+   "en": [
+    "Nausea or vomiting",
+    "chest tightness",
+    "palpitations",
+    "anxiety."
+   ],
+   "zh": [
+    "恶心或呕吐",
+    "胸部紧",
+    "心悸",
+    "焦虑"
+   ]
+  },
+  "PC7": {
+   "en": [
+    "Palpitations",
+    "chest pain",
+    "anxiety or manic agitation",
+    "wrist pain."
+   ],
+   "zh": [
+    "心悸",
+    "胸痛",
+    "焦虑或狂躁",
+    "腕痛"
+   ]
+  },
+  "PC8": {
+   "en": [
+    "Mouth ulcers",
+    "foul breath",
+    "cardiac-region pain."
+   ],
+   "zh": [
+    "口疮",
+    "口臭",
+    "心区痛"
+   ]
+  },
+  "PC9": {
+   "en": [
+    "Fainting",
+    "heatstroke",
+    "severe agitation",
+    "swollen or painful tongue."
+   ],
+   "zh": [
+    "晕厥",
+    "中暑",
+    "严重躁动",
+    "肿或痛舌"
+   ]
+  },
+  "TE1": {
+   "en": [
+    "High fever",
+    "fainting",
+    "sore throat",
+    "red or painful eyes."
+   ],
+   "zh": [
+    "高热",
+    "晕厥",
+    "咽喉肿痛",
+    "红或痛目"
+   ]
+  },
+  "TE2": {
+   "en": [
+    "Sore throat",
+    "headache",
+    "red eyes."
+   ],
+   "zh": [
+    "咽喉肿痛",
+    "头痛",
+    "红目"
+   ]
+  },
+  "TE3": {
+   "en": [
+    "Tinnitus",
+    "reduced hearing",
+    "headache",
+    "red eyes",
+    "sore throat."
+   ],
+   "zh": [
+    "耳鸣",
+    "听力减退",
+    "头痛",
+    "红目",
+    "咽喉肿痛"
+   ]
+  },
+  "TE4": {
+   "en": [
+    "Wrist pain",
+    "reduced hearing."
+   ],
+   "zh": [
+    "腕痛",
+    "听力减退"
+   ]
+  },
+  "TE5": {
+   "en": [
+    "Fever with headache",
+    "red or swollen eyes",
+    "tinnitus",
+    "reduced hearing."
+   ],
+   "zh": [
+    "发热头痛",
+    "红或肿目",
+    "耳鸣",
+    "听力减退"
+   ]
+  },
+  "TE6": {
+   "en": [
+    "Constipation",
+    "hypochondriac pain."
+   ],
+   "zh": [
+    "便秘",
+    "胁痛"
+   ]
+  },
+  "TE7": {
+   "en": [
+    "Reduced hearing",
+    "spasm or pain of the upper limb."
+   ],
+   "zh": [
+    "听力减退",
+    "痉挛或痛上肢"
+   ]
+  },
+  "TE8": {
+   "en": [
+    "Reduced hearing",
+    "sudden loss of voice",
+    "toothache."
+   ],
+   "zh": [
+    "听力减退",
+    "暴喑",
+    "牙痛"
+   ]
+  },
+  "TE9": {
+   "en": [
+    "Migraine",
+    "reduced hearing",
+    "sore throat or sudden loss of voice."
+   ],
+   "zh": [
+    "偏头痛",
+    "听力减退",
+    "咽喉肿痛或暴喑"
+   ]
+  },
+  "TE10": {
+   "en": [
+    "Migraine",
+    "reduced hearing",
+    "scrofulous nodules."
+   ],
+   "zh": [
+    "偏头痛",
+    "听力减退",
+    "瘰疬"
+   ]
+  },
+  "TE11": {
+   "en": [
+    "Headache",
+    "yellowing of the eyes."
+   ],
+   "zh": [
+    "头痛",
+    "目黄"
+   ]
+  },
+  "TE12": {
+   "en": [
+    "Headache",
+    "stiff neck."
+   ],
+   "zh": [
+    "头痛",
+    "颈项僵硬"
+   ]
+  },
+  "TE13": {
+   "en": [
+    "Goitre",
+    "scrofulous nodules in traditional use."
+   ],
+   "zh": [
+    "瘿瘤",
+    "瘰疬"
+   ]
+  },
+  "TE14": {
+   "en": [
+    "Pain of the shoulder or arm."
+   ],
+   "zh": [
+    "痛肩或臂"
+   ]
+  },
+  "TE15": {
+   "en": [
+    "Shoulder or arm pain."
+   ],
+   "zh": [
+    "肩或臂痛"
+   ]
+  },
+  "TE16": {
+   "en": [
+    "Headache",
+    "stiff neck",
+    "eye pain",
+    "tinnitus or reduced hearing."
+   ],
+   "zh": [
+    "头痛",
+    "颈项僵硬",
+    "目痛",
+    "耳鸣或听力减退"
+   ]
+  },
+  "TE17": {
+   "en": [
+    "Tinnitus",
+    "reduced hearing",
+    "facial weakness",
+    "cheek swelling."
+   ],
+   "zh": [
+    "耳鸣",
+    "听力减退",
+    "面肌无力",
+    "面颊肿"
+   ]
+  },
+  "TE18": {
+   "en": [
+    "Headache",
+    "tinnitus",
+    "reduced hearing."
+   ],
+   "zh": [
+    "头痛",
+    "耳鸣",
+    "听力减退"
+   ]
+  },
+  "TE19": {
+   "en": [
+    "Headache",
+    "tinnitus",
+    "reduced hearing."
+   ],
+   "zh": [
+    "头痛",
+    "耳鸣",
+    "听力减退"
+   ]
+  },
+  "TE20": {
+   "en": [
+    "Mumps",
+    "toothache",
+    "stiff neck."
+   ],
+   "zh": [
+    "痄腮",
+    "牙痛",
+    "颈项僵硬"
+   ]
+  },
+  "TE21": {
+   "en": [
+    "Tinnitus",
+    "reduced hearing",
+    "middle-ear inflammation."
+   ],
+   "zh": [
+    "耳鸣",
+    "听力减退",
+    "中耳炎"
+   ]
+  },
+  "TE22": {
+   "en": [
+    "Headache",
+    "tinnitus."
+   ],
+   "zh": [
+    "头痛",
+    "耳鸣"
+   ]
+  },
+  "TE23": {
+   "en": [
+    "Red, swollen or painful eyes",
+    "eyelid twitching."
+   ],
+   "zh": [
+    "红、肿或痛目",
+    "眼睑瞤动"
+   ]
+  },
+  "GB1": {
+   "en": [
+    "Red, painful or watering eyes",
+    "blurred vision",
+    "pain around the outer canthus."
+   ],
+   "zh": [
+    "红、痛或流泪目",
+    "视物模糊",
+    "痛外眼角周围"
+   ]
+  },
+  "GB2": {
+   "en": [
+    "Tinnitus",
+    "reduced hearing",
+    "ear pain",
+    "jaw pain or clicking."
+   ],
+   "zh": [
+    "耳鸣",
+    "听力减退",
+    "耳痛",
+    "下颌痛或弹响"
+   ]
+  },
+  "GB3": {
+   "en": [
+    "Tinnitus",
+    "earache",
+    "temporal headache",
+    "temporomandibular pain."
+   ],
+   "zh": [
+    "耳鸣",
+    "耳痛",
+    "颞侧头痛",
+    "颞下颌痛"
+   ]
+  },
+  "GB4": {
+   "en": [
+    "One-sided headache",
+    "dizziness",
+    "pain near the outer eye",
+    "tinnitus."
+   ],
+   "zh": [
+    "偏头痛",
+    "眩晕",
+    "痛外眼附近",
+    "耳鸣"
+   ]
+  },
+  "GB5": {
+   "en": [
+    "Temporal headache",
+    "eye redness",
+    "facial swelling",
+    "toothache."
+   ],
+   "zh": [
+    "颞侧头痛",
+    "目赤",
+    "面肿",
+    "牙痛"
+   ]
+  },
+  "GB6": {
+   "en": [
+    "Migraine or temporal headache",
+    "eye pain",
+    "facial swelling."
+   ],
+   "zh": [
+    "偏头痛或颞侧头痛",
+    "目痛",
+    "面肿"
+   ]
+  },
+  "GB7": {
+   "en": [
+    "Temporal headache",
+    "jaw pain",
+    "facial weakness",
+    "swelling of the cheek."
+   ],
+   "zh": [
+    "颞侧头痛",
+    "下颌痛",
+    "面肌无力",
+    "肿面颊"
+   ]
+  },
+  "GB8": {
+   "en": [
+    "Temporal headache",
+    "dizziness",
+    "nausea or vomiting",
+    "a heavy sensation in the head."
+   ],
+   "zh": [
+    "颞侧头痛",
+    "眩晕",
+    "恶心或呕吐",
+    "头重"
+   ]
+  },
+  "GB9": {
+   "en": [
+    "Headache",
+    "dizziness",
+    "seizure patterns",
+    "swollen or painful gums."
+   ],
+   "zh": [
+    "头痛",
+    "眩晕",
+    "癫痫证",
+    "肿或痛牙龈"
+   ]
+  },
+  "GB10": {
+   "en": [
+    "Headache",
+    "tinnitus",
+    "reduced hearing",
+    "pain behind the ear."
+   ],
+   "zh": [
+    "头痛",
+    "耳鸣",
+    "听力减退",
+    "痛耳后"
+   ]
+  },
+  "GB11": {
+   "en": [
+    "Tinnitus",
+    "hearing difficulty",
+    "headache",
+    "pain behind the ear."
+   ],
+   "zh": [
+    "耳鸣",
+    "听力障碍",
+    "头痛",
+    "痛耳后"
+   ]
+  },
+  "GB12": {
+   "en": [
+    "Headache",
+    "insomnia",
+    "agitation",
+    "neck stiffness."
+   ],
+   "zh": [
+    "头痛",
+    "失眠",
+    "躁动",
+    "颈项僵硬"
+   ]
+  },
+  "GB13": {
+   "en": [
+    "Anxiety or agitation",
+    "insomnia",
+    "headache",
+    "dizziness."
+   ],
+   "zh": [
+    "焦虑或躁动",
+    "失眠",
+    "头痛",
+    "眩晕"
+   ]
+  },
+  "GB14": {
+   "en": [
+    "Frontal headache",
+    "eye pain or twitching",
+    "facial weakness",
+    "drooping eyelid."
+   ],
+   "zh": [
+    "前额头痛",
+    "目痛或瞤动",
+    "面肌无力",
+    "眼睑下垂"
+   ]
+  },
+  "GB15": {
+   "en": [
+    "Headache",
+    "dizziness",
+    "blocked nose",
+    "eye pain or tearing."
+   ],
+   "zh": [
+    "头痛",
+    "眩晕",
+    "鼻塞",
+    "目痛或流泪"
+   ]
+  },
+  "GB16": {
+   "en": [
+    "Headache",
+    "painful or swollen eyes",
+    "blurred vision",
+    "dizziness."
+   ],
+   "zh": [
+    "头痛",
+    "痛或肿目",
+    "视物模糊",
+    "眩晕"
+   ]
+  },
+  "GB17": {
+   "en": [
+    "Headache",
+    "dizziness",
+    "visual disturbance",
+    "toothache."
+   ],
+   "zh": [
+    "头痛",
+    "眩晕",
+    "视物不清",
+    "牙痛"
+   ]
+  },
+  "GB18": {
+   "en": [
+    "Headache",
+    "dizziness",
+    "nasal obstruction",
+    "reduced sense of smell."
+   ],
+   "zh": [
+    "头痛",
+    "眩晕",
+    "鼻塞",
+    "嗅觉减退"
+   ]
+  },
+  "GB19": {
+   "en": [
+    "Occipital headache",
+    "dizziness",
+    "neck stiffness",
+    "visual disturbance."
+   ],
+   "zh": [
+    "后头痛",
+    "眩晕",
+    "颈项僵硬",
+    "视物不清"
+   ]
+  },
+  "GB20": {
+   "en": [
+    "Occipital headache",
+    "dizziness or vertigo",
+    "stiff neck",
+    "eye or ear symptoms."
+   ],
+   "zh": [
+    "后头痛",
+    "眩晕或眩晕",
+    "颈项僵硬",
+    "目或耳部症状"
+   ]
+  },
+  "GB21": {
+   "en": [
+    "Shoulder and upper-back pain",
+    "neck stiffness",
+    "restricted arm movement."
+   ],
+   "zh": [
+    "肩、上背痛",
+    "颈项僵硬",
+    "臂活动受限"
+   ]
+  },
+  "GB22": {
+   "en": [
+    "Lateral chest pain",
+    "fullness in the chest",
+    "axillary swelling."
+   ],
+   "zh": [
+    "外侧胸痛",
+    "满胸中",
+    "腋肿"
+   ]
+  },
+  "GB23": {
+   "en": [
+    "Chest or hypochondriac pain",
+    "shortness of breath",
+    "sighing."
+   ],
+   "zh": [
+    "胸或胁痛",
+    "气短",
+    "善太息"
+   ]
+  },
+  "GB24": {
+   "en": [
+    "Hypochondriac pain",
+    "nausea or vomiting",
+    "acid regurgitation",
+    "jaundice patterns."
+   ],
+   "zh": [
+    "胁痛",
+    "恶心或呕吐",
+    "反酸",
+    "黄疸证"
+   ]
+  },
+  "GB25": {
+   "en": [
+    "Flank or low-back pain",
+    "difficult urination",
+    "edema."
+   ],
+   "zh": [
+    "胁或腰痛",
+    "小便不利",
+    "水肿"
+   ]
+  },
+  "GB26": {
+   "en": [
+    "Abdominal pain",
+    "menstrual irregularity",
+    "vaginal discharge",
+    "lumbar weakness."
+   ],
+   "zh": [
+    "腹痛",
+    "月经不调",
+    "带下",
+    "腰无力"
+   ]
+  },
+  "GB27": {
+   "en": [
+    "Lower abdominal pain",
+    "hernia-type groin pain",
+    "constipation."
+   ],
+   "zh": [
+    "下腹痛",
+    "腹股沟疝气痛",
+    "便秘"
+   ]
+  },
+  "GB28": {
+   "en": [
+    "Lower abdominal pain",
+    "hernia-type pain",
+    "menstrual irregularity."
+   ],
+   "zh": [
+    "下腹痛",
+    "疝气痛",
+    "月经不调"
+   ]
+  },
+  "GB29": {
+   "en": [
+    "Hip pain",
+    "sciatica",
+    "weakness or numbness of the leg."
+   ],
+   "zh": [
+    "髋痛",
+    "坐骨神经痛",
+    "无力或麻木小腿"
+   ]
+  },
+  "GB30": {
+   "en": [
+    "Sciatica",
+    "hip or buttock pain",
+    "weakness or numbness of the lower limb."
+   ],
+   "zh": [
+    "坐骨神经痛",
+    "髋或臀痛",
+    "无力或麻木下肢"
+   ]
+  },
+  "GB31": {
+   "en": [
+    "Lateral thigh pain",
+    "leg weakness or numbness",
+    "generalized itching."
+   ],
+   "zh": [
+    "外侧大腿痛",
+    "小腿无力或麻木",
+    "全身瘙痒"
+   ]
+  },
+  "GB32": {
+   "en": [
+    "Pain or numbness of the thigh",
+    "leg weakness",
+    "sciatica."
+   ],
+   "zh": [
+    "痛或麻木大腿",
+    "小腿无力",
+    "坐骨神经痛"
+   ]
+  },
+  "GB33": {
+   "en": [
+    "Lateral knee pain",
+    "swelling or stiffness",
+    "difficulty flexing the knee."
+   ],
+   "zh": [
+    "外侧膝痛",
+    "肿或僵硬",
+    "困难屈曲膝"
+   ]
+  },
+  "GB34": {
+   "en": [
+    "Knee or lateral leg pain",
+    "tendon tightness",
+    "hypochondriac pain",
+    "bitter taste."
+   ],
+   "zh": [
+    "膝或外侧小腿痛",
+    "筋脉拘急",
+    "胁痛",
+    "口苦"
+   ]
+  },
+  "GB35": {
+   "en": [
+    "Lateral leg pain",
+    "knee or thigh pain",
+    "seizure patterns."
+   ],
+   "zh": [
+    "外侧小腿痛",
+    "膝或大腿痛",
+    "癫痫证"
+   ]
+  },
+  "GB36": {
+   "en": [
+    "Sudden lateral leg pain",
+    "neck pain",
+    "chest or hypochondriac discomfort."
+   ],
+   "zh": [
+    "突发外侧小腿痛",
+    "颈项痛",
+    "胸或胁肋不适"
+   ]
+  },
+  "GB37": {
+   "en": [
+    "Blurred vision",
+    "eye pain or itching",
+    "night blindness in traditional references."
+   ],
+   "zh": [
+    "视物模糊",
+    "目痛或痒",
+    "夜盲"
+   ]
+  },
+  "GB38": {
+   "en": [
+    "Migraine",
+    "eye pain",
+    "bitter taste",
+    "lateral chest or leg pain."
+   ],
+   "zh": [
+    "偏头痛",
+    "目痛",
+    "口苦",
+    "外侧胸或小腿痛"
+   ]
+  },
+  "GB39": {
+   "en": [
+    "Neck stiffness",
+    "headache",
+    "lateral leg or ankle pain",
+    "weakness of the lower limb."
+   ],
+   "zh": [
+    "颈项僵硬",
+    "头痛",
+    "外侧小腿或踝痛",
+    "无力下肢"
+   ]
+  },
+  "GB40": {
+   "en": [
+    "Lateral ankle pain or swelling",
+    "hypochondriac pain",
+    "bitter taste",
+    "eye redness."
+   ],
+   "zh": [
+    "外侧踝痛或肿",
+    "胁痛",
+    "口苦",
+    "目赤"
+   ]
+  },
+  "GB41": {
+   "en": [
+    "Headache",
+    "eye redness",
+    "breast pain",
+    "lateral chest or flank pain."
+   ],
+   "zh": [
+    "头痛",
+    "目赤",
+    "乳房痛",
+    "外侧胸或胁痛"
+   ]
+  },
+  "GB42": {
+   "en": [
+    "Pain or swelling on the dorsum of the foot",
+    "eye redness",
+    "tinnitus."
+   ],
+   "zh": [
+    "痛或肿足背",
+    "目赤",
+    "耳鸣"
+   ]
+  },
+  "GB43": {
+   "en": [
+    "Migraine",
+    "dizziness",
+    "tinnitus",
+    "red or painful eyes."
+   ],
+   "zh": [
+    "偏头痛",
+    "眩晕",
+    "耳鸣",
+    "红或痛目"
+   ]
+  },
+  "GB44": {
+   "en": [
+    "Migraine",
+    "eye pain or redness",
+    "tinnitus",
+    "sudden loss of consciousness."
+   ],
+   "zh": [
+    "偏头痛",
+    "目痛或红",
+    "耳鸣",
+    "突然神志不清"
+   ]
+  },
+  "LR1": {
+   "en": [
+    "Genital pain or swelling",
+    "difficult urination",
+    "heavy menstrual bleeding",
+    "hernia-type pain."
+   ],
+   "zh": [
+    "前阴痛或肿",
+    "小便不利",
+    "月经过多",
+    "疝气痛"
+   ]
+  },
+  "LR2": {
+   "en": [
+    "Irritability",
+    "headache",
+    "red eyes",
+    "genital itching or painful urination."
+   ],
+   "zh": [
+    "烦躁",
+    "头痛",
+    "红目",
+    "前阴痒或尿痛"
+   ]
+  },
+  "LR3": {
+   "en": [
+    "Headache",
+    "dizziness",
+    "irritability",
+    "menstrual pain",
+    "hypochondriac discomfort."
+   ],
+   "zh": [
+    "头痛",
+    "眩晕",
+    "烦躁",
+    "痛经",
+    "胁肋不适"
+   ]
+  },
+  "LR4": {
+   "en": [
+    "Medial ankle pain",
+    "difficult urination",
+    "genital pain",
+    "hernia-type groin pain."
+   ],
+   "zh": [
+    "内侧踝痛",
+    "小便不利",
+    "前阴痛",
+    "腹股沟疝气痛"
+   ]
+  },
+  "LR5": {
+   "en": [
+    "Genital itching or swelling",
+    "painful urination",
+    "irregular menstruation."
+   ],
+   "zh": [
+    "前阴痒或肿",
+    "尿痛",
+    "月经不调"
+   ]
+  },
+  "LR6": {
+   "en": [
+    "Sudden hypochondriac or lower abdominal pain",
+    "heavy menstrual bleeding",
+    "hernia-type pain."
+   ],
+   "zh": [
+    "突发胁肋或下腹痛",
+    "月经过多",
+    "疝气痛"
+   ]
+  },
+  "LR7": {
+   "en": [
+    "Medial knee pain",
+    "swelling or stiffness",
+    "difficulty walking."
+   ],
+   "zh": [
+    "内侧膝痛",
+    "肿或僵硬",
+    "行走困难"
+   ]
+  },
+  "LR8": {
+   "en": [
+    "Medial knee pain",
+    "genital itching",
+    "difficult urination",
+    "menstrual irregularity."
+   ],
+   "zh": [
+    "内侧膝痛",
+    "前阴痒",
+    "小便不利",
+    "月经不调"
+   ]
+  },
+  "LR9": {
+   "en": [
+    "Medial thigh pain",
+    "menstrual irregularity",
+    "difficult urination."
+   ],
+   "zh": [
+    "内侧大腿痛",
+    "月经不调",
+    "小便不利"
+   ]
+  },
+  "LR10": {
+   "en": [
+    "Groin or medial thigh pain",
+    "difficult urination",
+    "genital itching or swelling."
+   ],
+   "zh": [
+    "腹股沟或内侧大腿痛",
+    "小便不利",
+    "前阴痒或肿"
+   ]
+  },
+  "LR11": {
+   "en": [
+    "Groin or medial thigh pain",
+    "menstrual irregularity",
+    "vaginal discharge."
+   ],
+   "zh": [
+    "腹股沟或内侧大腿痛",
+    "月经不调",
+    "带下"
+   ]
+  },
+  "LR12": {
+   "en": [
+    "Hernia-type groin pain",
+    "genital pain or swelling",
+    "lower abdominal pain."
+   ],
+   "zh": [
+    "腹股沟疝气痛",
+    "前阴痛或肿",
+    "下腹痛"
+   ]
+  },
+  "LR13": {
+   "en": [
+    "Abdominal distention or pain",
+    "poor appetite",
+    "loose stools",
+    "hypochondriac discomfort."
+   ],
+   "zh": [
+    "腹胀或痛",
+    "食欲不振",
+    "便溏",
+    "胁肋不适"
+   ]
+  },
+  "LR14": {
+   "en": [
+    "Hypochondriac or chest pain",
+    "nausea or vomiting",
+    "abdominal distention",
+    "breast discomfort."
+   ],
+   "zh": [
+    "胁肋或胸痛",
+    "恶心或呕吐",
+    "腹胀",
+    "乳房不适"
+   ]
+  },
+  "GV1": {
+   "en": [
+    "Reference uses include hemorrhoids, rectal prolapse, diarrhea, constipation, and pain around the coccyx."
+   ],
+   "zh": [
+    "参考主治：痔疮、直肠脱垂、腹泻、便秘、痛尾骨周围"
+   ]
+  },
+  "GV2": {
+   "en": [
+    "Reference uses include low-back pain, sacral stiffness, hemorrhoids, and menstrual irregularity."
+   ],
+   "zh": [
+    "参考主治：腰痛、骶部僵硬、痔疮、月经不调"
+   ]
+  },
+  "GV3": {
+   "en": [
+    "Reference uses include lumbar pain, stiffness, weakness of the legs, and cold-type menstrual pain."
+   ],
+   "zh": [
+    "参考主治：腰痛、僵硬、无力小腿、寒型痛经"
+   ]
+  },
+  "GV4": {
+   "en": [
+    "Reference uses include chronic low-back weakness, cold limbs, urinary disorders, and reproductive deficiency patterns."
+   ],
+   "zh": [
+    "参考主治：慢性腰无力、四肢厥冷、泌尿病、生殖虚证"
+   ]
+  },
+  "GV5": {
+   "en": [
+    "Reference uses include lumbar pain, abdominal pain, diarrhea, and poor digestion."
+   ],
+   "zh": [
+    "参考主治：腰痛、腹痛、腹泻、消化弱"
+   ]
+  },
+  "GV6": {
+   "en": [
+    "Reference uses include diarrhea, poor appetite, jaundice patterns, and thoracolumbar stiffness."
+   ],
+   "zh": [
+    "参考主治：腹泻、食欲不振、黄疸证、胸腰僵硬"
+   ]
+  },
+  "GV7": {
+   "en": [
+    "Reference uses include epigastric discomfort, vomiting, jaundice patterns, and back stiffness."
+   ],
+   "zh": [
+    "参考主治：胃脘不适、呕吐、黄疸证、背僵硬"
+   ]
+  },
+  "GV8": {
+   "en": [
+    "Reference uses include spinal stiffness, muscle spasm, seizure patterns, and epigastric pain."
+   ],
+   "zh": [
+    "参考主治：脊柱僵硬、肌肉痉挛、癫痫证、胃脘痛"
+   ]
+  },
+  "GV9": {
+   "en": [
+    "Reference uses include chest tightness, cough, jaundice patterns, and thoracic back pain."
+   ],
+   "zh": [
+    "参考主治：胸部紧、咳嗽、黄疸证、胸背痛"
+   ]
+  },
+  "GV10": {
+   "en": [
+    "Reference uses include cough, wheezing, upper-back pain, and febrile agitation."
+   ],
+   "zh": [
+    "参考主治：咳嗽、喘息、上背痛、发热躁动"
+   ]
+  },
+  "GV11": {
+   "en": [
+    "Reference uses include palpitations, anxiety, poor memory, insomnia, and thoracic stiffness."
+   ],
+   "zh": [
+    "参考主治：心悸、焦虑、健忘、失眠、胸僵硬"
+   ]
+  },
+  "GV12": {
+   "en": [
+    "Reference uses include cough, wheezing, fever, upper-back stiffness, and seizure patterns."
+   ],
+   "zh": [
+    "参考主治：咳嗽、喘息、发热、上背僵硬、癫痫证"
+   ]
+  },
+  "GV13": {
+   "en": [
+    "Reference uses include fever, chills, headache, neck stiffness, and upper-back pain."
+   ],
+   "zh": [
+    "参考主治：发热、恶寒、头痛、颈项僵硬、上背痛"
+   ]
+  },
+  "GV14": {
+   "en": [
+    "Reference uses include fever, chills, neck stiffness, cough, wheezing, and headache."
+   ],
+   "zh": [
+    "参考主治：发热、恶寒、颈项僵硬、咳嗽、喘息、头痛"
+   ]
+  },
+  "GV15": {
+   "en": [
+    "Reference uses include sudden loss of voice, speech difficulty, tongue stiffness, occipital headache, and neck rigidity."
+   ],
+   "zh": [
+    "参考主治：暴喑、言语不利、舌僵硬、后头痛、颈项强直"
+   ]
+  },
+  "GV16": {
+   "en": [
+    "Reference uses include occipital headache, neck stiffness, dizziness, speech difficulty, and nasal blockage."
+   ],
+   "zh": [
+    "参考主治：后头痛、颈项僵硬、眩晕、言语不利、鼻塞"
+   ]
+  },
+  "GV17": {
+   "en": [
+    "Reference uses include occipital headache, dizziness, visual disturbance, and neck stiffness."
+   ],
+   "zh": [
+    "参考主治：后头痛、眩晕、视物不清、颈项僵硬"
+   ]
+  },
+  "GV18": {
+   "en": [
+    "Reference uses include headache, dizziness, neck stiffness, and seizure patterns."
+   ],
+   "zh": [
+    "参考主治：头痛、眩晕、颈项僵硬、癫痫证"
+   ]
+  },
+  "GV19": {
+   "en": [
+    "Reference uses include vertex or occipital headache, dizziness, and neck stiffness."
+   ],
+   "zh": [
+    "参考主治：巅顶或后头痛、眩晕、颈项僵硬"
+   ]
+  },
+  "GV20": {
+   "en": [
+    "Reference uses include vertex headache, dizziness, poor concentration, insomnia, and prolapse patterns."
+   ],
+   "zh": [
+    "参考主治：巅顶头痛、眩晕、注意力不集中、失眠、脱垂证"
+   ]
+  },
+  "GV21": {
+   "en": [
+    "Reference uses include frontal or vertex headache, dizziness, nasal blockage, and facial swelling."
+   ],
+   "zh": [
+    "参考主治：前额或巅顶头痛、眩晕、鼻塞、面肿"
+   ]
+  },
+  "GV22": {
+   "en": [
+    "Reference uses include frontal headache, nasal congestion, dizziness, and seizure patterns."
+   ],
+   "zh": [
+    "参考主治：前额头痛、鼻塞、眩晕、癫痫证"
+   ]
+  },
+  "GV23": {
+   "en": [
+    "Reference uses include frontal headache, nasal congestion, nosebleed, and eye pain."
+   ],
+   "zh": [
+    "参考主治：前额头痛、鼻塞、鼻衄、目痛"
+   ]
+  },
+  "GV24": {
+   "en": [
+    "Reference uses include frontal headache, insomnia, anxiety, nasal blockage, and dizziness."
+   ],
+   "zh": [
+    "参考主治：前额头痛、失眠、焦虑、鼻塞、眩晕"
+   ]
+  },
+  "GV25": {
+   "en": [
+    "Reference uses include nasal blockage, reduced smell, nosebleed, and fainting patterns."
+   ],
+   "zh": [
+    "参考主治：鼻塞、减退嗅觉、鼻衄、晕厥证"
+   ]
+  },
+  "GV26": {
+   "en": [
+    "Reference uses include fainting patterns, facial weakness, swelling of the face, and acute low-back strain."
+   ],
+   "zh": [
+    "参考主治：晕厥证、面肌无力、肿面、急性腰劳损"
+   ]
+  },
+  "GV27": {
+   "en": [
+    "Reference uses include swelling or pain of the lips and gums, mouth sores, and nosebleed."
+   ],
+   "zh": [
+    "参考主治：肿或痛唇、牙龈、口疮、鼻衄"
+   ]
+  },
+  "GV28": {
+   "en": [
+    "Reference uses include swollen or bleeding gums, nasal blockage, nosebleed, and mouth pain."
+   ],
+   "zh": [
+    "参考主治：肿或出血牙龈、鼻塞、鼻衄、口痛"
+   ]
+  },
+  "CV1": {
+   "en": [
+    "Reference uses include difficult urination, genital or perineal discomfort, hemorrhoids, and prolapse patterns."
+   ],
+   "zh": [
+    "参考主治：小便不利、前阴或会阴不适、痔疮、脱垂证"
+   ]
+  },
+  "CV2": {
+   "en": [
+    "Reference uses include difficult or painful urination, genital itching, lower abdominal pain, and menstrual irregularity."
+   ],
+   "zh": [
+    "参考主治：困难或尿痛、前阴痒、下腹痛、月经不调"
+   ]
+  },
+  "CV3": {
+   "en": [
+    "Reference uses include urinary retention or frequency, painful urination, lower abdominal pain, and menstrual irregularity."
+   ],
+   "zh": [
+    "参考主治：尿潴留或频数、尿痛、下腹痛、月经不调"
+   ]
+  },
+  "CV4": {
+   "en": [
+    "Reference uses include fatigue, cold-type abdominal pain, menstrual irregularity, urinary disorders, and reproductive deficiency patterns."
+   ],
+   "zh": [
+    "参考主治：乏力、寒型腹痛、月经不调、泌尿病、生殖虚证"
+   ]
+  },
+  "CV5": {
+   "en": [
+    "Reference uses include lower abdominal pain, edema, urinary difficulty, menstrual irregularity, and vaginal discharge."
+   ],
+   "zh": [
+    "参考主治：下腹痛、水肿、小便不利、月经不调、带下"
+   ]
+  },
+  "CV6": {
+   "en": [
+    "Reference uses include fatigue, shortness of breath, chronic diarrhea, lower abdominal pain, and menstrual irregularity."
+   ],
+   "zh": [
+    "参考主治：乏力、气短、慢性腹泻、下腹痛、月经不调"
+   ]
+  },
+  "CV7": {
+   "en": [
+    "Reference uses include menstrual irregularity, lower abdominal pain, urinary difficulty, and edema."
+   ],
+   "zh": [
+    "参考主治：月经不调、下腹痛、小便不利、水肿"
+   ]
+  },
+  "CV8": {
+   "en": [
+    "Reference uses include cold-type abdominal pain, chronic diarrhea, collapse patterns, and edema."
+   ],
+   "zh": [
+    "参考主治：寒型腹痛、慢性腹泻、虚脱证、水肿"
+   ]
+  },
+  "CV9": {
+   "en": [
+    "Reference uses include edema, abdominal swelling, urinary difficulty, and intestinal rumbling."
+   ],
+   "zh": [
+    "参考主治：水肿、腹部肿胀、小便不利、肠鸣"
+   ]
+  },
+  "CV10": {
+   "en": [
+    "Reference uses include epigastric pain, abdominal fullness, poor appetite, nausea, and vomiting."
+   ],
+   "zh": [
+    "参考主治：胃脘痛、腹满、食欲不振、恶心、呕吐"
+   ]
+  },
+  "CV11": {
+   "en": [
+    "Reference uses include epigastric pain, poor appetite, abdominal distention, nausea, and vomiting."
+   ],
+   "zh": [
+    "参考主治：胃脘痛、食欲不振、腹胀、恶心、呕吐"
+   ]
+  },
+  "CV12": {
+   "en": [
+    "Reference uses include epigastric pain, nausea, vomiting, poor appetite, reflux, and abdominal fullness."
+   ],
+   "zh": [
+    "参考主治：胃脘痛、恶心、呕吐、食欲不振、反流、腹满"
+   ]
+  },
+  "CV13": {
+   "en": [
+    "Reference uses include epigastric pain, vomiting, reflux, abdominal fullness, and poor appetite."
+   ],
+   "zh": [
+    "参考主治：胃脘痛、呕吐、反流、腹满、食欲不振"
+   ]
+  },
+  "CV14": {
+   "en": [
+    "Reference uses include palpitations, chest discomfort, anxiety, insomnia, epigastric pain, and reflux."
+   ],
+   "zh": [
+    "参考主治：心悸、胸部不适、焦虑、失眠、胃脘痛、反流"
+   ]
+  },
+  "CV15": {
+   "en": [
+    "Reference uses include chest or epigastric pain, palpitations, anxiety, nausea, and reflux."
+   ],
+   "zh": [
+    "参考主治：胸或胃脘痛、心悸、焦虑、恶心、反流"
+   ]
+  },
+  "CV16": {
+   "en": [
+    "Reference uses include chest discomfort, cough, wheezing, nausea, reflux, and difficulty swallowing."
+   ],
+   "zh": [
+    "参考主治：胸部不适、咳嗽、喘息、恶心、反流、吞咽困难"
+   ]
+  },
+  "CV17": {
+   "en": [
+    "Reference uses include chest tightness, cough, wheezing, shortness of breath, and breast pain or reduced lactation."
+   ],
+   "zh": [
+    "参考主治：胸部紧、咳嗽、喘息、气短、乳房痛或减退泌乳"
+   ]
+  },
+  "CV18": {
+   "en": [
+    "Reference uses include difficult breathing, cough, wheeze, and discomfort behind the sternum."
+   ],
+   "zh": [
+    "参考主治：呼吸困难、咳嗽、喘息、不适胸骨后"
+   ]
+  },
+  "CV19": {
+   "en": [
+    "Reference uses include chest oppression, painful breathing, persistent cough, and wheezing."
+   ],
+   "zh": [
+    "参考主治：胸闷、痛呼吸、久咳、喘息"
+   ]
+  },
+  "CV20": {
+   "en": [
+    "Reference uses include cough, wheezing, chest fullness, throat pain, and difficulty breathing."
+   ],
+   "zh": [
+    "参考主治：咳嗽、喘息、胸满、咽喉痛、困难呼吸"
+   ]
+  },
+  "CV21": {
+   "en": [
+    "Reference uses include cough, wheezing, chest fullness, sore throat, and difficult swallowing."
+   ],
+   "zh": [
+    "参考主治：咳嗽、喘息、胸满、咽喉肿痛、吞咽困难"
+   ]
+  },
+  "CV22": {
+   "en": [
+    "Reference uses include cough, wheezing, sore throat, sudden voice loss, and difficulty swallowing."
+   ],
+   "zh": [
+    "参考主治：咳嗽、喘息、咽喉肿痛、暴喑、吞咽困难"
+   ]
+  },
+  "CV23": {
+   "en": [
+    "Reference uses include tongue stiffness, speech difficulty, sore throat, voice loss, and difficulty swallowing."
+   ],
+   "zh": [
+    "参考主治：舌僵硬、言语不利、咽喉肿痛、失音、吞咽困难"
+   ]
+  },
+  "CV24": {
+   "en": [
+    "Reference uses include facial weakness, drooling, swelling of the gums, toothache, and difficulty opening the mouth."
+   ],
+   "zh": [
+    "参考主治：面肌无力、流涎、肿牙龈、牙痛、口噤不开"
+   ]
+  }
+ }
+}
