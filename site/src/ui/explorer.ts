@@ -7,7 +7,7 @@ import { SITE_URL } from '../config';
 import { Viewer, VIEW_DIR, type View } from '../viewer/viewer';
 import { SearchBox } from './search';
 import { zhDisplay, zhLangAttr, isZh, toHant } from './zh';
-import { locationText, boneZh } from './bone';
+import { locationText, boneZh, mmToInch } from './bone';
 
 const $ = <T extends HTMLElement>(sel: string, root: ParentNode = document) => root.querySelector(sel) as T;
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
@@ -281,7 +281,7 @@ export class Explorer {
       <dl>
         <dt>${esc(s.side)}</dt><dd>${p.side === 'M' ? esc(s.side_M) : esc(p.side === 'L' ? s.side_L : s.side_R)}${mirror ? ` <button type="button" class="mini" data-act="mirror">${esc(s.mirror)} →</button>` : ''}</dd>
         <dt>${esc(s.nearestBone)}</dt><dd title="${esc(p.nearest_bone)}">${isZh(lang) ? esc(boneZh(p.nearest_bone)) : esc(bone.name) + esc(boneSide)}</dd>
-        <dt>${esc(s.boneDistance)}</dt><dd><span class="tnum">${p.bone_distance_mm.toFixed(1)} mm</span><span class="sub">${esc(s.boneNote)}</span></dd>
+        <dt>${esc(s.boneDistance)}</dt><dd><span class="tnum">${mmToInch(p.bone_distance_mm)} ${lang === 'en' ? 'in' : '吋'}</span><span class="sub">${esc(s.boneNote)}</span></dd>
         <dt>${esc(s.locTitle)}</dt><dd>${esc(locationText(p.nearest_bone, p.bone_distance_mm, lang))}</dd>
       </dl>
       ${lifted ? `<p class="card-note"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8v.01"/></svg>${esc(s.lifted)}</p>` : ''}

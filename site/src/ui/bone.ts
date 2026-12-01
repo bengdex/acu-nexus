@@ -73,13 +73,16 @@ export function boneZh(en: string): string {
   return core + (side ? `（${side === 'L' ? '左' : '右'}）` : '');
 }
 
-/** 定位句：依語言回傳；直線距離固定聲明非進針深度。 */
+/** mm 轉吋（1 吋 = 25.4 mm），保留兩位小數。 */
+export const mmToInch = (mm: number) => (mm / 25.4).toFixed(2);
+
+/** 定位句：依語言回傳；參考物距離以吋為單位，固定聲明非進針深度。 */
 export function locationText(en: string, distMm: number, lang: string): string {
-  const dist = distMm.toFixed(1);
+  const inch = mmToInch(distMm);
   if (lang === 'en') {
     const { name } = boneName(en);
-    return `${dist} mm from the ${name} (straight-line distance in this model, not a needling depth)`;
+    return `${inch} in from the ${name} (straight-line distance in this model, not a needling depth)`;
   }
-  const zh = `距${boneZh(en)} ${dist} mm（模型中的直线几何距离，非进针深度）`;
+  const zh = `距${boneZh(en)} ${inch} 吋（模型中的直线几何距离，非进针深度）`;
   return lang === 'zh-Hant' ? toHant(zh) : zh;
 }
