@@ -1,6 +1,7 @@
 import type { Atlas } from '../data';
 import { MERIDIAN, MERIDIANS } from '../palette';
 import { getLang, t } from '../i18n';
+import { foldZh } from './zh';
 
 type Code = Atlas['codes'][number];
 const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[\s\-_'’·.]/g, '');
@@ -8,6 +9,8 @@ const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCa
 export function searchCodes(atlas: Atlas, q: string, limit = 40): Code[] {
   const raw = q.trim(); if (!raw) return [];
   const f = fold(raw);
+  // 繁體輸入先折回簡體，資料本身仍是簡體，不動資料檔
+  const zq = foldZh(raw);
   const codeQ = f.replace(/^([a-z]+)0+(\d)/, '$1$2');
   const scored: [number, Code][] = [];
   for (const c of atlas.codes) {
@@ -18,12 +21,12 @@ export function searchCodes(atlas: Atlas, q: string, limit = 40): Code[] {
     else if (code.startsWith(codeQ) && /\d/.test(codeQ)) s = 85 - c.index / 100;
     else if (py === f) s = 80;
     else if (py.startsWith(f)) s = 70;
-    else if (c.zh === raw) s = 78;
-    else if (c.zh.includes(raw)) s = 66;
+    else if (c.zh === zq) s = 78;
+    else if (c.zh.includes(zq)) s = 66;
     else if (f.length >= 3 && py.includes(f)) s = 55;
     else {
       const m = MERIDIAN.get(c.meridian)!;
-      if (f.length >= 3 && (fold(m.en).startsWith(f) || m.zh.includes(raw))) s = 40 - c.index / 100;
+      if (f.length >= 3 && (fold(m.en).startsWith(f) || m.zh.includes(zq))) s = 40 - c.index / 100;
     }
     if (s >= 0) scored.push([s, c]);
   }
@@ -78,11 +81,12 @@ export class SearchBox {
     this.active = this.items.length ? 0 : -1;
     if (!q.trim()) { this.close(); return; }
     const zh = getLang() === 'zh';
+    const zhq = foldZh(q); // 中文列用折疊後的字串標記，繁體輸入也能高亮
     this.list.innerHTML = this.items.length
       ? this.items.map((c, i) => {
         const m = MERIDIAN.get(c.meridian)!;
         return `<li role="option" id="sr-${i}" data-i="${i}" aria-selected="${i === this.active}"><span class="dot" style="background:${m.color}"></span>` +
-          `<span class="code">${hl(c.code, q)}</span><span class="nm">${hl(c.pinyin, q)}<i lang="zh-Hans">${hl(c.zh, q)}</i></span><span class="mer">${zh ? m.zh : m.code}</span></li>`;
+          `<span class="code">${hl(c.code, q)}</span><span class="nm">${hl(c.pinyin, q)}<i lang="zh-Hans">${hl(c.zh, zhq)}</i></span><span class="mer">${zh ? m.zh : m.code}</span></li>`;
       }).join('')
       : `<li class="empty" role="option" aria-disabled="true">${esc(t().noResults)}</li>`;
     this.list.hidden = false;
