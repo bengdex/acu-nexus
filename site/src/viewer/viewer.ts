@@ -10,6 +10,7 @@ import { RulerSet } from './rulers';
 import { NearbyRing } from './nearby-ring';
 import { GroupRings, type RingSpec } from './group-rings';
 import { AnnoMarkers } from './anno-markers';
+import { AnnoLinks } from './anno-links';
 
 export const BODY_CENTER = new THREE.Vector3(0, 865, 0);
 export const BODY_HEIGHT = 1709.5;
@@ -37,6 +38,7 @@ export class Viewer {
   readonly nearbyRing: NearbyRing;
   readonly groupRings: GroupRings;
   readonly annoMarkers: AnnoMarkers;
+  readonly annoLinks: AnnoLinks;
   readonly floor: THREE.Group;
   readonly backdrop: THREE.Mesh;
   readonly atlas: Atlas;
@@ -118,6 +120,8 @@ export class Viewer {
     this.scene.add(this.groupRings.object);
     this.annoMarkers = new AnnoMarkers();
     this.scene.add(this.annoMarkers.mesh);
+    this.annoLinks = new AnnoLinks();
+    this.scene.add(this.annoLinks.group);
 
     if (opts.interactive !== false) {
       const c = new OrbitControls(this.camera, canvas);
@@ -414,6 +418,7 @@ export class Viewer {
     this.scene.children.forEach((c) => { vis.set(c, c.visible); });
     this.points.mesh.visible = false; this.lines.group.visible = false; this.rulers.group.visible = false; this.floor.visible = false; this.backdrop.visible = false;
     this.annoMarkers.mesh.visible = false;
+    if (this.annoLinks.group.visible) { this.annoLinks.group.visible = false; }
     const hiddenLayers: THREE.Object3D[] = [];
     for (const L of this.body.layers.values()) if (L.group.visible && !occ.includes(L.group)) { L.group.visible = false; hiddenLayers.push(L.group); }
     this.scene.overrideMaterial = this.depthOnly;
