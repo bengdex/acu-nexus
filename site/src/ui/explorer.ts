@@ -162,7 +162,7 @@ export class Explorer {
       const extraLis = (rx.extra ?? []).map((e) =>
         `<li><span class="rx-extra">${esc(e.name)}</span><span class="rx-na" data-t="rxNotInModel"></span></li>`).join('');
       const throughLis = (rx.through ?? []).map((th) =>
-        `<li><span class="rx-through">${th.from} → ${th.to}</span></li>`).join('');
+        `<li><span class="rx-through"><span data-pname="${th.from}"></span>（<span data-t="rxFrom"></span>）→ <span data-pname="${th.to}"></span>（<span data-t="rxTo"></span>）</span></li>`).join('');
       return `<li class="grp-row" data-rxcat="${rx.category}"><button type="button" class="grp-btn" data-grp="rx:${rx.id}">` +
         `<span data-rxname="${rx.id}"></span><span class="mk">${rx.points.length}</span></button>` +
         `<button type="button" class="grp-exp" data-exp="rx:${rx.id}" aria-expanded="false"></button>` +
