@@ -215,6 +215,49 @@ export function importJSON(text: string): AnnoDoc {
   return doc;
 }
 
+/** 附加匯入：把 incoming 併進 base，所有傳入實體改發新 ID，並同步改寫內部引用（透針端點、穴組成員、參考點）。 */
+export function appendDoc(base: AnnoDoc, incoming: AnnoDoc): { doc: AnnoDoc; added: number } {
+  const idMap = new Map<string, string>();
+  const reg = (id: string) => { if (!idMap.has(id)) idMap.set(id, newAnnoId()); };
+  incoming.points.forEach((p) => reg(p.id));
+  incoming.throughs.forEach((t) => reg(t.id));
+  incoming.groups.forEach((g) => reg(g.id));
+
+  const mapEp = (e: AnnoEndpoint): AnnoEndpoint => {
+    const id = e.annoId && idMap.get(e.annoId);
+    if (!id) return { ...e };
+    return { ...(e.code ? { code: e.code } : {}), annoId: id };
+  };
+
+  const points = incoming.points.map((p) => ({
+    ...p,
+    id: idMap.get(p.id)!,
+    refs: p.refs.map((r) => {
+      const id = r.annoId && idMap.get(r.annoId);
+      return id ? { ...r, annoId: id } : { ...r };
+    }),
+  }));
+  const throughs = incoming.throughs.map((t) => ({
+    ...t,
+    id: idMap.get(t.id)!,
+    from: mapEp(t.from),
+    to: mapEp(t.to),
+  }));
+  const groups = incoming.groups.map((g) => ({
+    ...g,
+    id: idMap.get(g.id)!,
+    items: g.items.map((it) => (idMap.has(it.ref) ? { ...it, ref: idMap.get(it.ref)! } : { ...it })),
+  }));
+
+  const doc: AnnoDoc = {
+    version: ANNO_SCHEMA_VERSION,
+    points: [...base.points, ...points],
+    throughs: [...base.throughs, ...throughs],
+    groups: [...base.groups, ...groups],
+  };
+  return { doc, added: points.length + throughs.length + groups.length };
+}
+
 /** 依 ID 查實體（單穴/透針/穴組）。 */
 export function entityById(doc: AnnoDoc, id: string): AnnoEntity | null {
   return doc.points.find((p) => p.id === id)

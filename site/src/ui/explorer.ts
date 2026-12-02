@@ -12,7 +12,7 @@ import { nearbyIndices, NEARBY_RADII_CUN } from './nearby';
 import { SHU_SUBS, SIMPLE_GROUPS, ENDPOINT_GROUP, codesOfSelection, MER_ZH_SHORT } from './groups';
 import { PRESCRIPTIONS, RX_CATEGORIES, rxPoints } from './prescriptions';
 import { loadCustomRx, persistCustomRx, mergeCodes, newCustomId, type CustomRx } from './custom-rx';
-import { loadDoc, persistDoc, distMm, newAnnoId, exportJSON, importJSON, type AnnoDoc, type AnnoPoint, type AnnoSide, type AnnoEndpoint } from './annotate';
+import { loadDoc, persistDoc, distMm, newAnnoId, exportJSON, importJSON, appendDoc, type AnnoDoc, type AnnoPoint, type AnnoSide, type AnnoEndpoint } from './annotate';
 import type { RingSpec } from '../viewer/group-rings';
 
 const $ = <T extends HTMLElement>(sel: string, root: ParentNode = document) => root.querySelector(sel) as T;
@@ -92,6 +92,8 @@ export class Explorer {
   private customRx: CustomRx[] = [];
   private draft: string[] = []; // 自訂組合編輯中穴碼
   private annoDoc: AnnoDoc = { version: 1, points: [], throughs: [], groups: [] };
+  /** 已讀入、尚未決定附加或覆寫的匯入檔。 */
+  private pendingImport: AnnoDoc | null = null;
   private annoMode: 'off' | 'point' | 'through' = 'off'; // 標註模式：關閉／點表面落單穴／透針
   private annoSel: string | null = null; // 正在編輯的單穴 id
   private annoFromText = '';
@@ -736,19 +738,26 @@ export class Explorer {
       `<button type="button" class="btn" data-anno-purge-go>${esc(s.annoDelete)}</button></div>` +
       `<div class="b-row anno-xfer"><button type="button" class="btn" data-anno-export>${esc(s.annoExport)}</button>` +
       `<button type="button" class="btn" data-anno-import>${esc(s.annoImport)}</button>` +
-      `<input type="file" accept="application/json,.json" data-anno-file hidden></div>`;
+      `<input type="file" accept="application/json,.json" data-anno-file hidden></div>` +
+      (this.pendingImport ? `<div class="anno-imp"><span class="anno-imp-ask">${esc(s.annoImportAsk)}</span>` +
+        `<div class="b-row"><button type="button" class="btn primary" data-anno-imp-append>${esc(s.annoImportAppend)}</button>` +
+        `<button type="button" class="btn" data-anno-imp-over>${esc(s.annoImportOverwrite)}</button>` +
+        `<button type="button" class="btn" data-anno-imp-cancel>${esc(s.annoImportCancel)}</button></div></div>` : '');
   }
 
   private bindAnno() {
     const sec = $<HTMLElement>('.anno-sec', this.panel);
     sec.addEventListener('click', (e) => {
       const el = (e.target as HTMLElement).closest<HTMLElement>(
-        '[data-anno-start],[data-anno-pick],[data-anno-del],[data-anno-ref-add],[data-anno-ref-rm],[data-anno-thr-save],[data-anno-purge-go],[data-anno-export],[data-anno-import]');
+        '[data-anno-start],[data-anno-pick],[data-anno-del],[data-anno-ref-add],[data-anno-ref-rm],[data-anno-thr-save],[data-anno-purge-go],[data-anno-export],[data-anno-import],[data-anno-imp-append],[data-anno-imp-over],[data-anno-imp-cancel]');
       if (!el) return;
       const d = el.dataset;
       if (d.annoStart !== undefined) this.startAnno();
       else if (d.annoExport !== undefined) this.exportAnnos();
       else if (d.annoImport !== undefined) $<HTMLInputElement>('[data-anno-file]', this.panel)?.click();
+      else if (d.annoImpAppend !== undefined) this.applyImport('append');
+      else if (d.annoImpOver !== undefined) this.applyImport('overwrite');
+      else if (d.annoImpCancel !== undefined) { this.pendingImport = null; this.renderAnnos(); this.showAnnoMsg(''); }
       else if (d.annoPurgeGo !== undefined) this.purgeByPrefix();
       else if (d.annoPick) { this.annoSel = this.annoSel === d.annoPick ? null : d.annoPick; this.renderAnnos(); }
       else if (d.annoDel) this.deleteAnno(d.annoDel);
@@ -825,7 +834,7 @@ export class Explorer {
     this.showAnnoMsg(t().annoExportOk.replace('{n}', String(n)));
   }
 
-  /** 匯入 JSON：整份取代；先備份現有內容，格式不對則完全不動。 */
+  /** 讀入 JSON 檔並驗證；先不寫入，等使用者選「附加」或「覆寫」。 */
   private readAnnoFile(inp: HTMLInputElement) {
     const file = inp.files?.[0];
     inp.value = '';
@@ -833,13 +842,34 @@ export class Explorer {
     file.text().then((text) => {
       let next: AnnoDoc;
       try { next = importJSON(text); } catch { this.showAnnoMsg(t().annoImportBad); return; }
-      try { localStorage.setItem('acu361.annotations.v1.bak', exportJSON(this.annoDoc)); } catch { /* 隱私模式忽略 */ }
-      this.annoDoc = next;
-      this.annoSel = null;
-      persistDoc(this.annoDoc);
+      this.pendingImport = next;
       this.renderAnnos();
-      this.showAnnoMsg(t().annoImportOk.replace('{n}', String(next.points.length + next.throughs.length)));
+      this.showAnnoMsg(t().annoImportAsk);
     }).catch(() => this.showAnnoMsg(t().annoImportBad));
+  }
+
+  /** 套用已讀入的檔案：附加＝改發新 ID 併入；覆寫＝整份取代。兩者都先備份舊資料。 */
+  private applyImport(mode: 'append' | 'overwrite') {
+    const next = this.pendingImport;
+    if (!next) return;
+    try { localStorage.setItem('acu361.annotations.v1.bak', exportJSON(this.annoDoc)); } catch { /* 隱私模式忽略 */ }
+    let n = 0;
+    if (mode === 'overwrite') {
+      this.annoDoc = next;
+      n = next.points.length + next.throughs.length;
+    } else {
+      const r = appendDoc(this.annoDoc, next);
+      this.annoDoc = r.doc;
+      n = r.added;
+    }
+    this.pendingImport = null;
+    this.annoSel = null;
+    persistDoc(this.annoDoc);
+    this.renderAnnos();
+    const total = this.annoDoc.points.length + this.annoDoc.throughs.length;
+    this.showAnnoMsg(mode === 'overwrite'
+      ? t().annoImportOk.replace('{n}', String(n))
+      : t().annoImportAppendOk.replace('{n}', String(n)).replace('{m}', String(total)));
   }
 
   private showAnnoMsg(text: string) {
