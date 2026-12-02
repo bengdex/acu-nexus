@@ -10,6 +10,7 @@ import { zhDisplay, zhLangAttr, isZh, toHant } from './zh';
 import { locationText, boneZh, mmToCun, MM_PER_CUN } from './bone';
 import { nearbyIndices, NEARBY_RADII_CUN } from './nearby';
 import { SHU_SUBS, SIMPLE_GROUPS, codesOfSelection, MER_ZH_SHORT } from './groups';
+import type { RingSpec } from '../viewer/group-rings';
 
 const $ = <T extends HTMLElement>(sel: string, root: ParentNode = document) => root.querySelector(sel) as T;
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
@@ -17,6 +18,28 @@ const fmt = (v: number) => v.toFixed(2);
 const mobile = () => matchMedia('(max-width: 760px)').matches;
 const coarse = () => matchMedia('(pointer: coarse)').matches;
 const AUTO_SKIN = 0.32;
+
+// 最小包圍圓（Ritter 近似）：從最遠點對開始，再迭代把超出的點納入，回傳圓心與 mm 半徑
+function enclosingCircle(pos: THREE.Vector3[]): { center: THREE.Vector3; radius: number } {
+  let a = pos[0], b = pos[0], far = 0;
+  for (let i = 0; i < pos.length; i++) for (let j = i + 1; j < pos.length; j++) {
+    const d = pos[i].distanceTo(pos[j]);
+    if (d > far) { far = d; a = pos[i]; b = pos[j]; }
+  }
+  const center = a.clone().add(b).multiplyScalar(0.5);
+  let radius = far / 2;
+  for (let pass = 0; pass < 2; pass++) {
+    for (const p of pos) {
+      const d = p.distanceTo(center);
+      if (d > radius) {
+        const n = (d - radius) / 2;
+        center.add(p.clone().sub(center).normalize().multiplyScalar(n));
+        radius += n;
+      }
+    }
+  }
+  return { center, radius };
+}
 
 // 分區英文短標（資料欄 region 為完整英文片語，UI 用精簡寫）
 const REGION_EN: Record<string, string> = {
@@ -341,7 +364,14 @@ export class Explorer {
     // 特定穴分組模式：只留組內穴位，其餘穴位與經脈全部隱藏
     const groupOn = this.groupSel !== null;
     let groupCodes: Set<string> | null = null;
-    if (groupOn) groupCodes = new Set(codesOfSelection(this.groupSel!));
+    // 規則：超過 5 個穴道且超過 3 條經絡 → 只顯示穴位、隱藏全部經絡，用高對比圓圈標註
+    let groupRingMode = false;
+    if (groupOn) {
+      groupCodes = new Set(codesOfSelection(this.groupSel!));
+      const merOf = (code: string) =>
+        (this.atlas.byId.get(`${code}_L`) || this.atlas.byId.get(`${code}_M`) || this.atlas.byId.get(`${code}_R`))!.meridian;
+      groupRingMode = groupCodes.size > 5 && new Set([...groupCodes].map(merOf)).size > 3;
+    }
     let selIndex = -1;
     if (nearbyOn) {
       selIndex = pts.indexOf(this.sel!);
@@ -374,6 +404,7 @@ export class Explorer {
     }
     for (const m of MERIDIANS) {
       if (groupOn) {
+        if (groupRingMode) { this.v.lines.setState(m.code, 0, dim); continue; }
         const relevant = pts.some((p) => groupCodes!.has(p.code) && p.meridian === m.code);
         this.v.lines.setState(m.code, relevant ? 2 : 0, dim);
         continue;
@@ -404,6 +435,29 @@ export class Explorer {
     // 範圍圈：開啟時圆心＝選取點、半徑＝寸數換算 mm；關閉或分組模式時隱藏
     if (nearbyOn) this.v.nearbyRing.set(this.v.pointPosition(selIndex), this.nearbyRadius * MM_PER_CUN);
     else this.v.nearbyRing.set(new THREE.Vector3(), 0);
+    // 分組標註圈：五輸單經用一個大圓圈住五點；其餘觸發規則的分組每點一圈
+    if (groupOn) {
+      const specs: RingSpec[] = [];
+      if (this.groupSel!.startsWith('shu:')) {
+        // 五輸單經：左右側各一個大圓，圈住該側五個穴位
+        const codes = codesOfSelection(this.groupSel!);
+        for (const side of ['L', 'R']) {
+          const pos = codes.map((c) => {
+            const p = this.atlas.byId.get(`${c}_${side}`);
+            return p ? this.v.pointPosition(pts.indexOf(p)) : null;
+          });
+          if (pos.some((p) => !p)) continue;
+          const { center, radius } = enclosingCircle(pos as THREE.Vector3[]);
+          specs.push({ center, radiusMm: Math.max(radius * 1.15, 12) });
+        }
+      } else {
+        // 其餘所有分組：每個穴位個別一個圓圈
+        for (let i = 0; i < pts.length; i++) {
+          if (groupCodes!.has(pts[i].code)) specs.push({ center: this.v.pointPosition(i), radiusMm: 8 });
+        }
+      }
+      this.v.setGroupRings(specs);
+    } else this.v.setGroupRings([]);
     this.v.requestRender();
   }
 

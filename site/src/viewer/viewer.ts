@@ -8,6 +8,7 @@ import { PointCloud } from './points';
 import { MeridianLines } from './lines';
 import { RulerSet } from './rulers';
 import { NearbyRing } from './nearby-ring';
+import { GroupRings, type RingSpec } from './group-rings';
 
 export const BODY_CENTER = new THREE.Vector3(0, 865, 0);
 export const BODY_HEIGHT = 1709.5;
@@ -33,6 +34,7 @@ export class Viewer {
   readonly lines: MeridianLines;
   readonly rulers: RulerSet;
   readonly nearbyRing: NearbyRing;
+  readonly groupRings: GroupRings;
   readonly floor: THREE.Group;
   readonly backdrop: THREE.Mesh;
   readonly atlas: Atlas;
@@ -110,6 +112,8 @@ export class Viewer {
     this.scene.add(this.rulers.group);
     this.nearbyRing = new NearbyRing();
     this.scene.add(this.nearbyRing.object);
+    this.groupRings = new GroupRings();
+    this.scene.add(this.groupRings.object);
 
     if (opts.interactive !== false) {
       const c = new OrbitControls(this.camera, canvas);
@@ -306,6 +310,9 @@ export class Viewer {
 
   pointPosition(i: number) { return new THREE.Vector3().fromArray(this.liftOn ? this.liftPos : this.rawPos, i * 3); }
 
+  // 分組標註圈：傳入圈心與半徑（mm）清單，空陣列即隱藏
+  setGroupRings(specs: RingSpec[]) { this.groupRings.set(specs); }
+
   private updateLift() {
     const on = this.body.skinShown && !!this.body.garment;
     if (on === this.liftOn) return;
@@ -351,6 +358,7 @@ export class Viewer {
     }
     this.points.setView(this.camera, { w: this.width * this.dpr, h: this.height * this.dpr });
     this.nearbyRing.update(this.camera);
+    this.groupRings.update(this.camera);
     this.rulers.setEndsView(this.camera, { w: this.width * this.dpr, h: this.height * this.dpr });
     (this.backdrop.material as THREE.ShaderMaterial).uniforms.uRes.value.set(this.width * this.dpr, this.height * this.dpr);
     this.renderer.setRenderTarget(null);
