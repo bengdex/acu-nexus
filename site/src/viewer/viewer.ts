@@ -287,6 +287,23 @@ export class Viewer {
     this.flyTo(center, center.clone().addScaledVector(dir, dist), animate);
   }
 
+  // 飛到一組穴位：用點位位置算包圍盒，沿用目前視角方向把該組框滿（分組隔離用）
+  focusIndices(indices: number[], animate = true) {
+    if (!indices.length) return;
+    const box = new THREE.Box3();
+    for (const i of indices) box.expandByPoint(this.pointPosition(i));
+    const center = box.getCenter(new THREE.Vector3());
+    const size = box.getSize(new THREE.Vector3());
+    const vfov = THREE.MathUtils.degToRad(this.camera.fov);
+    const margin = 1.4;
+    const fitH = size.y * margin / 2 / Math.tan(vfov / 2);
+    const fitW = size.x * margin / 2 / (Math.tan(vfov / 2) * Math.max(this.camera.aspect, 0.2));
+    const dist = Math.max(fitH, fitW, 220);
+    const base = this.controls?.target || BODY_CENTER;
+    const dir = this.camera.position.clone().sub(base).normalize();
+    this.flyTo(center, center.clone().addScaledVector(dir, dist), animate);
+  }
+
   pointPosition(i: number) { return new THREE.Vector3().fromArray(this.liftOn ? this.liftPos : this.rawPos, i * 3); }
 
   private updateLift() {

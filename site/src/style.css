@@ -232,6 +232,30 @@ html[data-lang="zh"] .psec h3 { letter-spacing: 0.04em; }
 .link-btn { font: inherit; padding: 2px 6px; border: none; background: none; color: var(--ink, #2a2622); border-radius: 8px; cursor: pointer; text-align: left; }
 .link-btn:hover, .link-btn:focus-visible { background: var(--hover, rgba(0,0,0,.07)); }
 
+/* 特定穴分組 */
+.grp-list, .grp-subs, .grp-detail { list-style: none; margin: 0; padding: 0; }
+.grp-row { position: relative; }
+.grp-subs { padding-left: 10px; }
+.grp-btn {
+  display: flex; align-items: center; gap: 6px; width: 100%;
+  font: inherit; font-size: 13px; color: var(--ink, #2a2622); text-align: left;
+  padding: 6px 26px 6px 8px; border: none; background: none; border-radius: 10px; cursor: pointer;
+}
+.grp-btn:hover { background: var(--surface-2, rgba(0,0,0,.06)); }
+.grp-btn[aria-pressed="true"] { background: var(--accent-soft, rgba(217,154,43,.16)); }
+.grp-btn .mk { margin-left: auto; font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.grp-exp {
+  position: absolute; top: 4px; right: 4px; width: 22px; height: 22px; padding: 0;
+  border: none; background: none; border-radius: 8px; cursor: pointer; color: var(--muted);
+}
+.grp-exp:hover { background: var(--surface-2, rgba(0,0,0,.06)); }
+.grp-exp::before { content: ""; display: block; width: 7px; height: 7px; margin: 7px auto; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg); transition: transform .15s ease; }
+.grp-exp[aria-expanded="true"]::before { transform: rotate(-135deg); margin-top: 9px; }
+.grp-detail { padding: 2px 8px 6px 18px; display: grid; gap: 3px; font-size: 12.5px; color: var(--ink-2, #4a443d); }
+.grp-detail .role { display: inline-block; min-width: 3.2em; color: var(--muted); }
+.grp-detail .mk { margin-left: 6px; font-size: 11px; color: var(--muted); font-family: var(--mono, monospace); }
+.grp-row.active > .grp-btn { color: var(--ink, #2a2622); }
+
 /* point card */
 .card { position: absolute; z-index: 11; top: calc(var(--top) + 10px); right: 16px; width: 324px; padding: 16px 16px 14px; max-height: calc(100% - var(--top) - 96px); overflow: auto; }
 .card[hidden] { display: none; }

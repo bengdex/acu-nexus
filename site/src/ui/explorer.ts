@@ -9,6 +9,7 @@ import { SearchBox } from './search';
 import { zhDisplay, zhLangAttr, isZh, toHant } from './zh';
 import { locationText, boneZh, mmToCun, MM_PER_CUN } from './bone';
 import { nearbyIndices, NEARBY_RADII_CUN } from './nearby';
+import { SHU_SUBS, SIMPLE_GROUPS, codesOfSelection, MER_ZH_SHORT } from './groups';
 
 const $ = <T extends HTMLElement>(sel: string, root: ParentNode = document) => root.querySelector(sel) as T;
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
@@ -61,6 +62,7 @@ export class Explorer {
   private autoZoom = true;
   private nearbyRadius = 0; // 0＝關閉；或 0.5/1/2/3 寸
   private nearbySet = new Set<number>();
+  private groupSel: string | null = null; // 特定穴分組選擇 id（'shu'、'shu:LU'、simple id），null＝未選
   private autoSkin = false;
   private ui = $<HTMLElement>('#ui');
   private card!: HTMLElement;
@@ -95,9 +97,29 @@ export class Explorer {
     const regionCodes: string[] = [];
     for (const r of this.atlas.rulers.rulers) if (!regionCodes.includes(r.region)) regionCodes.push(r.region);
     const regionRows = regionCodes.map((c) => `<button type="button" class="rbtn" data-region="${esc(c)}" aria-pressed="false"></button>`).join('');
+    // 特定穴分組：每穴碼取第一個實例作名稱來源
+    const byCode = new Map<string, Point>();
+    for (const p of this.atlas.points) if (!byCode.has(p.code)) byCode.set(p.code, p);
+    const detailOf = (codes: string[], withRole = false) => `<ul class="grp-detail" hidden>${codes.map((c) => {
+      const role = withRole ? SHU_SUBS.flatMap((s) => s.points).find((q) => q.code === c)?.role ?? null : null;
+      return `<li>${role ? `<span class="role" data-role="${role}"></span>` : ''}<span data-pname="${c}"></span><span class="mk">${c}</span></li>`;
+    }).join('')}</ul>`;
+    const shuRows = SHU_SUBS.map((s) => {
+      const codes = s.points.map((p) => p.code);
+      return `<li class="grp-row"><button type="button" class="grp-btn" data-grp="shu:${s.mer}"><span data-gname="shu:${s.mer}"></span><span class="mk">${codes.length}</span></button>` +
+        `<button type="button" class="grp-exp" data-exp="shu:${s.mer}" aria-expanded="false"></button>${detailOf(codes, true)}</li>`;
+    }).join('');
+    const simpleRows = SIMPLE_GROUPS.map((g) => `<li class="grp-row"><button type="button" class="grp-btn" data-grp="${g.id}">` +
+      `<span data-gname="${g.id}"></span><span class="mk">${g.codes.length}</span></button>` +
+      `<button type="button" class="grp-exp" data-exp="${g.id}" aria-expanded="false"></button>${detailOf(g.codes)}</li>`).join('');
+    const groupSection = `<section class="psec grp-sec"><h3><span data-t="groups"></span></h3><ul class="grp-list">` +
+      `<li class="grp-row"><button type="button" class="grp-btn" data-grp="shu"><span data-gname="shu"></span><span class="mk">60</span></button>` +
+      `<button type="button" class="grp-exp" data-exp="shu" aria-expanded="false"></button><ul class="grp-subs" hidden>${shuRows}</ul></li>` +
+      simpleRows + `</ul></section>`;
     this.ui.innerHTML = `
       <aside class="panel" id="panel" aria-label="Controls">
         <div class="panel-head"><b data-t="controls"></b><button type="button" class="icon-btn" data-close-panel data-t-aria="close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+        ${groupSection}
         <section class="psec"><h3><span data-t="meridians"></span><button type="button" data-showall hidden data-t="showAll"></button></h3><ul class="mlist">${merRows}</ul></section>
         <section class="psec"><h3><span data-t="layers"></span></h3><ul class="toggles">${layerRows}</ul></section>
         <section class="psec"><h3><span data-t="overlays"></span></h3><ul class="toggles">
@@ -139,6 +161,7 @@ export class Explorer {
       const b = (e.target as HTMLElement).closest('button[data-mer]') as HTMLElement | null; if (!b) return;
       const m = b.dataset.mer!;
       this.isolate = this.isolate === m ? null : m;
+      this.groupSel = null;
       if (this.isolate && this.sel && this.sel.meridian !== this.isolate) this.select(null);
       this.refresh();
     });
@@ -150,6 +173,38 @@ export class Explorer {
     mlist.addEventListener('focusin', (e) => { const b = (e.target as HTMLElement).closest('button[data-mer]') as HTMLElement | null; this.hoverMer = b?.dataset.mer || null; this.refresh(); });
     mlist.addEventListener('focusout', () => { this.hoverMer = null; this.refresh(); });
     $('[data-showall]', this.panel).addEventListener('click', () => { this.isolate = null; this.refresh(); });
+
+    // 特定穴分組：點選隔離高亮＋聚焦，展開按鈕切換明細
+    const grpList = $('.grp-list', this.panel);
+    grpList.addEventListener('click', (e) => {
+      const exp = (e.target as HTMLElement).closest('[data-exp]') as HTMLElement | null;
+      if (exp) {
+        const panel = exp.parentElement!;
+        const ul = panel.querySelector(':scope > ul') as HTMLElement;
+        const open = ul.hidden;
+        ul.hidden = !open; exp.setAttribute('aria-expanded', String(open));
+        return;
+      }
+      const btn = (e.target as HTMLElement).closest('[data-grp]') as HTMLElement | null;
+      if (!btn) return;
+      const id = btn.dataset.grp!;
+      if (this.groupSel === id) this.groupSel = null;           // 再點一次解除
+      else {
+        this.groupSel = id;
+        this.isolate = null;
+        if (this.nearbyRadius) {                               // 與鄰近模式互斥
+          this.nearbyRadius = 0;
+          const sel = $<HTMLSelectElement>('select[data-nearby]', this.card);
+          if (sel) sel.value = '0';
+        }
+      }
+      this.refresh();
+      if (this.groupSel) {
+        const codes = new Set(codesOfSelection(this.groupSel));
+        const idx = this.atlas.points.map((p, i) => (codes.has(p.code) ? i : -1)).filter((i) => i >= 0);
+        this.v.focusIndices(idx);
+      }
+    });
 
     // layers
     this.panel.querySelectorAll<HTMLElement>('[data-layer]').forEach((lab) => {
@@ -205,6 +260,7 @@ export class Explorer {
       const sel = (e.target as HTMLElement).closest('select[data-nearby]') as HTMLSelectElement | null;
       if (!sel || !this.sel) return;
       this.nearbyRadius = +sel.value;
+      if (this.nearbyRadius) this.groupSel = null;
       this.refresh();
       this.renderCard(); // 重繪數量與名單（下拉已完成選擇，重繪安全）
     });
@@ -220,7 +276,32 @@ export class Explorer {
     const tb = $('#theme-btn'); tb.title = t().theme; tb.setAttribute('aria-label', t().theme);
     if (this.sel) this.renderCard();
     this.relabelRegions();
+    this.fillGroupNames();
     this.buildRulerLabels();
+  }
+
+  /** 特定穴分組名、角色標籤與明細穴名依語言填入。 */
+  private fillGroupNames() {
+    const lang = getLang(); const s = t();
+    this.panel.querySelectorAll<HTMLElement>('[data-gname]').forEach((e) => {
+      const key = e.dataset.gname!;
+      if (key === 'shu') { e.textContent = s.group_shu; return; }
+      if (key.startsWith('shu:')) {
+        const mer = key.slice(4);
+        if (lang === 'en') e.textContent = `${s.group_shu} · ${meridianName(mer, lang)}`;
+        else e.textContent = `${s.group_shu}-${zhDisplay(MER_ZH_SHORT[mer], lang)}`;
+        return;
+      }
+      e.textContent = (s as unknown as Record<string, string>)[`group_${key}`];
+    });
+    this.panel.querySelectorAll<HTMLElement>('[data-role]').forEach((e) => {
+      e.textContent = (s as unknown as Record<string, string>)[`role_${e.dataset.role}`];
+    });
+    this.panel.querySelectorAll<HTMLElement>('[data-pname]').forEach((e) => {
+      const code = e.dataset.pname!;
+      const p = this.atlas.points.find((q) => q.code === code)!;
+      e.textContent = lang === 'en' ? p.name_pinyin : zhDisplay(p.name_zh, lang);
+    });
   }
 
   /** 分區按鈕文字依語言填入；「全部」按鈕走 data-t 機制不在此處理。 */
@@ -249,6 +330,10 @@ export class Explorer {
     const c = new THREE.Color();
     // 鄰近模式：只留選取點與同側＋中線的鄰近點，其餘穴位與經脈全部隱藏
     const nearbyOn = this.nearbyRadius > 0 && !!this.sel;
+    // 特定穴分組模式：只留組內穴位，其餘穴位與經脈全部隱藏
+    const groupOn = this.groupSel !== null;
+    let groupCodes: Set<string> | null = null;
+    if (groupOn) groupCodes = new Set(codesOfSelection(this.groupSel!));
     let selIndex = -1;
     if (nearbyOn) {
       selIndex = pts.indexOf(this.sel!);
@@ -258,6 +343,13 @@ export class Explorer {
       const m = pts[i].meridian;
       const isSel = this.sel === pts[i];
       c.copy(this.colors[i]);
+      if (groupOn) {
+        const keep = groupCodes!.has(pts[i].code);
+        P.setColor(i, c);
+        P.setFlag(i, isSel ? 1 : keep ? 2 : 0);
+        P.setSize(i, keep ? 1 : 0);
+        continue;
+      }
       if (nearbyOn) {
         const keep = isSel || this.nearbySet.has(i);
         P.setColor(i, c);
@@ -273,6 +365,11 @@ export class Explorer {
       P.setSize(i, hidden && !isSel ? 0 : isSel ? 1 : i === this.hover ? 1.4 : dimmed ? 0.72 : 1);
     }
     for (const m of MERIDIANS) {
+      if (groupOn) {
+        const relevant = pts.some((p) => groupCodes!.has(p.code) && p.meridian === m.code);
+        this.v.lines.setState(m.code, relevant ? 2 : 0, dim);
+        continue;
+      }
       if (nearbyOn) {
         const relevant = m.code === this.sel!.meridian ||
           [...this.nearbySet].some((i) => pts[i].meridian === m.code);
@@ -291,7 +388,12 @@ export class Explorer {
     mlist.classList.toggle('isolating', !!this.isolate);
     mlist.querySelectorAll<HTMLElement>('button[data-mer]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mer === this.isolate)));
     ($('[data-showall]', this.panel) as HTMLElement).hidden = !this.isolate;
-    // 範圍圈：開啟時圆心＝選取點、半徑＝寸數換算 mm；關閉時隱藏
+    // 分組按鈕 pressed 狀態與列高亮
+    this.panel.querySelectorAll<HTMLElement>('[data-grp]').forEach((b) => {
+      b.setAttribute('aria-pressed', String(b.dataset.grp === this.groupSel));
+      b.parentElement!.classList.toggle('active', b.dataset.grp === this.groupSel);
+    });
+    // 範圍圈：開啟時圆心＝選取點、半徑＝寸數換算 mm；關閉或分組模式時隱藏
     if (nearbyOn) this.v.nearbyRing.set(this.v.pointPosition(selIndex), this.nearbyRadius * MM_PER_CUN);
     else this.v.nearbyRing.set(new THREE.Vector3(), 0);
     this.v.requestRender();
