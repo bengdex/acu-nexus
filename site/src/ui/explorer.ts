@@ -155,14 +155,22 @@ export class Explorer {
       `<li class="grp-row"><button type="button" class="grp-btn" data-grp="shu"><span data-gname="shu"></span><span class="mk">60</span></button>` +
       `<button type="button" class="grp-exp" data-exp="shu" aria-expanded="false"></button><ul class="grp-subs" hidden>${shuRows}</ul></li>` +
       simpleRows + endpointRow + `</ul></section>`;
-    // 針方：四類篩選＋針方清單，明細含經穴（可點選）、未收錄流派點、透針起訖
+    // 針方：四類篩選＋針方清單；含透針的方不列平鋪單穴，改按每對透針列起點穴/終點穴（可點選）
     const rxRows = PRESCRIPTIONS.map((rx) => {
-      const pointLis = rx.points.map((c) =>
+      const hasThrough = (rx.through ?? []).length > 0;
+      const pointLis = hasThrough ? '' : rx.points.map((c) =>
         `<li><button type="button" class="grp-jump" data-code="${c}"><span data-pname="${c}"></span><span class="mk">${c}</span></button></li>`).join('');
       const extraLis = (rx.extra ?? []).map((e) =>
         `<li><span class="rx-extra">${esc(e.name)}</span><span class="rx-na" data-t="rxNotInModel"></span></li>`).join('');
+      const endBtn = (code: string) =>
+        `<button type="button" class="grp-jump" data-code="${code}"><span data-pname="${code}"></span><span class="mk">${code}</span></button>`;
       const throughLis = (rx.through ?? []).map((th) =>
-        `<li><span class="rx-through"><span data-pname="${th.from}"></span>（<span data-t="rxFrom"></span>）→ <span data-pname="${th.to}"></span>（<span data-t="rxTo"></span>）</span></li>`).join('');
+        `<li class="rx-through-pair">` +
+        `<span class="rx-through"><span data-pname="${th.from}"></span>（<span data-t="rxFrom"></span>）→ <span data-pname="${th.to}"></span>（<span data-t="rxTo"></span>）</span>` +
+        `<ul class="rx-ends">` +
+        `<li><span class="rx-end-label" data-t="rxFromPoint"></span>${endBtn(th.from)}</li>` +
+        `<li><span class="rx-end-label" data-t="rxToPoint"></span>${endBtn(th.to)}</li>` +
+        `</ul></li>`).join('');
       return `<li class="grp-row" data-rxcat="${rx.category}"><button type="button" class="grp-btn" data-grp="rx:${rx.id}">` +
         `<span data-rxname="${rx.id}"></span><span class="mk">${rx.points.length}</span></button>` +
         `<button type="button" class="grp-exp" data-exp="rx:${rx.id}" aria-expanded="false"></button>` +
