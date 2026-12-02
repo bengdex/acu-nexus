@@ -1,0 +1,230 @@
+// 人工標註資料庫（V1）：單穴／透針／穴組三類基礎標註，獨立 ID 互相引用，座標不重複建立。
+// 只存本機 localStorage 與 JSON 匯入匯出，不寫入正式 361 穴資料檔；未人工核對的定位不作正式定位。
+// 模型直線距離為 mm 幾何距離，不可當一寸；寸數以骨度分寸資料或教材備註為準。
+
+export type AnnoSide = 'L' | 'R' | 'M';
+export type Vec3 = [number, number, number];
+export type AnnoRole = 'main' | 'aux';
+
+/** 端點引用：既有穴碼 code，或已標單穴 annoId；V1 不開放純自訂位置當端點。 */
+export interface AnnoEndpoint { code?: string; annoId?: string }
+
+/** 單穴的參考點：既有穴位或已標單穴，附定位說明。 */
+export interface AnnoRef { kind: 'point' | 'anno'; code?: string; annoId?: string; note?: string }
+
+export interface AnnoPoint {
+  id: string;
+  kind: 'point';
+  name: string;
+  side: AnnoSide;
+  pos: Vec3;
+  refs: AnnoRef[];
+  note: string;
+  source: string;
+  hidden: boolean;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export interface AnnoThrough {
+  id: string;
+  kind: 'through';
+  name: string;
+  from: AnnoEndpoint;
+  to: AnnoEndpoint;
+  note: string;
+  source: string;
+  hidden: boolean;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export interface AnnoGroupItem { ref: string; role: AnnoRole }
+
+export interface AnnoGroup {
+  id: string;
+  kind: 'group';
+  name: string;
+  items: AnnoGroupItem[];
+  note: string;
+  hidden: boolean;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export type AnnoEntity = AnnoPoint | AnnoThrough | AnnoGroup;
+
+export interface AnnoDoc {
+  version: 1;
+  points: AnnoPoint[];
+  throughs: AnnoThrough[];
+  groups: AnnoGroup[];
+}
+
+export const ANNO_SCHEMA_VERSION = 1;
+const KEY = 'acu361.annotations.v1';
+
+const isNum = (x: unknown): x is number => typeof x === 'number' && Number.isFinite(x);
+const isSide = (x: unknown): x is AnnoSide => x === 'L' || x === 'R' || x === 'M';
+const isRole = (x: unknown): x is AnnoRole => x === 'main' || x === 'aux';
+const str = (x: unknown): string => (typeof x === 'string' ? x : '');
+
+export function newAnnoId(): string {
+  return 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+}
+
+export function emptyDoc(): AnnoDoc {
+  return { version: ANNO_SCHEMA_VERSION, points: [], throughs: [], groups: [] };
+}
+
+function sanitizePos(x: unknown): Vec3 | null {
+  if (!Array.isArray(x) || x.length !== 3 || !x.every(isNum)) return null;
+  return [x[0], x[1], x[2]];
+}
+
+function sanitizeEndpoint(x: unknown): AnnoEndpoint | null {
+  if (!x || typeof x !== 'object') return null;
+  const o = x as Record<string, unknown>;
+  const code = str(o.code) || undefined;
+  const annoId = str(o.annoId) || undefined;
+  if (!code && !annoId) return null;
+  return { ...(code ? { code } : {}), ...(annoId ? { annoId } : {}) };
+}
+
+function sanitizeRef(x: unknown): AnnoRef | null {
+  const ep = sanitizeEndpoint(x);
+  if (!ep) return null;
+  const o = x as Record<string, unknown>;
+  const kind = ep.annoId ? 'anno' : 'point';
+  return { kind, ...(ep.code ? { code: ep.code } : {}), ...(ep.annoId ? { annoId: ep.annoId } : {}), note: str(o.note) || undefined };
+}
+
+function sanitizePoint(x: unknown): AnnoPoint | null {
+  if (!x || typeof x !== 'object') return null;
+  const o = x as Record<string, unknown>;
+  const pos = sanitizePos(o.pos);
+  if (!pos || !str(o.name)) return null;
+  const now = Date.now();
+  return {
+    id: str(o.id) || newAnnoId(),
+    kind: 'point',
+    name: str(o.name),
+    side: isSide(o.side) ? o.side : 'M',
+    pos,
+    refs: Array.isArray(o.refs) ? o.refs.map(sanitizeRef).filter((r): r is AnnoRef => !!r) : [],
+    note: str(o.note),
+    source: str(o.source),
+    hidden: o.hidden === true,
+    createdAt: isNum(o.createdAt) ? o.createdAt : now,
+    updatedAt: isNum(o.updatedAt) ? o.updatedAt : now,
+  };
+}
+
+function sanitizeThrough(x: unknown): AnnoThrough | null {
+  if (!x || typeof x !== 'object') return null;
+  const o = x as Record<string, unknown>;
+  const from = sanitizeEndpoint(o.from);
+  const to = sanitizeEndpoint(o.to);
+  if (!from || !to || !str(o.name)) return null;
+  const now = Date.now();
+  return {
+    id: str(o.id) || newAnnoId(),
+    kind: 'through',
+    name: str(o.name),
+    from, to,
+    note: str(o.note),
+    source: str(o.source),
+    hidden: o.hidden === true,
+    createdAt: isNum(o.createdAt) ? o.createdAt : now,
+    updatedAt: isNum(o.updatedAt) ? o.updatedAt : now,
+  };
+}
+
+function sanitizeGroup(x: unknown): AnnoGroup | null {
+  if (!x || typeof x !== 'object') return null;
+  const o = x as Record<string, unknown>;
+  if (!str(o.name)) return null;
+  const items = Array.isArray(o.items)
+    ? o.items.map((it): AnnoGroupItem | null => {
+        if (!it || typeof it !== 'object') return null;
+        const r = it as Record<string, unknown>;
+        const ref = str(r.ref);
+        return ref ? { ref, role: isRole(r.role) ? r.role : 'main' } : null;
+      }).filter((i): i is AnnoGroupItem => !!i)
+    : [];
+  const now = Date.now();
+  return {
+    id: str(o.id) || newAnnoId(),
+    kind: 'group',
+    name: str(o.name),
+    items,
+    note: str(o.note),
+    hidden: o.hidden === true,
+    createdAt: isNum(o.createdAt) ? o.createdAt : now,
+    updatedAt: isNum(o.updatedAt) ? o.updatedAt : now,
+  };
+}
+
+/** 讀取本機標註；storage 可注入便於測試。畸形條目過濾，舊版/空值回預設文件。 */
+export function loadDoc(storage: Storage | null = null): AnnoDoc {
+  try {
+    const raw = (storage ?? (typeof localStorage === 'undefined' ? null : localStorage))?.getItem(KEY);
+    if (!raw) return emptyDoc();
+    const arr: unknown = JSON.parse(raw);
+    if (!arr || typeof arr !== 'object') return emptyDoc();
+    const o = arr as Record<string, unknown>;
+    return {
+      version: ANNO_SCHEMA_VERSION,
+      points: Array.isArray(o.points) ? o.points.map(sanitizePoint).filter((p): p is AnnoPoint => !!p) : [],
+      throughs: Array.isArray(o.throughs) ? o.throughs.map(sanitizeThrough).filter((p): p is AnnoThrough => !!p) : [],
+      groups: Array.isArray(o.groups) ? o.groups.map(sanitizeGroup).filter((p): p is AnnoGroup => !!p) : [],
+    };
+  } catch {
+    return emptyDoc();
+  }
+}
+
+/** 寫回本機；storage 可注入。 */
+export function persistDoc(doc: AnnoDoc, storage: Storage | null = null): void {
+  try {
+    (storage ?? (typeof localStorage === 'undefined' ? null : localStorage))?.setItem(KEY, JSON.stringify(doc));
+  } catch {
+    /* 隱私模式等寫入失敗靜默忽略 */
+  }
+}
+
+/** 匯出 JSON 字串（含 schema 版本）。 */
+export function exportJSON(doc: AnnoDoc): string {
+  return JSON.stringify({ ...doc, version: ANNO_SCHEMA_VERSION }, null, 2);
+}
+
+/** 匯入 JSON：格式不符時拋錯，訊息供 UI 提示。 */
+export function importJSON(text: string): AnnoDoc {
+  let raw: unknown;
+  try { raw = JSON.parse(text); } catch { throw new Error('invalid-json'); }
+  if (!raw || typeof raw !== 'object') throw new Error('invalid-doc');
+  const o = raw as Record<string, unknown>;
+  if (o.version !== undefined && o.version !== ANNO_SCHEMA_VERSION) throw new Error('version-mismatch');
+  const doc: AnnoDoc = {
+    version: ANNO_SCHEMA_VERSION,
+    points: Array.isArray(o.points) ? o.points.map(sanitizePoint).filter((p): p is AnnoPoint => !!p) : [],
+    throughs: Array.isArray(o.throughs) ? o.throughs.map(sanitizeThrough).filter((p): p is AnnoThrough => !!p) : [],
+    groups: Array.isArray(o.groups) ? o.groups.map(sanitizeGroup).filter((p): p is AnnoGroup => !!p) : [],
+  };
+  if (!doc.points.length && !doc.throughs.length && !doc.groups.length && Array.isArray(o.points) === false) throw new Error('invalid-doc');
+  return doc;
+}
+
+/** 依 ID 查實體（單穴/透針/穴組）。 */
+export function entityById(doc: AnnoDoc, id: string): AnnoEntity | null {
+  return doc.points.find((p) => p.id === id)
+    ?? doc.throughs.find((t) => t.id === id)
+    ?? doc.groups.find((g) => g.id === id)
+    ?? null;
+}
+
+/** 兩點模型幾何直線距離（mm）。僅供參考，非骨度寸。 */
+export function distMm(a: Vec3, b: Vec3): number {
+  const dx = a[0] - b[0], dy = a[1] - b[1], dz = a[2] - b[2];
+  return Math.sqrt(dx * dx + dy * dy + dz * dz);
+}
