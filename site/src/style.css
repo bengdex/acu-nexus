@@ -234,6 +234,8 @@ html[data-lang="zh"] .psec h3 { letter-spacing: 0.04em; }
 
 /* 特定穴分組 */
 .grp-list, .grp-subs, .grp-detail { list-style: none; margin: 0; padding: 0; }
+/* 明細設了 display，必須顯式讓 hidden 生效，否則收起來仍佔位顯示 */
+.grp-subs[hidden], .grp-detail[hidden] { display: none; }
 .grp-row { position: relative; }
 .grp-subs { padding-left: 10px; }
 .grp-btn {
