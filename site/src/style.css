@@ -504,3 +504,36 @@ html[data-figure] .topbar, html[data-figure] .skip, html[data-figure] .page, htm
 .fig .legend b { font: 600 12px var(--mono); width: 22px; }
 .fig .flabel { position: absolute; transform: translate(-50%, -50%); font: 600 10.5px/1 var(--mono); color: #1f1c18; white-space: nowrap; text-shadow: 0 0 2px #fff, 0 0 2px #fff, 0 0 3px #fff; }
 .fig .ftitle { position: absolute; font-family: var(--serif); color: #1f1c18; }
+
+/* 人工標註面板：清單、編輯卡、參考點距離 */
+.anno-sec .anno-body { display: grid; gap: 8px; margin-top: 6px; }
+.anno-lbl { font-size: 11px; letter-spacing: 0.04em; color: var(--muted); text-transform: none; }
+.anno-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; }
+.anno-row { display: flex; align-items: center; gap: 4px; }
+.anno-name {
+  flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 6px; justify-content: space-between;
+  border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); border-radius: 8px;
+  padding: 5px 8px; font: 12.5px var(--sans); text-align: left; cursor: pointer;
+}
+.anno-name > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.anno-name[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+.anno-side { flex: none; font-size: 10px; color: var(--muted); font-family: var(--mono, monospace); }
+.anno-del {
+  flex: none; width: 22px; height: 22px; border-radius: 6px; border: 1px solid var(--line); background: transparent;
+  color: var(--muted); font-size: 13px; line-height: 1; cursor: pointer; padding: 0;
+}
+.anno-del:hover { border-color: var(--accent); color: var(--accent); }
+.anno-danger { border-color: var(--accent) !important; color: var(--accent) !important; }
+.anno-card { display: grid; gap: 6px; border: 1px solid var(--line-2); border-radius: 9px; padding: 8px; background: var(--surface-2); }
+.anno-card label { display: grid; gap: 3px; font-size: 11.5px; color: var(--muted); }
+.anno-card input, .anno-card select {
+  width: 100%; border: 1px solid var(--line); background: var(--surface-solid); color: var(--ink);
+  border-radius: 7px; padding: 4px 7px; font: 12.5px var(--sans);
+}
+.anno-card input[aria-invalid="true"] { border-color: var(--accent); }
+.anno-refs { display: grid; gap: 3px; font-size: 12px; }
+.anno-ref { display: flex; align-items: center; gap: 6px; }
+.anno-refname { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.anno-dist { flex: none; font-family: var(--mono, monospace); font-size: 11.5px; color: var(--ink-2); }
+.anno-dist-note { font-size: 10.5px; color: var(--muted); }
+.anno-empty { font-size: 11.5px; color: var(--muted); padding: 2px 0; }
