@@ -12,6 +12,7 @@ import { nearbyIndices, NEARBY_RADII_CUN } from './nearby';
 import { SHU_SUBS, SIMPLE_GROUPS, ENDPOINT_GROUP, codesOfSelection, MER_ZH_SHORT } from './groups';
 import { PRESCRIPTIONS, RX_CATEGORIES, rxPoints } from './prescriptions';
 import { loadCustomRx, persistCustomRx, mergeCodes, newCustomId, type CustomRx } from './custom-rx';
+import { loadDoc, persistDoc, type AnnoDoc } from './annotate';
 import type { RingSpec } from '../viewer/group-rings';
 
 const $ = <T extends HTMLElement>(sel: string, root: ParentNode = document) => root.querySelector(sel) as T;
@@ -90,6 +91,8 @@ export class Explorer {
   private groupSel: string | null = null; // 特定穴分組/針方選擇 id（'shu'、'shu:LU'、simple id、'rx:<id>'、'custom:<id>'），null＝未選
   private customRx: CustomRx[] = [];
   private draft: string[] = []; // 自訂組合編輯中穴碼
+  private annoDoc: AnnoDoc = { version: 1, points: [], throughs: [], groups: [] };
+  private annoMode = false; // 表面落點新增標註模式
   private autoSkin = false;
   private ui = $<HTMLElement>('#ui');
   private card!: HTMLElement;
@@ -108,6 +111,7 @@ export class Explorer {
     this.bindPage();
     onLang(() => this.relang());
     this.relang();
+    this.renderAnnos();
     this.v.afterRender.add(() => this.afterRender());
   }
 
@@ -115,6 +119,7 @@ export class Explorer {
   private build() {
     const lang0 = getLang();
     this.customRx = loadCustomRx();
+    this.annoDoc = loadDoc();
     const counts = new Map<string, number>();
     for (const p of this.atlas.points) counts.set(p.meridian, (counts.get(p.meridian) || 0) + 1);
     const layerRows = LAYERS.map((l) => `<li><label class="toggle" data-layer="${l.id}"><span class="sw" style="background:${l.color}"></span>` +
@@ -205,9 +210,15 @@ export class Explorer {
       `<div class="b-row"><button type="button" class="btn" data-draft-add-current data-t="customAddCurrent"></button>` +
       `<button type="button" class="btn primary" data-draft-save data-t="customSave"></button></div>` +
       `<ul class="draft-list"></ul></div></section>`;
+    // 人工標註：V1-2 先做「點表面落一個標記」的最小閉環，清單與編輯留到下一段
+    const annoSection = `<section class="psec anno-sec"><h3><span data-t="annoTitle"></span>` +
+      `<span class="mk" data-anno-count>${this.annoDoc.points.length}</span></h3>` +
+      `<div class="b-row"><button type="button" class="btn anno-mode-btn" data-anno-mode aria-pressed="false" data-t="annoMode"></button></div>` +
+      `<p class="anno-hint" data-t="annoHint"></p></section>`;
     this.ui.innerHTML = `
       <aside class="panel" id="panel" aria-label="Controls">
         <div class="panel-head"><b data-t="controls"></b><button type="button" class="icon-btn" data-close-panel data-t-aria="close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+        ${annoSection}
         ${rxSection}
         ${customSection}
         ${groupSection}
@@ -351,6 +362,9 @@ export class Explorer {
       this.draft = this.draft.filter((_, i) => i !== +rm.dataset.draftRm!);
       this.renderDraft();
     });
+
+    // 人工標註：切換表面落點模式
+    $('[data-anno-mode]', this.panel).addEventListener('click', () => this.setAnnoMode(!this.annoMode));
 
     // layers
     this.panel.querySelectorAll<HTMLElement>('[data-layer]').forEach((lab) => {
@@ -549,6 +563,48 @@ export class Explorer {
     if (sel.startsWith('rx:')) return rxPoints(sel.slice(3));
     if (sel.startsWith('custom:')) return this.customRx.find((r) => r.id === sel.slice(7))?.codes ?? [];
     return codesOfSelection(sel);
+  }
+
+  // ---- 人工標註（V1-2：表面落點＋標記圖層）----
+  private setAnnoMode(on: boolean) {
+    this.annoMode = on;
+    $('[data-anno-mode]', this.panel).setAttribute('aria-pressed', String(on));
+    this.v.canvas.classList.toggle('anno-mode', on);
+    if (on) { this.select(null); this.v.canvas.focus?.(); }
+  }
+
+  private addAnnoPoint(pos: THREE.Vector3) {
+    const n = this.annoDoc.points.filter((p) => p.name === '' || p.name.startsWith('未命名')).length + 1;
+    const now = Date.now();
+    this.annoDoc.points.push({
+      id: 'a' + now.toString(36) + Math.random().toString(36).slice(2, 7),
+      kind: 'point',
+      name: `未命名 ${n}`,
+      side: pos.x >= 0 ? 'L' : 'R',
+      pos: [pos.x, pos.y, pos.z],
+      refs: [],
+      note: '',
+      source: '',
+      hidden: false,
+      createdAt: now,
+      updatedAt: now,
+    });
+    persistDoc(this.annoDoc);
+    this.renderAnnos();
+    this.relabelAnnoCount();
+  }
+
+  private renderAnnos() {
+    const color = new THREE.Color('#41392f');
+    this.v.annoMarkers.set(this.annoDoc.points
+      .filter((p) => !p.hidden)
+      .map((p) => ({ pos: p.pos, color })));
+    this.v.requestRender();
+  }
+
+  private relabelAnnoCount() {
+    const e = $('[data-anno-count]', this.panel);
+    if (e) e.textContent = String(this.annoDoc.points.length);
   }
 
   // ------------------------------------------------------------------ state -> scene
@@ -807,7 +863,14 @@ export class Explorer {
       const type = down.type; down = null;
       if (e.target !== cv || moved > 6 || dt > 600) return;
       const r = cv.getBoundingClientRect();
-      const id = this.v.pick(e.clientX - r.left, e.clientY - r.top, type === 'touch' ? 16 : 7);
+      const px = e.clientX - r.left, py = e.clientY - r.top;
+      // 標註模式：點人體表面落一個標記，不與穴位選取爭用
+      if (this.annoMode) {
+        const hit = this.v.hitSurface(px, py);
+        if (hit) this.addAnnoPoint(hit.pos);
+        return;
+      }
+      const id = this.v.pick(px, py, type === 'touch' ? 16 : 7);
       if (id >= 0) this.select(this.atlas.points[id], true);
       else if (this.sel && type !== 'touch') this.select(null);
     });

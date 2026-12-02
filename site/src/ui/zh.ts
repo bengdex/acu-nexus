@@ -60,6 +60,8 @@ const S2T_EXTRA: Record<string, string> = {
   输: '輸', 荥: '滎',
   // 自訂組合專用
   订: '訂', 储: '儲', 选: '選', 终: '終',
+  // 人工標註專用
+  击: '擊',
 };
 Object.assign(S2T, S2T_EXTRA);
 

@@ -9,6 +9,7 @@ import { MeridianLines } from './lines';
 import { RulerSet } from './rulers';
 import { NearbyRing } from './nearby-ring';
 import { GroupRings, type RingSpec } from './group-rings';
+import { AnnoMarkers } from './anno-markers';
 
 export const BODY_CENTER = new THREE.Vector3(0, 865, 0);
 export const BODY_HEIGHT = 1709.5;
@@ -35,6 +36,7 @@ export class Viewer {
   readonly rulers: RulerSet;
   readonly nearbyRing: NearbyRing;
   readonly groupRings: GroupRings;
+  readonly annoMarkers: AnnoMarkers;
   readonly floor: THREE.Group;
   readonly backdrop: THREE.Mesh;
   readonly atlas: Atlas;
@@ -114,6 +116,8 @@ export class Viewer {
     this.scene.add(this.nearbyRing.object);
     this.groupRings = new GroupRings();
     this.scene.add(this.groupRings.object);
+    this.annoMarkers = new AnnoMarkers();
+    this.scene.add(this.annoMarkers.mesh);
 
     if (opts.interactive !== false) {
       const c = new OrbitControls(this.camera, canvas);
@@ -310,6 +314,28 @@ export class Viewer {
 
   pointPosition(i: number) { return new THREE.Vector3().fromArray(this.liftOn ? this.liftPos : this.rawPos, i * 3); }
 
+  /** 螢幕座標（CSS px）射向人體表面，回傳最近交點與世界法線；未命中回 null。 */
+  hitSurface(x: number, y: number): { pos: THREE.Vector3; normal: THREE.Vector3 } | null {
+    const ndc = new THREE.Vector2((x / this.width) * 2 - 1, -(y / this.height) * 2 + 1);
+    const ray = new THREE.Raycaster();
+    ray.setFromCamera(ndc, this.camera);
+    const hits = ray.intersectObjects(this.body.occluders(), true);
+    for (const h of hits) {
+      if (!h.point) continue;
+      const pos = h.point.clone();
+      let normal: THREE.Vector3;
+      if (h.face) {
+        normal = h.face.normal.clone().applyMatrix3(new THREE.Matrix3().getNormalMatrix(h.object.matrixWorld)).normalize();
+      } else {
+        normal = this.body.normalAt(pos) || new THREE.Vector3(0, 0, 1);
+      }
+      // 法線若背向鏡頭（打在背面），翻轉以便放置時朝外
+      if (normal.dot(ray.ray.direction) > 0) normal.negate();
+      return { pos, normal };
+    }
+    return null;
+  }
+
   // 分組標註圈：傳入圈心與半徑（mm）清單，空陣列即隱藏
   setGroupRings(specs: RingSpec[]) { this.groupRings.set(specs); }
 
@@ -359,6 +385,7 @@ export class Viewer {
     this.points.setView(this.camera, { w: this.width * this.dpr, h: this.height * this.dpr });
     this.nearbyRing.update(this.camera);
     this.groupRings.update(this.camera);
+    this.annoMarkers.update(this.camera, { w: this.width * this.dpr, h: this.height * this.dpr });
     this.rulers.setEndsView(this.camera, { w: this.width * this.dpr, h: this.height * this.dpr });
     (this.backdrop.material as THREE.ShaderMaterial).uniforms.uRes.value.set(this.width * this.dpr, this.height * this.dpr);
     this.renderer.setRenderTarget(null);
@@ -386,6 +413,7 @@ export class Viewer {
     const vis = new Map<THREE.Object3D, boolean>();
     this.scene.children.forEach((c) => { vis.set(c, c.visible); });
     this.points.mesh.visible = false; this.lines.group.visible = false; this.rulers.group.visible = false; this.floor.visible = false; this.backdrop.visible = false;
+    this.annoMarkers.mesh.visible = false;
     const hiddenLayers: THREE.Object3D[] = [];
     for (const L of this.body.layers.values()) if (L.group.visible && !occ.includes(L.group)) { L.group.visible = false; hiddenLayers.push(L.group); }
     this.scene.overrideMaterial = this.depthOnly;
