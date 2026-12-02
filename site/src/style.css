@@ -537,3 +537,20 @@ html[data-figure] .topbar, html[data-figure] .skip, html[data-figure] .page, htm
 .anno-dist { flex: none; font-family: var(--mono, monospace); font-size: 11.5px; color: var(--ink-2); }
 .anno-dist-note { font-size: 10.5px; color: var(--muted); }
 .anno-empty { font-size: 11.5px; color: var(--muted); padding: 2px 0; }
+
+/* debug grid overlay: ?grid=N (2..8), ?cell=r,c to outline one cell */
+.dbg-grid {
+  position: fixed; inset: 0; z-index: 9999; display: grid;
+  pointer-events: none; contain: strict;
+}
+.dbg-cell { position: relative; border: 1px solid rgba(17, 17, 17, 0.22); margin: -0.5px 0 0 -0.5px; }
+.dbg-lab {
+  position: absolute; top: 2px; left: 2px; padding: 1px 4px; border-radius: 3px;
+  font: 600 11px/1.35 var(--mono, ui-monospace, monospace); color: #111;
+  background: rgba(255, 255, 255, 0.82); box-shadow: 0 0 0 1px rgba(17, 17, 17, 0.14);
+}
+.dbg-cell.is-focus { border: 2px solid var(--accent, #b4432f); }
+.dbg-cell.is-focus .dbg-lab { background: var(--accent, #b4432f); color: #fff; box-shadow: none; }
+html[data-theme="dark"] .dbg-cell { border-color: rgba(255, 255, 255, 0.26); }
+html[data-theme="dark"] .dbg-lab { color: #f5f2ec; background: rgba(20, 21, 23, 0.82); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18); }
+html[data-theme="dark"] .dbg-cell.is-focus .dbg-lab { background: var(--accent, #d99a2b); color: #14110c; }

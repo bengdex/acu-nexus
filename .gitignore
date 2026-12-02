@@ -11,3 +11,4 @@ site/pnpm-lock.yaml
 __pycache__/
 *.pyc
 .vite/
+site/.devtmpshots/

@@ -1,4 +1,5 @@
 import './style.css';
+import { mountGrid } from './dev/grid';
 import { initLang } from './i18n';
 import { loadAtlas, url } from './data';
 import { Viewer } from './viewer/viewer';
@@ -48,6 +49,7 @@ async function explorer() {
 }
 
 initLang();
+mountGrid();
 const fig = new URLSearchParams(location.search).get('figure');
 if (fig) import('./figure').then((m) => m.runFigure(fig));
 else explorer();
