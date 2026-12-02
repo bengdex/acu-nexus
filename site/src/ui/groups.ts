@@ -52,6 +52,26 @@ export const SIMPLE_GROUPS: SimpleGroup[] = [
   { id: 'eightVessel', codes: ['SP4', 'PC6', 'SI3', 'BL62', 'GB41', 'TE5', 'LU7', 'KI6'] },
 ];
 
+// 首穴、尾穴：每條經絡（十四經）流注的第一點與最後一點，合為一組（共 28 點，角色 first/last）
+export type EndpointRole = 'first' | 'last';
+export interface EndpointPoint { code: string; role: EndpointRole }
+export const ENDPOINT_GROUP: EndpointPoint[] = [
+  { code: 'LU1', role: 'first' }, { code: 'LU11', role: 'last' },
+  { code: 'LI1', role: 'first' }, { code: 'LI20', role: 'last' },
+  { code: 'ST1', role: 'first' }, { code: 'ST45', role: 'last' },
+  { code: 'SP1', role: 'first' }, { code: 'SP21', role: 'last' },
+  { code: 'HT1', role: 'first' }, { code: 'HT9', role: 'last' },
+  { code: 'SI1', role: 'first' }, { code: 'SI19', role: 'last' },
+  { code: 'BL1', role: 'first' }, { code: 'BL67', role: 'last' },
+  { code: 'KI1', role: 'first' }, { code: 'KI27', role: 'last' },
+  { code: 'PC1', role: 'first' }, { code: 'PC9', role: 'last' },
+  { code: 'TE1', role: 'first' }, { code: 'TE23', role: 'last' },
+  { code: 'GB1', role: 'first' }, { code: 'GB44', role: 'last' },
+  { code: 'LR1', role: 'first' }, { code: 'LR14', role: 'last' },
+  { code: 'GV1', role: 'first' }, { code: 'GV28', role: 'last' },
+  { code: 'CV1', role: 'first' }, { code: 'CV24', role: 'last' },
+];
+
 // 分組選擇 id：'shu'（五輸全體 60 穴）、'shu:<mer>' 或 simple group id；本模組提供解析後的穴碼
 export function codesOfSelection(sel: string): string[] {
   if (sel === 'shu') return SHU_SUBS.flatMap((s) => s.points.map((p) => p.code));
@@ -59,10 +79,15 @@ export function codesOfSelection(sel: string): string[] {
     const mer = sel.slice(4);
     return SHU_SUBS.find((s) => s.mer === mer)!.points.map((p) => p.code);
   }
+  if (sel === 'endpoints') return ENDPOINT_GROUP.map((p) => p.code);
   return SIMPLE_GROUPS.find((g) => g.id === sel)!.codes;
 }
 
-// 全部 9 組（五輸整體視為一組）的穴碼聯集，供測試與整體檢查
+// 全部 10 組（五輸整體視為一組、首尾穴合為一組）的穴碼聯集，供測試與整體檢查
 export const ALL_GROUP_CODES: string[] = [
-  ...new Set([...SHU_SUBS.flatMap((s) => s.points.map((p) => p.code)), ...SIMPLE_GROUPS.flatMap((g) => g.codes)]),
+  ...new Set([
+    ...SHU_SUBS.flatMap((s) => s.points.map((p) => p.code)),
+    ...SIMPLE_GROUPS.flatMap((g) => g.codes),
+    ...ENDPOINT_GROUP.map((p) => p.code),
+  ]),
 ];
