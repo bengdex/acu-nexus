@@ -32,6 +32,11 @@ export const PRESCRIPTIONS: Prescription[] = [
     points: ['CV4', 'BL23', 'KI3'],
   },
   {
+    id: 'bushen3-kidney', name: '补肾三针（肾经穴版）', category: 'classic',
+    source: '肾经三针配伍：太溪、复溜、水泉',
+    points: ['KI3', 'KI7', 'KI5'],
+  },
+  {
     id: 'sizong', name: '四总穴', category: 'classic',
     source: '《针灸大成》四总穴歌',
     points: ['ST36', 'BL40', 'LU7', 'LI4'],
