@@ -102,7 +102,7 @@ export class Explorer {
     for (const p of this.atlas.points) if (!byCode.has(p.code)) byCode.set(p.code, p);
     const detailOf = (codes: string[], withRole = false) => `<ul class="grp-detail" hidden>${codes.map((c) => {
       const role = withRole ? SHU_SUBS.flatMap((s) => s.points).find((q) => q.code === c)?.role ?? null : null;
-      return `<li>${role ? `<span class="role" data-role="${role}"></span>` : ''}<span data-pname="${c}"></span><span class="mk">${c}</span></li>`;
+      return `<li>${role ? `<span class="role" data-role="${role}"></span>` : ''}<button type="button" class="grp-jump" data-code="${c}"><span data-pname="${c}"></span><span class="mk">${c}</span></button></li>`;
     }).join('')}</ul>`;
     const shuRows = SHU_SUBS.map((s) => {
       const codes = s.points.map((p) => p.code);
@@ -177,6 +177,14 @@ export class Explorer {
     // 特定穴分組：點選隔離高亮＋聚焦，展開按鈕切換明細
     const grpList = $('.grp-list', this.panel);
     grpList.addEventListener('click', (e) => {
+      // 明細穴名可點選：select 該點、飛到特寫並跳出穴位查詢卡
+      const jb = (e.target as HTMLElement).closest('.grp-jump') as HTMLElement | null;
+      if (jb) {
+        const code = jb.dataset.code!;
+        const p = this.atlas.byId.get(`${code}_L`) || this.atlas.byId.get(`${code}_M`) || this.atlas.byId.get(`${code}_R`);
+        if (p) this.select(p, true);
+        return;
+      }
       const exp = (e.target as HTMLElement).closest('[data-exp]') as HTMLElement | null;
       if (exp) {
         const panel = exp.parentElement!;
