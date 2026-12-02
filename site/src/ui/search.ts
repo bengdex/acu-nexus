@@ -2,6 +2,7 @@ import type { Atlas } from '../data';
 import { MERIDIAN, MERIDIANS, meridianName } from '../palette';
 import { getLang, t } from '../i18n';
 import { foldZh, zhDisplay, zhLangAttr, isZh } from './zh';
+import { searchPrescriptions } from './prescriptions';
 
 type Code = Atlas['codes'][number];
 const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[\s\-_'’·.]/g, '');
@@ -49,7 +50,7 @@ export class SearchBox {
   private items: Code[] = [];
   private active = -1;
 
-  constructor(private atlas: Atlas, private onPick: (code: Code) => void) {
+  constructor(private atlas: Atlas, private onPick: (code: Code) => void, private onPickRx: (id: string) => void) {
     this.el = document.createElement('div');
     this.el.className = 'search';
     this.el.innerHTML = `<label class="search-box"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5 5"/></svg>
@@ -65,6 +66,8 @@ export class SearchBox {
     this.input.addEventListener('blur', () => setTimeout(() => this.close(), 120));
     this.list.addEventListener('mousedown', (e) => e.preventDefault());
     this.list.addEventListener('click', (e) => {
+      const rxli = (e.target as HTMLElement).closest('li[data-rx]') as HTMLElement | null;
+      if (rxli) { this.onPickRx(rxli.dataset.rx!); return; }
       const li = (e.target as HTMLElement).closest('li[data-i]') as HTMLElement | null;
       if (li) this.choose(+li.dataset.i!);
     });
@@ -83,8 +86,13 @@ export class SearchBox {
     const zh = isZh(getLang());
     const zhq = foldZh(q); // 中文列用折疊後的字串標記，繁體輸入也能高亮
     const lang = getLang();
-    this.list.innerHTML = this.items.length
-      ? this.items.map((c, i) => {
+    const rxf = fold(foldZh(q)); // 針方名為簡體，查詢先折繁→簡再比對
+    const rxHits = searchPrescriptions(rxf, foldZh);
+    this.list.innerHTML = this.items.length || rxHits.length
+      ? rxHits.map((rx) =>
+        `<li class="rx-result" role="option" data-rx="${rx.id}"><span class="rx-badge">Rx</span>` +
+        `<span class="nm">${esc(lang === 'en' ? rx.name : zhDisplay(rx.name, lang))}</span></li>`).join('')
+      + this.items.map((c, i) => {
         const m = MERIDIAN.get(c.meridian)!;
         return `<li role="option" id="sr-${i}" data-i="${i}" aria-selected="${i === this.active}"><span class="dot" style="background:${m.color}"></span>` +
           `<span class="code">${hl(c.code, q)}</span><span class="nm">${hl(c.pinyin, q)}<i lang="${zhLangAttr(lang)}">${hl(zhDisplay(c.zh, lang), zhq)}</i></span><span class="mer">${zh ? meridianName(c.meridian, lang) : m.code}</span></li>`;

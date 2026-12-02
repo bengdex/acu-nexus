@@ -9,7 +9,8 @@ import { SearchBox } from './search';
 import { zhDisplay, zhLangAttr, isZh, toHant } from './zh';
 import { locationText, boneZh, mmToCun, MM_PER_CUN } from './bone';
 import { nearbyIndices, NEARBY_RADII_CUN } from './nearby';
-import { SHU_SUBS, SIMPLE_GROUPS, codesOfSelection, MER_ZH_SHORT } from './groups';
+import { SHU_SUBS, SIMPLE_GROUPS, ENDPOINT_GROUP, codesOfSelection, MER_ZH_SHORT } from './groups';
+import { PRESCRIPTIONS, RX_CATEGORIES, rxPoints } from './prescriptions';
 import type { RingSpec } from '../viewer/group-rings';
 
 const $ = <T extends HTMLElement>(sel: string, root: ParentNode = document) => root.querySelector(sel) as T;
@@ -123,8 +124,13 @@ export class Explorer {
     // 特定穴分組：每穴碼取第一個實例作名稱來源
     const byCode = new Map<string, Point>();
     for (const p of this.atlas.points) if (!byCode.has(p.code)) byCode.set(p.code, p);
+    // 穴碼 → 角色（五輸 well..sea 與首尾 first/last 共用同一查詢）
+    const roleOf = new Map<string, string>([
+      ...SHU_SUBS.flatMap((s) => s.points.map((p) => [p.code, p.role] as const)),
+      ...ENDPOINT_GROUP.map((p) => [p.code, p.role] as const),
+    ]);
     const detailOf = (codes: string[], withRole = false) => `<ul class="grp-detail" hidden>${codes.map((c) => {
-      const role = withRole ? SHU_SUBS.flatMap((s) => s.points).find((q) => q.code === c)?.role ?? null : null;
+      const role = withRole ? roleOf.get(c) ?? null : null;
       return `<li>${role ? `<span class="role" data-role="${role}"></span>` : ''}<button type="button" class="grp-jump" data-code="${c}"><span data-pname="${c}"></span><span class="mk">${c}</span></button></li>`;
     }).join('')}</ul>`;
     const shuRows = SHU_SUBS.map((s) => {
@@ -135,14 +141,38 @@ export class Explorer {
     const simpleRows = SIMPLE_GROUPS.map((g) => `<li class="grp-row"><button type="button" class="grp-btn" data-grp="${g.id}">` +
       `<span data-gname="${g.id}"></span><span class="mk">${g.codes.length}</span></button>` +
       `<button type="button" class="grp-exp" data-exp="${g.id}" aria-expanded="false"></button>${detailOf(g.codes)}</li>`).join('');
+    // 首尾穴：28 點，明細帶首/尾角色
+    const endpointCodes = ENDPOINT_GROUP.map((p) => p.code);
+    const endpointRow = `<li class="grp-row"><button type="button" class="grp-btn" data-grp="endpoints">` +
+      `<span data-gname="endpoints"></span><span class="mk">${endpointCodes.length}</span></button>` +
+      `<button type="button" class="grp-exp" data-exp="endpoints" aria-expanded="false"></button>${detailOf(endpointCodes, true)}</li>`;
     const groupSection = `<section class="psec grp-sec"><h3><span data-t="groups"></span></h3><ul class="grp-list">` +
       `<li class="grp-row"><button type="button" class="grp-btn" data-grp="shu"><span data-gname="shu"></span><span class="mk">60</span></button>` +
       `<button type="button" class="grp-exp" data-exp="shu" aria-expanded="false"></button><ul class="grp-subs" hidden>${shuRows}</ul></li>` +
-      simpleRows + `</ul></section>`;
+      simpleRows + endpointRow + `</ul></section>`;
+    // 針方：四類篩選＋針方清單，明細含經穴（可點選）、未收錄流派點、透針起訖
+    const rxRows = PRESCRIPTIONS.map((rx) => {
+      const pointLis = rx.points.map((c) =>
+        `<li><button type="button" class="grp-jump" data-code="${c}"><span data-pname="${c}"></span><span class="mk">${c}</span></button></li>`).join('');
+      const extraLis = (rx.extra ?? []).map((e) =>
+        `<li><span class="rx-extra">${esc(e.name)}</span><span class="rx-na" data-t="rxNotInModel"></span></li>`).join('');
+      const throughLis = (rx.through ?? []).map((th) =>
+        `<li><span class="rx-through">${th.from} → ${th.to}</span></li>`).join('');
+      return `<li class="grp-row" data-rxcat="${rx.category}"><button type="button" class="grp-btn" data-grp="rx:${rx.id}">` +
+        `<span data-rxname="${rx.id}"></span><span class="mk">${rx.points.length}</span></button>` +
+        `<button type="button" class="grp-exp" data-exp="rx:${rx.id}" aria-expanded="false"></button>` +
+        `<ul class="grp-detail" hidden>${pointLis}${extraLis}${throughLis}</ul></li>`;
+    }).join('');
+    const rxCatButtons = RX_CATEGORIES.map((c) =>
+      `<button type="button" class="rx-cat" data-rxcat-filter="${c}" aria-pressed="false" data-rxcat-label="${c}"></button>`).join('');
+    const rxSection = `<section class="psec rx-sec"><h3><span data-t="rxTitle"></span></h3>` +
+      `<div class="rx-cats">${rxCatButtons}<button type="button" class="rx-cat" data-rxcat-filter="all" aria-pressed="true" data-t="rxAll"></button></div>` +
+      `<ul class="grp-list rx-list">${rxRows}</ul></section>`;
     this.ui.innerHTML = `
       <aside class="panel" id="panel" aria-label="Controls">
         <div class="panel-head"><b data-t="controls"></b><button type="button" class="icon-btn" data-close-panel data-t-aria="close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
         ${groupSection}
+        ${rxSection}
         <section class="psec"><h3><span data-t="meridians"></span><button type="button" data-showall hidden data-t="showAll"></button></h3><ul class="mlist">${merRows}</ul></section>
         <section class="psec"><h3><span data-t="layers"></span></h3><ul class="toggles">${layerRows}</ul></section>
         <section class="psec"><h3><span data-t="overlays"></span></h3><ul class="toggles">
@@ -175,7 +205,7 @@ export class Explorer {
       const keepSide = this.sel && this.sel.code === c.code ? this.sel.side : null;
       const id = c.ids.find((x) => keepSide && x.endsWith(`_${keepSide}`)) || c.ids.find((x) => x.endsWith('_L')) || c.ids[0];
       this.select(this.atlas.byId.get(id)!, true);
-    });
+    }, (rxId) => this.openRx(rxId));
     $('#search-slot').append(this.search.el);
 
     // meridian list
@@ -197,9 +227,8 @@ export class Explorer {
     mlist.addEventListener('focusout', () => { this.hoverMer = null; this.refresh(); });
     $('[data-showall]', this.panel).addEventListener('click', () => { this.isolate = null; this.refresh(); });
 
-    // 特定穴分組：點選隔離高亮＋聚焦，展開按鈕切換明細
-    const grpList = $('.grp-list', this.panel);
-    grpList.addEventListener('click', (e) => {
+    // 特定穴分組與針方：點選隔離高亮＋聚焦，展開按鈕切換明細
+    const onGroupClick = (e: MouseEvent) => {
       // 明細穴名可點選：select 該點、飛到特寫並跳出穴位查詢卡
       const jb = (e.target as HTMLElement).closest('.grp-jump') as HTMLElement | null;
       if (jb) {
@@ -231,10 +260,22 @@ export class Explorer {
       }
       this.refresh();
       if (this.groupSel) {
-        const codes = new Set(codesOfSelection(this.groupSel));
+        const codes = new Set(this.selectionCodes(this.groupSel));
         const idx = this.atlas.points.map((p, i) => (codes.has(p.code) ? i : -1)).filter((i) => i >= 0);
         this.v.focusIndices(idx);
       }
+    };
+    this.panel.querySelectorAll<HTMLElement>('.grp-list').forEach((l) => l.addEventListener('click', onGroupClick));
+    // 針方類別篩選：all 或單一類別，切換列顯示與按鈕 pressed
+    $('.rx-cats', this.panel).addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest('[data-rxcat-filter]') as HTMLElement | null;
+      if (!b) return;
+      const filter = b.dataset.rxcatFilter!;
+      this.panel.querySelectorAll<HTMLElement>('.rx-cat').forEach((x) =>
+        x.setAttribute('aria-pressed', String(x === b)));
+      this.panel.querySelectorAll<HTMLElement>('.rx-list .grp-row').forEach((row) => {
+        row.hidden = filter !== 'all' && row.dataset.rxcat !== filter;
+      });
     });
 
     // layers
@@ -325,6 +366,14 @@ export class Explorer {
       }
       e.textContent = (s as unknown as Record<string, string>)[`group_${key}`];
     });
+    // 針方名與類別篩選標籤
+    this.panel.querySelectorAll<HTMLElement>('[data-rxname]').forEach((e) => {
+      const rx = PRESCRIPTIONS.find((p) => p.id === e.dataset.rxname);
+      e.textContent = rx ? (lang === 'en' ? rx.name : zhDisplay(rx.name, lang)) : '';
+    });
+    this.panel.querySelectorAll<HTMLElement>('[data-rxcat-label]').forEach((e) => {
+      e.textContent = (s as unknown as Record<string, string>)[`rxcat_${e.dataset.rxcatLabel}`];
+    });
     this.panel.querySelectorAll<HTMLElement>('[data-role]').forEach((e) => {
       e.textContent = (s as unknown as Record<string, string>)[`role_${e.dataset.role}`];
     });
@@ -355,6 +404,27 @@ export class Explorer {
     if (this.autoZoom && this.region) this.v.focusRegion(this.region);
   }
 
+  // 搜索命中針方：等同點選該針方列，隔離顯示並聚焦
+  private openRx(id: string) {
+    this.groupSel = `rx:${id}`;
+    this.isolate = null;
+    if (this.nearbyRadius) {
+      this.nearbyRadius = 0;
+      const sel = $<HTMLSelectElement>('select[data-nearby]', this.card);
+      if (sel) sel.value = '0';
+    }
+    this.refresh();
+    const codes = new Set(this.selectionCodes(this.groupSel));
+    const idx = this.atlas.points.map((p, i) => (codes.has(p.code) ? i : -1)).filter((i) => i >= 0);
+    this.v.focusIndices(idx);
+  }
+
+  // 分組/針方選擇 id → 穴碼：rx: 前綴走針方表，其餘走特定穴表
+  private selectionCodes(sel: string): string[] {
+    if (sel.startsWith('rx:')) return rxPoints(sel.slice(3));
+    return codesOfSelection(sel);
+  }
+
   // ------------------------------------------------------------------ state -> scene
   refresh() {
     const pts = this.atlas.points, P = this.v.points, dim = this.v.dimColor;
@@ -367,7 +437,7 @@ export class Explorer {
     // 規則：超過 5 個穴道且超過 3 條經絡 → 只顯示穴位、隱藏全部經絡，用高對比圓圈標註
     let groupRingMode = false;
     if (groupOn) {
-      groupCodes = new Set(codesOfSelection(this.groupSel!));
+      groupCodes = new Set(this.selectionCodes(this.groupSel!));
       const merOf = (code: string) =>
         (this.atlas.byId.get(`${code}_L`) || this.atlas.byId.get(`${code}_M`) || this.atlas.byId.get(`${code}_R`))!.meridian;
       groupRingMode = groupCodes.size > 5 && new Set([...groupCodes].map(merOf)).size > 3;
@@ -440,7 +510,7 @@ export class Explorer {
       const specs: RingSpec[] = [];
       if (this.groupSel!.startsWith('shu:')) {
         // 五輸單經：只在右側（R）畫一個大圓，圈住五個穴位，避免雙側圈被面板/視角擋住
-        const codes = codesOfSelection(this.groupSel!);
+        const codes = this.selectionCodes(this.groupSel!);
         const pos = codes.map((c) => {
           const p = this.atlas.byId.get(`${c}_R`);
           return p ? this.v.pointPosition(pts.indexOf(p)) : null;
