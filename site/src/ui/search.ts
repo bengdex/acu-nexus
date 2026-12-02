@@ -50,7 +50,8 @@ export class SearchBox {
   private items: Code[] = [];
   private active = -1;
 
-  constructor(private atlas: Atlas, private onPick: (code: Code) => void, private onPickRx: (id: string) => void) {
+  constructor(private atlas: Atlas, private onPick: (code: Code) => void, private onPickRx: (id: string) => void,
+    private extraRx: () => { id: string; name: string }[] = () => []) {
     this.el = document.createElement('div');
     this.el.className = 'search';
     this.el.innerHTML = `<label class="search-box"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5 5"/></svg>
@@ -87,7 +88,12 @@ export class SearchBox {
     const zhq = foldZh(q); // 中文列用折疊後的字串標記，繁體輸入也能高亮
     const lang = getLang();
     const rxf = fold(foldZh(q)); // 針方名為簡體，查詢先折繁→簡再比對
-    const rxHits = searchPrescriptions(rxf, foldZh);
+    const rxHits = [
+      ...searchPrescriptions(rxf, foldZh).map((rx) => ({ id: `rx:${rx.id}`, name: rx.name })),
+      ...this.extraRx()
+        .filter((x) => fold(foldZh(x.name)).includes(rxf))
+        .map((x) => ({ id: `custom:${x.id}`, name: x.name })),
+    ];
     this.list.innerHTML = this.items.length || rxHits.length
       ? rxHits.map((rx) =>
         `<li class="rx-result" role="option" data-rx="${rx.id}"><span class="rx-badge">Rx</span>` +

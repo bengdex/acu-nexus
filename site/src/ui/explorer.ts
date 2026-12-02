@@ -5,12 +5,13 @@ import { MERIDIANS, MERIDIAN, LAYERS, meridianName, type LayerId } from '../pale
 import { getLang, onLang, setLang, t, type Lang } from '../i18n';
 import { SITE_URL } from '../config';
 import { Viewer, VIEW_DIR, type View } from '../viewer/viewer';
-import { SearchBox } from './search';
+import { SearchBox, searchCodes } from './search';
 import { zhDisplay, zhLangAttr, isZh, toHant } from './zh';
 import { locationText, boneZh, mmToCun, MM_PER_CUN } from './bone';
 import { nearbyIndices, NEARBY_RADII_CUN } from './nearby';
 import { SHU_SUBS, SIMPLE_GROUPS, ENDPOINT_GROUP, codesOfSelection, MER_ZH_SHORT } from './groups';
 import { PRESCRIPTIONS, RX_CATEGORIES, rxPoints } from './prescriptions';
+import { loadCustomRx, persistCustomRx, mergeCodes, newCustomId, type CustomRx } from './custom-rx';
 import type { RingSpec } from '../viewer/group-rings';
 
 const $ = <T extends HTMLElement>(sel: string, root: ParentNode = document) => root.querySelector(sel) as T;
@@ -86,7 +87,9 @@ export class Explorer {
   private autoZoom = true;
   private nearbyRadius = 0; // 0＝關閉；或 0.5/1/2/3 寸
   private nearbySet = new Set<number>();
-  private groupSel: string | null = null; // 特定穴分組選擇 id（'shu'、'shu:LU'、simple id），null＝未選
+  private groupSel: string | null = null; // 特定穴分組/針方選擇 id（'shu'、'shu:LU'、simple id、'rx:<id>'、'custom:<id>'），null＝未選
+  private customRx: CustomRx[] = [];
+  private draft: string[] = []; // 自訂組合編輯中穴碼
   private autoSkin = false;
   private ui = $<HTMLElement>('#ui');
   private card!: HTMLElement;
@@ -110,6 +113,8 @@ export class Explorer {
 
   // ------------------------------------------------------------------ DOM
   private build() {
+    const lang0 = getLang();
+    this.customRx = loadCustomRx();
     const counts = new Map<string, number>();
     for (const p of this.atlas.points) counts.set(p.meridian, (counts.get(p.meridian) || 0) + 1);
     const layerRows = LAYERS.map((l) => `<li><label class="toggle" data-layer="${l.id}"><span class="sw" style="background:${l.color}"></span>` +
@@ -168,11 +173,36 @@ export class Explorer {
     const rxSection = `<section class="psec rx-sec"><h3><span data-t="rxTitle"></span></h3>` +
       `<div class="rx-cats">${rxCatButtons}<button type="button" class="rx-cat" data-rxcat-filter="all" aria-pressed="true" data-t="rxAll"></button></div>` +
       `<ul class="grp-list rx-list">${rxRows}</ul></section>`;
+    // 自訂組合：現有針方＋單穴聯集，本機保存；列出已存組合與編輯器
+    const pointOptions = this.atlas.codes.map((c) =>
+      `<option value="${c.code}">${zhDisplay(c.zh, lang0)}</option>`).join('');
+    const customRows = this.customRx.map((rx) =>
+      `<li class="grp-row" data-rxcat="custom"><button type="button" class="grp-btn" data-grp="custom:${rx.id}">` +
+      `<span data-cname="${rx.id}"></span><span class="mk">${rx.codes.length}</span></button>` +
+      `<button type="button" class="grp-exp" data-exp="custom:${rx.id}" aria-expanded="false"></button>` +
+      `<ul class="grp-detail" hidden>${rx.codes.map((c) =>
+        `<li><button type="button" class="grp-jump" data-code="${c}"><span data-pname="${c}"></span><span class="mk">${c}</span></button></li>`).join('')}</ul>` +
+      `<button type="button" class="rx-del" data-rm-custom="${rx.id}" data-t-aria="customDelete"></button></li>`).join('');
+    const rxOptions = PRESCRIPTIONS.map((rx) =>
+      `<option value="${rx.id}">${lang0 === 'en' ? rx.name : zhDisplay(rx.name, lang0)}</option>`).join('');
+    const customSection = `<section class="psec rx-custom"><h3><span data-t="customTitle"></span></h3>` +
+      `<ul class="grp-list custom-list">${customRows || `<li class="rx-na" data-t="customEmptyDraft"></li>`}</ul>` +
+      `<div class="builder">` +
+      `<label class="b-row"><span data-t="customName"></span><input type="text" class="draft-name" maxlength="20" autocomplete="off"></label>` +
+      `<div class="b-row"><select class="draft-rx">${rxOptions}</select>` +
+      `<button type="button" class="btn" data-draft-add-rx data-t="customAddRx"></button></div>` +
+      `<div class="b-row"><input type="text" class="draft-point" list="draft-point-dl" autocomplete="off" spellcheck="false">` +
+      `<datalist id="draft-point-dl">${pointOptions}</datalist>` +
+      `<button type="button" class="btn" data-draft-add-point data-t="customAddPoint"></button></div>` +
+      `<div class="b-row"><button type="button" class="btn" data-draft-add-current data-t="customAddCurrent"></button>` +
+      `<button type="button" class="btn primary" data-draft-save data-t="customSave"></button></div>` +
+      `<ul class="draft-list"></ul></div></section>`;
     this.ui.innerHTML = `
       <aside class="panel" id="panel" aria-label="Controls">
         <div class="panel-head"><b data-t="controls"></b><button type="button" class="icon-btn" data-close-panel data-t-aria="close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-        ${groupSection}
         ${rxSection}
+        ${customSection}
+        ${groupSection}
         <section class="psec"><h3><span data-t="meridians"></span><button type="button" data-showall hidden data-t="showAll"></button></h3><ul class="mlist">${merRows}</ul></section>
         <section class="psec"><h3><span data-t="layers"></span></h3><ul class="toggles">${layerRows}</ul></section>
         <section class="psec"><h3><span data-t="overlays"></span></h3><ul class="toggles">
@@ -205,7 +235,7 @@ export class Explorer {
       const keepSide = this.sel && this.sel.code === c.code ? this.sel.side : null;
       const id = c.ids.find((x) => keepSide && x.endsWith(`_${keepSide}`)) || c.ids.find((x) => x.endsWith('_L')) || c.ids[0];
       this.select(this.atlas.byId.get(id)!, true);
-    }, (rxId) => this.openRx(rxId));
+    }, (rxId) => this.openRx(rxId), () => this.customRx.map((r) => ({ id: r.id, name: r.name })));
     $('#search-slot').append(this.search.el);
 
     // meridian list
@@ -276,6 +306,42 @@ export class Explorer {
       this.panel.querySelectorAll<HTMLElement>('.rx-list .grp-row').forEach((row) => {
         row.hidden = filter !== 'all' && row.dataset.rxcat !== filter;
       });
+    });
+
+    // 自訂組合：刪除已存組合
+    $('.custom-list', this.panel).addEventListener('click', (e) => {
+      const del = (e.target as HTMLElement).closest('[data-rm-custom]') as HTMLElement | null;
+      if (!del) return;
+      e.stopPropagation();
+      const id = del.dataset.rmCustom!;
+      this.customRx = this.customRx.filter((r) => r.id !== id);
+      persistCustomRx(this.customRx);
+      if (this.groupSel === `custom:${id}`) this.groupSel = null;
+      this.renderCustomRows();
+      this.refresh();
+    });
+    // 自訂組合編輯器
+    $('.draft-rx', this.panel).addEventListener('change', (e) => {
+      const id = (e.target as HTMLSelectElement).value;
+      this.addDraftCodes(rxPoints(id));
+    });
+    $('[data-draft-add-rx]', this.panel).addEventListener('click', () => {
+      const sel = $('.draft-rx', this.panel) as HTMLSelectElement;
+      this.addDraftCodes(rxPoints(sel.value));
+    });
+    $('[data-draft-add-point]', this.panel).addEventListener('click', () => this.addDraftFromInput());
+    $('.draft-point', this.panel).addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); this.addDraftFromInput(); }
+    });
+    $('[data-draft-add-current]', this.panel).addEventListener('click', () => {
+      if (this.sel) this.addDraftCodes([this.sel.code]);
+    });
+    $('[data-draft-save]', this.panel).addEventListener('click', () => this.saveCustom());
+    $('.draft-list', this.panel).addEventListener('click', (e) => {
+      const rm = (e.target as HTMLElement).closest('[data-draft-rm]') as HTMLElement | null;
+      if (!rm) return;
+      this.draft = this.draft.filter((_, i) => i !== +rm.dataset.draftRm!);
+      this.renderDraft();
     });
 
     // layers
@@ -374,6 +440,10 @@ export class Explorer {
     this.panel.querySelectorAll<HTMLElement>('[data-rxcat-label]').forEach((e) => {
       e.textContent = (s as unknown as Record<string, string>)[`rxcat_${e.dataset.rxcatLabel}`];
     });
+    this.panel.querySelectorAll<HTMLElement>('[data-cname]').forEach((e) => {
+      const rx = this.customRx.find((r) => r.id === e.dataset.cname);
+      e.textContent = rx ? zhDisplay(rx.name, lang) : '';
+    });
     this.panel.querySelectorAll<HTMLElement>('[data-role]').forEach((e) => {
       e.textContent = (s as unknown as Record<string, string>)[`role_${e.dataset.role}`];
     });
@@ -404,9 +474,9 @@ export class Explorer {
     if (this.autoZoom && this.region) this.v.focusRegion(this.region);
   }
 
-  // 搜索命中針方：等同點選該針方列，隔離顯示並聚焦
+  // 搜索命中針方/自訂組合：等同點選該列，隔離顯示並聚焦
   private openRx(id: string) {
-    this.groupSel = `rx:${id}`;
+    this.groupSel = id;
     this.isolate = null;
     if (this.nearbyRadius) {
       this.nearbyRadius = 0;
@@ -419,9 +489,57 @@ export class Explorer {
     this.v.focusIndices(idx);
   }
 
-  // 分組/針方選擇 id → 穴碼：rx: 前綴走針方表，其餘走特定穴表
+  // ---- 自訂組合編輯器 ----
+  private addDraftCodes(codes: string[]) {
+    this.draft = mergeCodes(this.draft, codes);
+    this.renderDraft();
+  }
+
+  private addDraftFromInput() {
+    const inp = $('.draft-point', this.panel) as HTMLInputElement;
+    const hits = searchCodes(this.atlas, inp.value, 1);
+    if (hits.length) { this.addDraftCodes([hits[0].code]); inp.value = ''; }
+  }
+
+  private renderDraft() {
+    const list = $('.draft-list', this.panel);
+    if (!this.draft.length) { list.innerHTML = `<li class="rx-na" data-t="customEmptyDraft"></li>`; return; }
+    list.innerHTML = this.draft.map((c, i) =>
+      `<li class="draft-chip"><button type="button" class="grp-jump" data-code="${c}"><span data-pname="${c}"></span><span class="mk">${c}</span></button>` +
+      `<button type="button" class="chip-rm" data-draft-rm="${i}" aria-label="×"></button></li>`).join('');
+    this.fillGroupNames();
+  }
+
+  private renderCustomRows() {
+    const list = $('.custom-list', this.panel);
+    list.innerHTML = this.customRx.map((rx) =>
+      `<li class="grp-row" data-rxcat="custom"><button type="button" class="grp-btn" data-grp="custom:${rx.id}">` +
+      `<span data-cname="${rx.id}"></span><span class="mk">${rx.codes.length}</span></button>` +
+      `<button type="button" class="grp-exp" data-exp="custom:${rx.id}" aria-expanded="false"></button>` +
+      `<ul class="grp-detail" hidden>${rx.codes.map((c) =>
+        `<li><button type="button" class="grp-jump" data-code="${c}"><span data-pname="${c}"></span><span class="mk">${c}</span></button></li>`).join('')}</ul>` +
+      `<button type="button" class="rx-del" data-rm-custom="${rx.id}" data-t-aria="customDelete"></button></li>`).join('')
+      || `<li class="rx-na" data-t="customEmptyDraft"></li>`;
+    this.fillGroupNames();
+  }
+
+  private saveCustom() {
+    const name = ($('.draft-name', this.panel) as HTMLInputElement).value.trim();
+    if (!name || !this.draft.length) return;
+    const rx: CustomRx = { id: newCustomId(), name, codes: [...this.draft] };
+    this.customRx.push(rx);
+    persistCustomRx(this.customRx);
+    this.draft = [];
+    ($('.draft-name', this.panel) as HTMLInputElement).value = '';
+    this.renderDraft();
+    this.renderCustomRows();
+    this.openRx(`custom:${rx.id}`);
+  }
+
+  // 分組/針方選擇 id → 穴碼：rx: 走策展針方表，custom: 走本機自訂組合，其餘走特定穴表
   private selectionCodes(sel: string): string[] {
     if (sel.startsWith('rx:')) return rxPoints(sel.slice(3));
+    if (sel.startsWith('custom:')) return this.customRx.find((r) => r.id === sel.slice(7))?.codes ?? [];
     return codesOfSelection(sel);
   }
 
