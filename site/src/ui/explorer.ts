@@ -439,14 +439,13 @@ export class Explorer {
     if (groupOn) {
       const specs: RingSpec[] = [];
       if (this.groupSel!.startsWith('shu:')) {
-        // 五輸單經：左右側各一個大圓，圈住該側五個穴位
+        // 五輸單經：只在右側（R）畫一個大圓，圈住五個穴位，避免雙側圈被面板/視角擋住
         const codes = codesOfSelection(this.groupSel!);
-        for (const side of ['L', 'R']) {
-          const pos = codes.map((c) => {
-            const p = this.atlas.byId.get(`${c}_${side}`);
-            return p ? this.v.pointPosition(pts.indexOf(p)) : null;
-          });
-          if (pos.some((p) => !p)) continue;
+        const pos = codes.map((c) => {
+          const p = this.atlas.byId.get(`${c}_R`);
+          return p ? this.v.pointPosition(pts.indexOf(p)) : null;
+        });
+        if (!pos.some((p) => !p)) {
           const { center, radius } = enclosingCircle(pos as THREE.Vector3[]);
           specs.push({ center, radiusMm: Math.max(radius * 1.15, 12) });
         }
