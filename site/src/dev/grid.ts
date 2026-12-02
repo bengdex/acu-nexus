@@ -53,14 +53,14 @@ export function mountGrid(): void {
 
   document.body.append(root);
 
-  (window as unknown as { acu361Cell?: (r: number, c: number) => DOMRect | null }).acu361Cell = (
+  (window as unknown as { acu361Cell?: (r: number, c: number) => { x: number; y: number; width: number; height: number } | null }).acu361Cell = (
     r: number,
     c: number,
-  ): DOMRect | null => {
+  ) => {
     const el = root.querySelector<HTMLElement>(`.dbg-cell[data-rc="${r},${c}"]`);
     if (!el) return null;
     const b = el.getBoundingClientRect();
-    return new DOMRect(Math.round(b.x), Math.round(b.y), Math.round(b.width), Math.round(b.height));
+    return { x: Math.round(b.x), y: Math.round(b.y), width: Math.round(b.width), height: Math.round(b.height) };
   };
 
   // Which cells does a selector (or a group of selectors) occupy?
@@ -97,6 +97,20 @@ export function mountGrid(): void {
   };
 
   (window as unknown as { acu361Cells?: (sel: string) => unknown }).acu361Cells = cellsFor;
+
+  // Which cell holds a page pixel (e.g. a projected 3D marker)?
+  (window as unknown as { acu361CellAt?: (x: number, y: number) => string | null }).acu361CellAt = (
+    x: number,
+    y: number,
+  ): string | null => {
+    for (let r = 1; r <= n; r++) {
+      for (let c = 1; c <= n; c++) {
+        const cb = root.querySelector<HTMLElement>(`.dbg-cell[data-rc="${r},${c}"]`)!.getBoundingClientRect();
+        if (x >= cb.x && x < cb.x + cb.width && y >= cb.y && y < cb.y + cb.height) return `${r},${c}`;
+      }
+    }
+    return null;
+  };
 
   console.info(`[grid] ${n} x ${n}${focus ? `, focus ${focus[0]},${focus[1]}` : ''}`);
 }

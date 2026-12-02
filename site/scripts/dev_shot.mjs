@@ -15,7 +15,7 @@ import path from 'node:path';
 import { chromium } from 'playwright-core';
 
 const argv = process.argv.slice(2);
-const opt = { mode: 'cell', pad: '0', out: '.devtmpshots', width: '1440', height: '900', grid: '4' };
+const opt = { mode: 'cell', pad: '0', out: '.devtmpshots', width: '1440', height: '900', grid: '4', point: '', world: '' };
 const sels = [];
 for (const a of argv) {
   const m = /^--([a-z]+)=(.*)$/.exec(a);
@@ -43,6 +43,45 @@ const errors = [];
 page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
 await page.goto(url.toString(), { waitUntil: 'load' });
 await page.waitForFunction(() => window.acu361?.ready === true, { timeout: 60000 }).catch(() => {});
+
+// --point=LI4_L (a code from public/data/points.json) or --world=x,y,z:
+// project a 3D position through the live camera and crop the cell it lands in.
+if (opt.point || opt.world) {
+  let w = null;
+  if (opt.world) w = opt.world.split(',').map(Number);
+  else {
+    const { readFileSync } = await import('node:fs');
+    const pts = JSON.parse(readFileSync(path.resolve('public/data/points.json'), 'utf8')).points;
+    const hit = pts.find((p) => p.id === opt.point);
+    if (!hit) { console.error(`point ${opt.point} not in points.json`); process.exit(3); }
+    w = hit.pos;
+  }
+  const px = await page.evaluate(([x, y, z]) => {
+    const cam = window.acu361.viewer.camera;
+    cam.updateMatrixWorld(true);
+    cam.matrixWorldInverse.copy(cam.matrixWorld).invert();
+    const e = cam.matrixWorldInverse.elements;
+    const mv = [0, 1, 2, 3].map((r) => e[r] * x + e[4 + r] * y + e[8 + r] * z + e[12 + r]);
+    const q = cam.projectionMatrix.elements;
+    const clip = [0, 1, 2, 3].map((r) => q[r] * mv[0] + q[4 + r] * mv[1] + q[8 + r] * mv[2] + q[12 + r] * mv[3]);
+    const canvas = document.getElementById('gl');
+    const r = canvas.getBoundingClientRect();
+    return {
+      x: r.x + (clip[0] / clip[3] * 0.5 + 0.5) * r.width,
+      y: r.y + (0.5 - clip[1] / clip[3] * 0.5) * r.height,
+      depth: clip[3],
+    };
+  }, w);
+  const cell = await page.evaluate(([x, y]) => window.acu361CellAt(x, y), [px.x, px.y]);
+  if (!cell) console.log(JSON.stringify({ point: opt.point || opt.world, px, error: 'off screen' }));
+  else {
+    const [cr, cc] = cell.split(',').map(Number);
+    const box = await page.evaluate(([r, c]) => window.acu361Cell(r, c), [cr, cc]);
+    const file = path.join(outDir, `world_${opt.point || 'xyz'}_${cell.replace(',', '')}.png`);
+    await page.screenshot({ path: file, clip: { x: box.x, y: box.y, width: box.width, height: box.height } });
+    console.log(JSON.stringify({ point: opt.point || opt.world, px: [Math.round(px.x), Math.round(px.y)], cell, crop: [box.x, box.y, box.width, box.height], file }));
+  }
+}
 
 for (const sel of sels) {
   const info = await page.evaluate((s) => window.acu361Cells(s), sel);
