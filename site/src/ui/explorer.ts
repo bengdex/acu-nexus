@@ -12,7 +12,7 @@ import { nearbyIndices, NEARBY_RADII_CUN } from './nearby';
 import { SHU_SUBS, SIMPLE_GROUPS, ENDPOINT_GROUP, codesOfSelection, MER_ZH_SHORT } from './groups';
 import { PRESCRIPTIONS, RX_CATEGORIES, rxPoints } from './prescriptions';
 import { loadCustomRx, persistCustomRx, mergeCodes, newCustomId, type CustomRx } from './custom-rx';
-import { loadDoc, persistDoc, distMm, newAnnoId, type AnnoDoc, type AnnoPoint, type AnnoSide, type AnnoEndpoint } from './annotate';
+import { loadDoc, persistDoc, distMm, newAnnoId, exportJSON, importJSON, type AnnoDoc, type AnnoPoint, type AnnoSide, type AnnoEndpoint } from './annotate';
 import type { RingSpec } from '../viewer/group-rings';
 
 const $ = <T extends HTMLElement>(sel: string, root: ParentNode = document) => root.querySelector(sel) as T;
@@ -733,17 +733,22 @@ export class Explorer {
       `<div class="anno-lbl">${esc(s.annoModePoint)}</div><ul class="anno-list">${ptRows}</ul>${card}` +
       `<div class="anno-lbl">${esc(s.annoModeThrough)}</div><ul class="anno-list">${thrRows}</ul>${form}` +
       `<div class="b-row anno-purge"><input type="text" data-anno-purge placeholder="${esc(s.annoPurge)}" autocomplete="off">` +
-      `<button type="button" class="btn" data-anno-purge-go>${esc(s.annoDelete)}</button></div>`;
+      `<button type="button" class="btn" data-anno-purge-go>${esc(s.annoDelete)}</button></div>` +
+      `<div class="b-row anno-xfer"><button type="button" class="btn" data-anno-export>${esc(s.annoExport)}</button>` +
+      `<button type="button" class="btn" data-anno-import>${esc(s.annoImport)}</button>` +
+      `<input type="file" accept="application/json,.json" data-anno-file hidden></div>`;
   }
 
   private bindAnno() {
     const sec = $<HTMLElement>('.anno-sec', this.panel);
     sec.addEventListener('click', (e) => {
       const el = (e.target as HTMLElement).closest<HTMLElement>(
-        '[data-anno-start],[data-anno-pick],[data-anno-del],[data-anno-ref-add],[data-anno-ref-rm],[data-anno-thr-save],[data-anno-purge-go]');
+        '[data-anno-start],[data-anno-pick],[data-anno-del],[data-anno-ref-add],[data-anno-ref-rm],[data-anno-thr-save],[data-anno-purge-go],[data-anno-export],[data-anno-import]');
       if (!el) return;
       const d = el.dataset;
       if (d.annoStart !== undefined) this.startAnno();
+      else if (d.annoExport !== undefined) this.exportAnnos();
+      else if (d.annoImport !== undefined) $<HTMLInputElement>('[data-anno-file]', this.panel)?.click();
       else if (d.annoPurgeGo !== undefined) this.purgeByPrefix();
       else if (d.annoPick) { this.annoSel = this.annoSel === d.annoPick ? null : d.annoPick; this.renderAnnos(); }
       else if (d.annoDel) this.deleteAnno(d.annoDel);
@@ -761,7 +766,8 @@ export class Explorer {
     });
     sec.addEventListener('change', (e) => {
       const el = e.target as HTMLSelectElement;
-      if (el.matches('[data-anno-field="side"]')) this.patchPoint({ side: el.value as AnnoSide }, false);
+      if (el.matches('[data-anno-file]')) this.readAnnoFile(el as unknown as HTMLInputElement);
+      else if (el.matches('[data-anno-field="side"]')) this.patchPoint({ side: el.value as AnnoSide }, false);
       else if (el.matches('[data-anno-kind]') && this.annoMode !== 'off') this.startAnno(el.value as 'point' | 'through');
     });
   }
@@ -799,6 +805,41 @@ export class Explorer {
     persistDoc(this.annoDoc);
     this.renderAnnos();
     this.showAnnoMsg(`${t().annoDelete}: ${ids.length}`);
+  }
+
+  /** 匯出全部標註為 JSON 檔（下載），供備份與跨裝置帶走。 */
+  private exportAnnos() {
+    const n = this.annoDoc.points.length + this.annoDoc.throughs.length;
+    const d = new Date();
+    const pad = (v: number) => String(v).padStart(2, '0');
+    const stamp = `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}`;
+    const blob = new Blob([exportJSON(this.annoDoc)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `acu361-annotations-${stamp}.json`;
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    this.showAnnoMsg(t().annoExportOk.replace('{n}', String(n)));
+  }
+
+  /** 匯入 JSON：整份取代；先備份現有內容，格式不對則完全不動。 */
+  private readAnnoFile(inp: HTMLInputElement) {
+    const file = inp.files?.[0];
+    inp.value = '';
+    if (!file) return;
+    file.text().then((text) => {
+      let next: AnnoDoc;
+      try { next = importJSON(text); } catch { this.showAnnoMsg(t().annoImportBad); return; }
+      try { localStorage.setItem('acu361.annotations.v1.bak', exportJSON(this.annoDoc)); } catch { /* 隱私模式忽略 */ }
+      this.annoDoc = next;
+      this.annoSel = null;
+      persistDoc(this.annoDoc);
+      this.renderAnnos();
+      this.showAnnoMsg(t().annoImportOk.replace('{n}', String(next.points.length + next.throughs.length)));
+    }).catch(() => this.showAnnoMsg(t().annoImportBad));
   }
 
   private showAnnoMsg(text: string) {
