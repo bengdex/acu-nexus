@@ -4,7 +4,7 @@
 
 繁體中文／簡體中文／English 三態　|　MIT（程式）＋ CC BY-SA 4.0（資料）
 
-線上版：〔部署後填入〕　·　原始資料集：Acu361　·　DOI：10.5281/zenodo.24448101
+作者：新中醫團隊　·　2026　·　v1.0.0　|　線上版：〔部署後填入〕
 
 ## 一、這是什麼
 
@@ -190,7 +190,20 @@ Linux 或 macOS 也可直接跑 repo 根目錄的 install_acu_nexus.sh：
 
 若你要引用本項目新增的標註功能、繁中介面或匯出格式，可一併註明「ACU Nexus（acu-nexus），Acu361 之衍生前端」。
 
-〔待補〕本項目自己的 CITATION 條目（作者、年份、版本）——請提供你希望掛名的名稱與年份。
+引用本項目（ACU Nexus 的介面、標註功能與匯出格式）時使用：
+
+```bibtex
+@software{acu_nexus_2026,
+  author  = {{新中醫團隊 (New Chinese Medicine Team)}},
+  title   = {{ACU Nexus}: A 3D Acupoint Explorer with Personal Annotation and Study Tools},
+  year    = {2026},
+  version = {1.0.0},
+  url     = {https://github.com/elwyn921/acu-nexus},
+  note    = {Code: MIT. Site content: CC BY-SA 4.0. Derived from Acu361.}
+}
+```
+
+兩個條目並用：資料引用 Acu361，工具引用 ACU Nexus。repo 根目錄的 `CITATION.cff` 已同時收錄兩者。
 
 ## 十五、參考資料
 
@@ -228,9 +241,8 @@ Linux 或 macOS 也可直接跑 repo 根目錄的 install_acu_nexus.sh：
 
 ### 15.5 本項目
 
-- ACU Nexus（acu-nexus）：https://github.com/elwyn921/acu-nexus 。程式 MIT、本站新增內容 CC BY-SA 4.0。
+- ACU Nexus（acu-nexus），新中醫團隊，2026，v1.0.0。https://github.com/elwyn921/acu-nexus 。程式 MIT、本站新增內容 CC BY-SA 4.0。引用格式見第十四節。
 
-〔待補〕本項目 CITATION 條目（掛名作者、年份、版本）——確認後填入上列 15.5 項。
 
 ## 十六、授權
 
