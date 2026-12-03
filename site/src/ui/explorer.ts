@@ -845,7 +845,7 @@ export class Explorer {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `acu361-annotations-${stamp}.json`;
+    a.download = `acu-nexus-annotations-${stamp}.json`;
     document.body.append(a);
     a.click();
     a.remove();

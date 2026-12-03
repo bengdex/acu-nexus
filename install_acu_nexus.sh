@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# acu361 部署腳本（Linux 雲電腦驗證版，2026-12-01 實測通過）
-# 用法：bash install_acu361.sh [安裝目錄]
+# ACU Nexus 部署腳本（Linux 雲電腦驗證版，2026-12-01 實測通過）
+# 用法：bash install_acu_nexus.sh [安裝目錄]
 set -euo pipefail
-TARGET="${1:-$HOME/acu361}"
-REPO="https://github.com/elwyn921/acu361.git"
+TARGET="${1:-$HOME/acu-nexus}"
+REPO="https://github.com/elwyn921/acu-nexus.git"
 PORT="${PORT:-4173}"
 
 echo "[1/5] 環境檢查"

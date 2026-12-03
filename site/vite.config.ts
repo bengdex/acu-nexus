@@ -27,8 +27,8 @@ const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Dataset',
   name: TITLE,
-  alternateName: 'Acu361',
-  description: 'Acu361 gives a precise location for each of the 361 WHO standard acupoints (670 points). Every location is the consensus of a panel of seven acupuncturists, who went through the points one by one, and is recorded as a millimetre coordinate on the skin of an open anatomical body with seven layers.',
+  alternateName: 'ACU Nexus',
+  description: 'ACU Nexus gives a precise location for each of the 361 WHO standard acupoints (670 points). Every location is the consensus of a panel of seven acupuncturists, who went through the points one by one, and is recorded as a millimetre coordinate on the skin of an open anatomical body with seven layers.',
   url: SITE_URL,
   sameAs: [REPO_URL, 'https://doi.org/10.5281/zenodo.24448101', 'https://huggingface.co/datasets/EWAN921/Acu361'],
   identifier: 'https://doi.org/10.5281/zenodo.24448101',
@@ -70,11 +70,11 @@ function fill(text: string, file: string) {
   });
 }
 
-function acu361(): Plugin {
+function acuNexus(): Plugin {
   const tdir = resolve(__dirname, 'templates');
   const templates = () => readdirSync(tdir).map((n) => ({ name: n, text: fill(readFileSync(resolve(tdir, n), 'utf8'), n) }));
   return {
-    name: 'acu361-tokens',
+    name: 'acu-nexus-tokens',
     transformIndexHtml: { order: 'pre', handler: (html) => fill(html, 'index.html') },
     generateBundle() { for (const t of templates()) this.emitFile({ type: 'asset', fileName: t.name, source: t.text }); },
     configureServer(server) {
@@ -91,7 +91,7 @@ function acu361(): Plugin {
 
 export default defineConfig({
   base: process.env.SITE_BASE || './',
-  plugins: [acu361()],
+  plugins: [acuNexus()],
   build: {
     target: 'es2022',
     outDir: 'dist',

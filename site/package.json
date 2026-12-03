@@ -1,8 +1,8 @@
 {
-  "name": "acu361-site",
+  "name": "acu-nexus-site",
   "private": true,
   "version": "1.0.1",
-  "description": "Website and 3D explorer of the Acu361 dataset",
+  "description": "ACU Nexus: 3D acupoint explorer for the Acu361 dataset",
   "license": "MIT",
   "type": "module",
   "scripts": {

@@ -1,6 +1,6 @@
-# Acu361
+# ACU Nexus
 
-> {{TITLE}}. Acu361 gives a precise location for each of the 361 WHO standard acupoints (670 points). Every location is the consensus of a panel of seven acupuncturists, who went through the points one by one, and is recorded as a millimetre coordinate on the skin of an open anatomical body with seven layers. With surface lines of the 14 meridians, the 27 WHO proportional bone measurements in B-cun, and the body itself in seven anatomical layers. Data CC BY-SA 4.0, code MIT. Version {{VERSION}}.
+> {{TITLE}}. ACU Nexus gives a precise location for each of the 361 WHO standard acupoints (670 points). Every location is the consensus of a panel of seven acupuncturists, who went through the points one by one, and is recorded as a millimetre coordinate on the skin of an open anatomical body with seven layers. With surface lines of the 14 meridians, the 27 WHO proportional bone measurements in B-cun, and the body itself in seven anatomical layers. Data CC BY-SA 4.0, code MIT. Version {{VERSION}}.
 
 - Website and 3D explorer: {{SITE_URL}}
 - Repository (all files, schemas, validator): {{REPO_URL}}

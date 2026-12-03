@@ -47,7 +47,7 @@
 
 ## 6. 線上使用與測試網址
 
-- 線上版：〔待填，部署後填入，例如 `https://<帳號>.github.io/acu-nexus/`〕
+- 線上版：<https://elwyn921.github.io/acu-nexus/>（部署前為預留網址，需與 GitHub Pages 實際網址一致）
 - 本地測試：見第 9 節，預設 `http://127.0.0.1:4173`
 - 建議環境：桌機版 Chrome／Edge，需 WebGL；手機可瀏覽，但標註建議用桌機
 

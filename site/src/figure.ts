@@ -62,8 +62,8 @@ export async function runFigure(name: string) {
     });
   } else if (name === 'og') {
     panels.push({ el: box(700, 12, 480, 606), dir: new THREE.Vector3(0.3, 0.03, 1).normalize(), layers: ['skin'], lines: true });
-    fig.append(html('div', 'ftitle', 'left:64px;top:96px;width:600px;font-size:78px;line-height:1;font-weight:600;letter-spacing:-0.01em', 'Acu361'));
-    fig.append(html('div', 'ftitle', 'left:64px;top:194px;width:600px;font-size:33px;line-height:1.24;color:#3d3832', TITLE.replace(/^Acu361: /, '')));
+    fig.append(html('div', 'ftitle', 'left:64px;top:96px;width:600px;font-size:78px;line-height:1;font-weight:600;letter-spacing:-0.01em', 'ACU Nexus'));
+    fig.append(html('div', 'ftitle', 'left:64px;top:194px;width:600px;font-size:33px;line-height:1.24;color:#3d3832', TITLE.replace(/^ACU Nexus: /, '')));
     fig.append(html('div', 'cap', 'left:64px;top:372px;width:600px;text-align:left;font-size:20px;line-height:1.6;color:#4a443c;letter-spacing:0',
       '361 point codes · 670 points · 14 meridians<br>7 anatomical layers · coordinates in mm'));
     const sw = html('div', 'legend', 'left:64px;top:470px;display:flex;gap:7px');
