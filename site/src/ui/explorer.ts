@@ -9,7 +9,7 @@ import { SearchBox, searchCodes } from './search';
 import { zhDisplay, zhLangAttr, isZh, toHant, foldZh } from './zh';
 import { locationText, boneZh, mmToCun, MM_PER_CUN } from './bone';
 import { nearbyIndices, NEARBY_RADII_CUN } from './nearby';
-import { SHU_SUBS, SIMPLE_GROUPS, ENDPOINT_GROUP, codesOfSelection, MER_ZH_SHORT } from './groups';
+import { SHU_SUBS, SIMPLE_GROUPS, ENDPOINT_GROUP, FIRST_POINTS, LAST_POINTS, codesOfSelection, MER_ZH_SHORT } from './groups';
 import { PRESCRIPTIONS, RX_CATEGORIES, rxPoints } from './prescriptions';
 import { loadCustomRx, persistCustomRx, mergeCodes, newCustomId, type CustomRx } from './custom-rx';
 import { loadDoc, persistDoc, distMm, newAnnoId, exportJSON, importJSON, appendDoc, type AnnoDoc, type AnnoPoint, type AnnoSide, type AnnoEndpoint } from './annotate';
@@ -156,15 +156,15 @@ export class Explorer {
     const simpleRows = SIMPLE_GROUPS.map((g) => `<li class="grp-row"><button type="button" class="grp-btn" data-grp="${g.id}">` +
       `<span data-gname="${g.id}"></span><span class="mk">${g.codes.length}</span></button>` +
       `<button type="button" class="grp-exp" data-exp="${g.id}" aria-expanded="false"></button>${detailOf(g.codes)}</li>`).join('');
-    // 首尾穴：28 點，明細帶首/尾角色
-    const endpointCodes = ENDPOINT_GROUP.map((p) => p.code);
-    const endpointRow = `<li class="grp-row"><button type="button" class="grp-btn" data-grp="endpoints">` +
-      `<span data-gname="endpoints"></span><span class="mk">${endpointCodes.length}</span></button>` +
-      `<button type="button" class="grp-exp" data-exp="endpoints" aria-expanded="false"></button>${detailOf(endpointCodes, true)}</li>`;
+    // 首穴、尾穴分成兩個獨立列（各 14 點），明細帶首/尾角色
+    const endpointRow = (id: 'firsts' | 'lasts', codes: string[]) => `<li class="grp-row"><button type="button" class="grp-btn" data-grp="${id}">` +
+      `<span data-gname="${id}"></span><span class="mk">${codes.length}</span></button>` +
+      `<button type="button" class="grp-exp" data-exp="${id}" aria-expanded="false"></button>${detailOf(codes, true)}</li>`;
+    const endpointRows = endpointRow('firsts', FIRST_POINTS.map((p) => p.code)) + endpointRow('lasts', LAST_POINTS.map((p) => p.code));
     const groupSection = `<section class="psec grp-sec"><h3><span data-t="groups"></span></h3><ul class="grp-list">` +
       `<li class="grp-row"><button type="button" class="grp-btn" data-grp="shu"><span data-gname="shu"></span><span class="mk">60</span></button>` +
       `<button type="button" class="grp-exp" data-exp="shu" aria-expanded="false"></button><ul class="grp-subs" hidden>${shuRows}</ul></li>` +
-      simpleRows + endpointRow + `</ul></section>`;
+      simpleRows + endpointRows + `</ul></section>`;
     // 針方：四類篩選＋針方清單；含透針的方不列平鋪單穴，改按每對透針列起點穴/終點穴（可點選）
     const rxRows = PRESCRIPTIONS.map((rx) => {
       const hasThrough = (rx.through ?? []).length > 0;
