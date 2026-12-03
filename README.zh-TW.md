@@ -269,3 +269,19 @@ Linux 或 macOS 也可直接跑 repo 根目錄的 install_acu_nexus.sh：
 ACU Nexus is a 3D explorer and annotation tool for the 361 WHO standard acupoints, built on the Acu361 dataset and its seven-layer anatomical body. It adds a Traditional Chinese interface and search, specific-point groupings, point / through-needle / reference-point annotation, and JSON export and import (append or overwrite).
 
 Annotations stay in your browser; nothing is uploaded. Data are CC BY-SA 4.0, code is MIT. Derived from Acu361 (DOI 10.5281/zenodo.24448101); not an official release of the original authors. This is not medical advice: locations are consensus coordinates on an open anatomical model, not individual anatomy.
+
+## 十九、翻譯與其他語言
+
+本站文本以 CC BY-SA 4.0 授權，歡迎翻譯成其他語言並提交 PR。把下列提示詞連同 `README.zh-TW.md` 全文交給你的 AI，可避免術語走鐘。
+
+```text
+請把這份繁體中文 README 翻譯成 {目標語言}，遵守以下規則：
+1. 穴名保留「WHO 羅馬拼音 + 穴碼」（Shaoshang (LU11)），不得意譯或加連字號。
+2. 「吋」一律譯 proportional cun，不得譯 inch；骨度分寸保留數字。
+3. 章節編號（一…十九）與表格欄位順序不得變動。
+4. 程式碼、檔名、localStorage 鍵名、DOI、URL 原樣保留，不翻譯。
+5. 用語改為目標語言慣用（標註→annotation、匯出→export），不得改變原意。
+6. 開頭保留「作者：新中醫團隊 2026 v1.0.0」與 CC BY-SA 4.0 聲明。
+```
+
+目前由作者維護的是繁體中文版；簡體版由繁體版轉換，術語對照沿用同一份字表，內容一致。完整英文版待功能定稿後發布。
