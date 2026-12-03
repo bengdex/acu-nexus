@@ -192,7 +192,47 @@ Linux 或 macOS 也可直接跑 repo 根目錄的 install_acu_nexus.sh：
 
 〔待補〕本項目自己的 CITATION 條目（作者、年份、版本）——請提供你希望掛名的名稱與年份。
 
-## 十五、授權
+## 十五、參考資料
+
+本項目使用的資料、模型與標準，來源如下。凡引用本站內容，請一併引用對應原始來源。
+
+### 15.1 穴位標準與穴位資料
+
+- World Health Organization, Regional Office for the Western Pacific. WHO Standard Acupuncture Point Locations in the Western Pacific Region. Manila: WHO, 2008.（361 穴碼、穴位順序與命名依據）
+
+- Zhang Y, Reese TG, He Y, Zhu M. Acu361: precise, expert-consensus locations of the 361 WHO standard acupoints. 2026. DOI: 10.5281/zenodo.24448101. 授權 CC BY-SA 4.0（本站穴位座標、經脈走線、骨度分寸來源）
+
+- WHO 2008 表 6「Proportional Bone (Skeletal) Measurements」，pp. 12–13.（27 條骨度分寸段之寸數依據）
+
+### 15.2 主治資料
+
+- AcuAtlas 361-Point Acupuncture Atlas Dataset. https://acupointatlas.com/atlas/ . 授權 CC BY 4.0。
+
+本站主治資料為上述資料集的改作：英文症狀經離線翻譯為簡體中文受控術語後，再由系統轉為繁體顯示，欄位與結構依本站需要調整。
+
+### 15.3 人體解剖模型
+
+- Z-Anatomy — The libre 3D atlas of anatomy. Gauthier Kervyn（設計、3D、解剖）、Marcin Zielinski（Python 腳本）與貢獻者。https://github.com/Z-Anatomy/Models-of-human-anatomy 。授權 CC BY-SA 4.0。
+
+- BodyParts3D — The Database Center for Life Science. 原始模型 Kousaku Okubo。https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html 。授權 CC BY-SA 2.1 Japan。
+
+- Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Research 37 (Database issue): D782–D785, 2009. doi:10.1093/nar/gkn613
+
+### 15.4 軟體與工具
+
+- three.js — 3D 渲染（MIT）。
+
+- gltfpack / meshoptimizer — GLB 幾何壓縮（MIT），把原始 60 MB 模型壓到約 12 MB。
+
+- Vite — 建置工具（MIT）。
+
+### 15.5 本項目
+
+- ACU Nexus（acu-nexus）：https://github.com/elwyn921/acu-nexus 。程式 MIT、本站新增內容 CC BY-SA 4.0。
+
+〔待補〕本項目 CITATION 條目（掛名作者、年份、版本）——確認後填入上列 15.5 項。
+
+## 十六、授權
 
 | **範圍**                                | **授權**     | **檔案**           |
 |-----------------------------------------|--------------|--------------------|
@@ -202,7 +242,7 @@ Linux 或 macOS 也可直接跑 repo 根目錄的 install_acu_nexus.sh：
 
 轉載或改作時請保留署名，並以相同授權釋出衍生內容；商業使用前請先確認原始資料集與模型授權條款。
 
-## 十六、免責聲明
+## 十七、免責聲明
 
 - **非醫療建議。** 本站為學習與研究用的解剖定位參考，不構成診斷、治療或處方建議，也不取代臨床訓練與醫師判斷。
 
@@ -214,7 +254,7 @@ Linux 或 macOS 也可直接跑 repo 根目錄的 install_acu_nexus.sh：
 
 - **資料依原授權提供，不另作擔保。** 原始資料與模型依 CC BY-SA 4.0 提供，本站不保證其完整性、即時性或適用於特定用途。
 
-## 十七、English summary
+## 十八、English summary
 
 ACU Nexus is a 3D explorer and annotation tool for the 361 WHO standard acupoints, built on the Acu361 dataset and its seven-layer anatomical body. It adds a Traditional Chinese interface and search, specific-point groupings, point / through-needle / reference-point annotation, and JSON export and import (append or overwrite).
 
