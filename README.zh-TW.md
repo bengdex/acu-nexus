@@ -188,8 +188,6 @@ Linux 或 macOS 也可直接跑 repo 根目錄的 install_acu_nexus.sh：
 > publisher = {Human Motion & Molecular Health Lab, Department of Statistics, Purdue University}  
 > }
 
-若你要引用本項目新增的標註功能、繁中介面或匯出格式，可一併註明「ACU Nexus（acu-nexus），Acu361 之衍生前端」。
-
 引用本項目（ACU Nexus 的介面、標註功能與匯出格式）時使用：
 
 ```bibtex
