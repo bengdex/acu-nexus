@@ -94,7 +94,7 @@ export class Explorer {
   private annoDoc: AnnoDoc = { version: 1, points: [], throughs: [], groups: [] };
   /** 已讀入、尚未決定附加或覆寫的匯入檔。 */
   private pendingImport: AnnoDoc | null = null;
-  private annoMode: 'off' | 'point' | 'through' = 'off'; // 標註模式：關閉／點表面落單穴／透針
+  private annoMode: 'off' | 'point' | 'through' | 'ref' = 'off'; // 標註模式：關閉／單穴／透針／參考點
   private annoSel: string | null = null; // 正在編輯的單穴 id
   private annoFromText = '';
   private annoToText = '';
@@ -222,6 +222,7 @@ export class Explorer {
       `<div class="b-row anno-add-row">` +
       `<select data-anno-kind aria-label="Add annotation kind">` +
       `<option value="point" data-t="annoModePoint"></option>` +
+      `<option value="ref" data-t="annoModeRef"></option>` +
       `<option value="through" data-t="annoModeThrough"></option></select>` +
       `<button type="button" class="btn anno-mode-btn" data-anno-start aria-pressed="false" data-t="annoStart"></button></div>` +
       `<p class="anno-hint" data-anno-hint></p><p class="anno-msg" data-anno-msg hidden></p>` +
@@ -265,7 +266,9 @@ export class Explorer {
       const keepSide = this.sel && this.sel.code === c.code ? this.sel.side : null;
       const id = c.ids.find((x) => keepSide && x.endsWith(`_${keepSide}`)) || c.ids.find((x) => x.endsWith('_L')) || c.ids[0];
       this.select(this.atlas.byId.get(id)!, true);
-    }, (rxId) => this.openRx(rxId), () => this.customRx.map((r) => ({ id: r.id, name: r.name })));
+    }, (rxId) => this.openRx(rxId), () => this.customRx.map((r) => ({ id: r.id, name: r.name })),
+      () => this.annoDoc.points.filter((p) => p.tag === 'ref').map((p) => ({ id: p.id, name: p.name })),
+      (id) => this.pickAnno(id));
     $('#search-slot').append(this.search.el);
 
     // meridian list
@@ -579,10 +582,10 @@ export class Explorer {
 
   // ---- 人工標註（V1-3：單穴編輯＋參考點距離＋透針＋刪除）----
   /** 開始／停止新增標註；種類取自下拉選單（單穴或透針）。 */
-  private startAnno(kind?: 'point' | 'through') {
-    const pick = $<HTMLSelectElement>('[data-anno-kind]', this.panel)?.value as 'point' | 'through' | undefined;
-    const start: 'point' | 'through' = kind ?? pick ?? 'point';
-    const next: 'off' | 'point' | 'through' = this.annoMode !== 'off' && !kind ? 'off' : start;
+  private startAnno(kind?: 'point' | 'through' | 'ref') {
+    const pick = $<HTMLSelectElement>('[data-anno-kind]', this.panel)?.value as 'point' | 'through' | 'ref' | undefined;
+    const start: 'point' | 'through' | 'ref' = kind ?? pick ?? 'point';
+    const next: 'off' | 'point' | 'through' | 'ref' = this.annoMode !== 'off' && !kind ? 'off' : start;
     this.annoMode = next;
     const btn = $<HTMLElement>('[data-anno-start]', this.panel);
     if (btn) {
@@ -591,18 +594,21 @@ export class Explorer {
       btn.dataset.t = key;
       btn.textContent = t()[key];
     }
-    this.v.canvas.classList.toggle('anno-mode', next === 'point');
+    this.v.canvas.classList.toggle('anno-mode', next === 'point' || next === 'ref');
     if (next === 'off') this.annoSel = null;
     if (next === 'point') { this.select(null); this.v.canvas.focus?.(); }
     this.renderAnnos();
   }
 
-  private addAnnoPoint(pos: THREE.Vector3) {
+  private addAnnoPoint(pos: THREE.Vector3, tag?: 'ref') {
     const now = Date.now();
     const p: AnnoPoint = {
       id: newAnnoId(),
       kind: 'point',
-      name: `${t().annoUnnamed} ${this.annoDoc.points.length + 1}`,
+      ...(tag ? { tag } : {}),
+      name: tag === 'ref'
+        ? `${t().annoModeRef} ${this.annoDoc.points.filter((x) => x.tag === 'ref').length + 1}`
+        : `${t().annoUnnamed} ${this.annoDoc.points.length + 1}`,
       side: pos.x >= 0 ? 'L' : 'R',
       pos: [pos.x, pos.y, pos.z],
       refs: [],
@@ -618,9 +624,22 @@ export class Explorer {
     this.renderAnnos();
   }
 
+  /** 由搜尋框點選人工標註（目前只開放參考點）：選中並把相機飛到該座標。 */
+  private pickAnno(id: string) {
+    const p = this.annoDoc.points.find((x) => x.id === id);
+    if (!p) return;
+    this.annoSel = id;
+    this.renderAnnos();
+    this.v.focusAt(new THREE.Vector3(...p.pos));
+    this.search?.close();
+  }
+
   /** 端點名稱：既有穴碼顯示「碼 穴名」，自訂單穴顯示其名稱。 */
   private epLabel(ep: AnnoEndpoint): string {
-    if (ep.annoId) return this.annoDoc.points.find((p) => p.id === ep.annoId)?.name ?? '?';
+    if (ep.annoId) {
+      const p = this.annoDoc.points.find((x) => x.id === ep.annoId);
+      return p ? (p.tag === 'ref' ? `${t().annoModeRef}-${p.name}` : p.name) : '?';
+    }
     const c = (ep.code ?? '').toUpperCase();
     const hit = this.atlas.codes.find((x) => x.code.toUpperCase() === c);
     return hit ? `${hit.code} ${hit.zh}` : c;
@@ -683,7 +702,7 @@ export class Explorer {
     if (!body) return;
     const s = t();
     const hint = $<HTMLElement>('[data-anno-hint]', this.panel);
-    if (hint) hint.textContent = this.annoMode === 'point' ? s.annoHintPoint : this.annoMode === 'through' ? s.annoHintThrough : s.annoHint;
+    if (hint) hint.textContent = this.annoMode === 'ref' ? s.annoHintRef : this.annoMode === 'point' ? s.annoHintPoint : this.annoMode === 'through' ? s.annoHintThrough : s.annoHint;
     const esc = (x: string) => x.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
     const dl = this.atlas.codes.map((c) => `<option value="${c.code}">${esc(c.zh)}</option>`).join('')
       + this.annoDoc.points.map((p) => `<option value="@${esc(p.name)}">${esc(p.name)}</option>`).join('');
@@ -693,7 +712,7 @@ export class Explorer {
       `<span>${esc(label)}</span>${sub ? `<span class="anno-side">${esc(sub)}</span>` : ''}</button>${del(id)}</li>`;
 
     const ptRows = this.annoDoc.points.length
-      ? this.annoDoc.points.map((p) => row(p.id, p.name, p.side)).join('')
+      ? this.annoDoc.points.map((p) => row(p.id, p.tag === 'ref' ? `${s.annoModeRef}-${p.name}` : p.name, p.side)).join('')
       : `<li class="anno-empty">${esc(s.annoEmpty)}</li>`;
 
     const sel = this.annoDoc.points.find((p) => p.id === this.annoSel);
@@ -1196,9 +1215,9 @@ export class Explorer {
       const r = cv.getBoundingClientRect();
       const px = e.clientX - r.left, py = e.clientY - r.top;
       // 標註模式：點人體表面落一個標記，不與穴位選取爭用
-      if (this.annoMode === 'point') {
+      if (this.annoMode === 'point' || this.annoMode === 'ref') {
         const hit = this.v.hitSurface(px, py);
-        if (hit) this.addAnnoPoint(hit.pos);
+        if (hit) this.addAnnoPoint(hit.pos, this.annoMode === 'ref' ? 'ref' : undefined);
         return;
       }
       const id = this.v.pick(px, py, type === 'touch' ? 16 : 7);

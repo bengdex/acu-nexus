@@ -51,7 +51,9 @@ export class SearchBox {
   private active = -1;
 
   constructor(private atlas: Atlas, private onPick: (code: Code) => void, private onPickRx: (id: string) => void,
-    private extraRx: () => { id: string; name: string }[] = () => []) {
+    private extraRx: () => { id: string; name: string }[] = () => [],
+    private extraRef: () => { id: string; name: string }[] = () => [],
+    private onPickRef: (id: string) => void = () => {}) {
     this.el = document.createElement('div');
     this.el.className = 'search';
     this.el.innerHTML = `<label class="search-box"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5 5"/></svg>
@@ -67,6 +69,8 @@ export class SearchBox {
     this.input.addEventListener('blur', () => setTimeout(() => this.close(), 120));
     this.list.addEventListener('mousedown', (e) => e.preventDefault());
     this.list.addEventListener('click', (e) => {
+      const refli = (e.target as HTMLElement).closest('li[data-ref]') as HTMLElement | null;
+      if (refli) { this.onPickRef(refli.dataset.ref!); return; }
       const rxli = (e.target as HTMLElement).closest('li[data-rx]') as HTMLElement | null;
       if (rxli) { this.onPickRx(rxli.dataset.rx!); return; }
       const li = (e.target as HTMLElement).closest('li[data-i]') as HTMLElement | null;
@@ -94,8 +98,18 @@ export class SearchBox {
         .filter((x) => fold(foldZh(x.name)).includes(rxf))
         .map((x) => ({ id: `custom:${x.id}`, name: x.name })),
     ];
-    this.list.innerHTML = this.items.length || rxHits.length
-      ? rxHits.map((rx) =>
+    // 人工標註的參考點：名稱含查詢字，或直接查「參考點／ref」時全列
+    const refQ = foldZh(q).trim();
+    // 「参考点」在繁中輸入下折疊後可能是「参考點」（考、點不在針灸字表），兩種都認
+    const refAll = /^(参考点|參考點|参考點|ref|referencepoint)$/.test(refQ);
+    const refHits = this.extraRef()
+      .filter((x) => refAll || fold(foldZh(x.name)).includes(foldZh(q)))
+      .map((x) => ({ id: x.id, name: x.name }));
+    this.list.innerHTML = this.items.length || rxHits.length || refHits.length
+      ? refHits.map((r) =>
+        `<li class="rx-result ref-result" role="option" data-ref="${r.id}"><span class="rx-badge ref-badge">Ref</span>` +
+        `<span class="nm">${esc(`${t().annoModeRef}-${lang === 'en' ? r.name : zhDisplay(r.name, lang)}`)}</span></li>`).join('')
+      + rxHits.map((rx) =>
         `<li class="rx-result" role="option" data-rx="${rx.id}"><span class="rx-badge">Rx</span>` +
         `<span class="nm">${esc(lang === 'en' ? rx.name : zhDisplay(rx.name, lang))}</span></li>`).join('')
       + this.items.map((c, i) => {

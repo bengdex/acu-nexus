@@ -558,3 +558,7 @@ html[data-theme="dark"] .dbg-cell.is-focus .dbg-lab { background: var(--accent, 
 /* 匯入檔的二選一：附加／覆寫／取消 */
 .anno-imp { display: grid; gap: 4px; border: 1px solid var(--line-2); border-radius: 9px; padding: 8px; background: var(--surface-2); }
 .anno-imp-ask { font-size: 11.5px; line-height: 1.5; color: var(--muted); }
+
+/* 搜尋結果裡的參考點：與針方列同構，換成中性色徽章 */
+.ref-badge { background: #ece5d8; color: #6b5b45; }
+html[data-theme="dark"] .ref-badge { background: #3a332b; color: #cbb89a; }

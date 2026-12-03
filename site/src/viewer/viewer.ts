@@ -274,6 +274,16 @@ export class Viewer {
     this.flyTo(pos, pos.clone().addScaledVector(dir, distance), animate);
   }
 
+  /** 飛到任意模型座標（人工標註的單穴／參考點用），沿表面法線靠近。 */
+  focusAt(pos: THREE.Vector3, distance = 420, animate = true) {
+    const cur = this.camera.position.clone().sub(this.controls?.target || BODY_CENTER).normalize();
+    const n = this.body.normalAt(pos) || cur;
+    const dir = n.clone().multiplyScalar(0.8).add(cur.clone().multiplyScalar(0.2));
+    dir.y = THREE.MathUtils.clamp(dir.y, -0.35, 0.6);
+    dir.normalize();
+    this.flyTo(pos, pos.clone().addScaledVector(dir, distance), animate);
+  }
+
   // 飛到某一骨度分寸分區：用該區端點算包圍盒，沿用目前視角方向把該部位框滿
   focusRegion(region: string, animate = true) {
     const box = new THREE.Box3();

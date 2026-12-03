@@ -22,6 +22,8 @@ export interface AnnoPoint {
   note: string;
   source: string;
   hidden: boolean;
+  /** 'ref'＝參考點（解剖標誌、自定基準），非正式穴位；未標即普通單穴。 */
+  tag?: 'ref';
   createdAt: number;
   updatedAt: number;
 }
@@ -112,6 +114,7 @@ function sanitizePoint(x: unknown): AnnoPoint | null {
     side: isSide(o.side) ? o.side : 'M',
     pos,
     refs: Array.isArray(o.refs) ? o.refs.map(sanitizeRef).filter((r): r is AnnoRef => !!r) : [],
+    ...(o.tag === 'ref' ? { tag: 'ref' as const } : {}),
     note: str(o.note),
     source: str(o.source),
     hidden: o.hidden === true,
