@@ -22,6 +22,9 @@ const mobile = () => matchMedia('(max-width: 760px)').matches;
 const coarse = () => matchMedia('(pointer: coarse)').matches;
 const AUTO_SKIN = 0.32;
 
+// 人工標註點配色：每組（含雙側配對）輪流取一色，色環用完再循環
+const ANNO_COLORS = ['#d2453b', '#3d8fd6', '#3e9a5e', '#e57a2e', '#6e4bb3', '#1e9aa0', '#b5880f', '#a63c8c'];
+
 // 最小包圍圓（Ritter 近似）：從最遠點對開始，再迭代把超出的點納入，回傳圓心與 mm 半徑
 function enclosingCircle(pos: THREE.Vector3[]): { center: THREE.Vector3; radius: number } {
   let a = pos[0], b = pos[0], far = 0;
@@ -100,6 +103,8 @@ export class Explorer {
   private annoSel: string | null = null; // 正在編輯的單穴 id
   private annoFromText = '';
   private annoToText = '';
+  /** 既有 361 穴的 datalist 選項固定不變，快取字串避免每次重繪標註面板時重組。 */
+  private atlasDlCache = '';
   private autoSkin = false;
   private ui = $<HTMLElement>('#ui');
   private card!: HTMLElement;
@@ -699,8 +704,14 @@ export class Explorer {
   }
 
   private syncAnnoScene() {
-    const color = new THREE.Color('#41392f');
-    this.v.annoMarkers.set(this.annoDoc.points.filter((p) => !p.hidden).map((p) => ({ pos: p.pos, color })));
+    const colorByKey = new Map<string, THREE.Color>();
+    let slot = 0;
+    this.v.annoMarkers.set(this.annoDoc.points.filter((p) => !p.hidden).map((p) => {
+      const key = p.pairId ?? p.id;
+      let color = colorByKey.get(key);
+      if (!color) { color = new THREE.Color(ANNO_COLORS[slot++ % ANNO_COLORS.length]); colorByKey.set(key, color); }
+      return { pos: p.pos, color };
+    }));
     const links: { a: [number, number, number]; b: [number, number, number] }[] = [];
     const off = (p: [number, number, number]): [number, number, number] => {
       const n = this.v.body.normalAt(new THREE.Vector3(p[0], p[1], p[2]));
@@ -722,7 +733,10 @@ export class Explorer {
     const hint = $<HTMLElement>('[data-anno-hint]', this.panel);
     if (hint) hint.textContent = this.annoMode === 'ref' ? s.annoHintRef : this.annoMode === 'point' ? s.annoHintPoint : this.annoMode === 'through' ? s.annoHintThrough : s.annoHint;
     const esc = (x: string) => x.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
-    const dl = this.atlas.codes.map((c) => `<option value="${c.code}">${esc(c.zh)}</option>`).join('')
+    if (!this.atlasDlCache) {
+      this.atlasDlCache = this.atlas.codes.map((c) => `<option value="${c.code}">${esc(c.zh)}</option>`).join('');
+    }
+    const dl = this.atlasDlCache
       + this.annoDoc.points.map((p) => `<option value="@${esc(p.name)}">${esc(p.name)}</option>`).join('');
     const del = (id: string) => `<button type="button" class="anno-del" data-anno-del="${id}" aria-label="${esc(s.annoDelete)}">×</button>`;
     const row = (id: string, label: string, sub: string) =>

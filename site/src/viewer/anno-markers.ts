@@ -1,5 +1,5 @@
-// 人工標註點的 3D 圖層：與 361 穴點雲分開，畫成空心環＋中心點（帶深色描邊），避免與既有穴位實心圓混淆。
-// 每幀僅更新投影換算；標記尺寸以世界 7 mm 為基準並夾在像素範圍內，縮放時保持可讀。
+// 人工標註點的 3D 圖層：與 361 穴點雲分開，畫成實心彩色圓盤＋細深色描邊，避免與既有穴位混淆。
+// 每幀僅更新投影換算；標記尺寸以世界 10 mm 為基準並夾在像素範圍內，縮放時保持可讀。
 
 import * as THREE from 'three';
 
@@ -42,14 +42,13 @@ varying float vPx;
 void main() {
   float d = length(vUv);
   float aa = 2.0 / max(vPx, 1.0);
-  // 三層：外白環（對比用）、深色主環、中心點
-  float rim = smoothstep(0.84, 0.84 + aa, d) * (1.0 - smoothstep(1.0 - aa, 1.0, d));
-  float ring = smoothstep(0.56, 0.56 + aa, d) * (1.0 - smoothstep(0.86 - aa, 0.86, d));
-  float core = 1.0 - smoothstep(0.22 - aa, 0.22 + aa, d);
-  vec3 col = mix(vColor, uInk, ring * 0.6 + core * 0.75);
-  float alpha = max(rim, max(ring, core));
+  // 實心彩色圓盤，外圈一圈細深色描邊增加對比
+  float disc = 1.0 - smoothstep(0.80 - aa, 0.80 + aa, d);
+  float outline = smoothstep(0.80 - aa, 0.80, d) * (1.0 - smoothstep(0.95 - aa, 0.95, d));
+  vec3 col = mix(vColor, uInk, outline);
+  float alpha = max(disc, outline);
   if (alpha < 0.02) discard;
-  gl_FragColor = vec4(mix(uPaper, col, max(ring, core)), alpha);
+  gl_FragColor = vec4(mix(uPaper, col, alpha), alpha);
   #include <colorspace_fragment>
 }`;
 
@@ -80,7 +79,7 @@ export class AnnoMarkers {
     this.material = new THREE.ShaderMaterial({
       vertexShader: VERT, fragmentShader: FRAG, alphaToCoverage: true,
       uniforms: {
-        uWorld: { value: 8 }, uMinPx: { value: 15 }, uMaxPx: { value: 34 },
+        uWorld: { value: 10 }, uMinPx: { value: 17 }, uMaxPx: { value: 40 },
         uProjScale: { value: 1 }, uPxToNdc: { value: new THREE.Vector2(0.001, 0.001) }, uLift: { value: 2.5 },
         uInk: { value: new THREE.Color('#241f1b') },
         uPaper: { value: new THREE.Color('#fbf8f2') },
