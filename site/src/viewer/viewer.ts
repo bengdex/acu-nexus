@@ -11,6 +11,7 @@ import { NearbyRing } from './nearby-ring';
 import { GroupRings, type RingSpec } from './group-rings';
 import { AnnoMarkers } from './anno-markers';
 import { AnnoLinks } from './anno-links';
+import { partBox, type Face, type PartSide } from '../parts';
 
 export const BODY_CENTER = new THREE.Vector3(0, 865, 0);
 export const BODY_HEIGHT = 1709.5;
@@ -282,6 +283,31 @@ export class Viewer {
     dir.y = THREE.MathUtils.clamp(dir.y, -0.35, 0.6);
     dir.normalize();
     this.flyTo(pos, pos.clone().addScaledVector(dir, distance), animate);
+  }
+
+  // 依包圍盒把鏡頭框滿：dir 給定時沿該方向擺相機（正／背面跳轉用），否則沿用目前視角
+  focusBox(box: THREE.Box3, opts: { dir?: THREE.Vector3; margin?: number; minDist?: number; animate?: boolean } = {}) {
+    if (box.isEmpty()) return;
+    const center = box.getCenter(new THREE.Vector3());
+    const size = box.getSize(new THREE.Vector3());
+    const vfov = THREE.MathUtils.degToRad(this.camera.fov);
+    const margin = opts.margin ?? 1.25;
+    const fitH = size.y * margin / 2 / Math.tan(vfov / 2);
+    const fitW = size.x * margin / 2 / (Math.tan(vfov / 2) * Math.max(this.camera.aspect, 0.2));
+    const dist = Math.max(fitH, fitW, opts.minDist ?? 200);
+    const cur = this.camera.position.clone().sub(this.controls?.target || BODY_CENTER).normalize();
+    const dir = (opts.dir ? opts.dir.clone() : cur).normalize();
+    this.flyTo(center, center.clone().addScaledVector(dir, dist), opts.animate !== false);
+  }
+
+  // 飛到子部位方塊：face 決定從正面還是背面看，方塊尺寸直接當取景框
+  focusPart(partId: string, side: PartSide = 'B', face: Face = 'front', animate = true): boolean {
+    const b = partBox(this.atlas, partId, side);
+    if (!b) return false;
+    const box = new THREE.Box3(new THREE.Vector3(...b.min), new THREE.Vector3(...b.max));
+    const dir = new THREE.Vector3(0, 0.05, face === 'back' ? -1 : 1);
+    this.focusBox(box, { dir, margin: 1.2, minDist: 220, animate });
+    return true;
   }
 
   // 飛到某一骨度分寸分區：用該區端點算包圍盒，沿用目前視角方向把該部位框滿
