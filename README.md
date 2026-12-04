@@ -1,6 +1,6 @@
 <h1 align="center">Acu361</h1>
 
-> **Note** — The 3D explorer in this repository is published as **ACU Nexus** (<https://bengdex.github.io/acu-nexus/>). ACU Nexus is a derivative front end: it keeps the Acu361 dataset and anatomical model below, and adds manual annotation, a Traditional Chinese interface and JSON export/import. The dataset itself is unchanged and should still be cited as Acu361.
+> **Note** — The 3D explorer in this repository is published as **ACU Nexus** (<https://bengdex.github.io/acu-nexus/>). ACU Nexus is a derivative front end: it keeps the Acu361 dataset and anatomical model below, and adds a Traditional Chinese interface and search, region-based navigation (pick a body part, jump to five random points in it, front/back views, one-click re-centre), the eleven specific-point groupings, prescriptions, nearby points and the 27 proportional bone measurements, plus manual annotation (single point, through-needle, reference point, bilateral mirroring) with JSON export and import (append or overwrite). The dataset itself is unchanged and should still be cited as Acu361.
 
 <p align="center">
   <b>Precise, expert-consensus locations of the 361 WHO standard acupoints</b>
@@ -21,7 +21,8 @@
   <a href="#quick-start">Quick start</a> ·
   <a href="#citation">Cite</a> ·
   <a href="https://huggingface.co/datasets/EWAN921/Acu361">Hugging Face</a> ·
-  <a href="README.zh-CN.md">中文</a>
+  <a href="README.zh-CN.md">中文</a> ·
+  <a href="README.zh-TW.md">繁體中文</a>
 </p>
 
 <p align="center">

@@ -1,5 +1,7 @@
 <h1 align="center">Acu361</h1>
 
+> **说明** — 本仓库的 3D 浏览器以 **ACU Nexus** 之名发布（<https://bengdex.github.io/acu-nexus/>）。ACU Nexus 是衍生前端：保留下方 Acu361 的数据集与解剖模型，另外加上简体／繁体／英文三态界面与搜索、部位导航（点身体分区、随机抽五穴飞近、正／背面切换、一键对正）、十一组特定穴分组、针方、邻近穴位与 27 条骨度分寸，以及单穴／透针／参考点标注、双侧自动镜像与 JSON 导出导入（附加或覆写）。数据集本身未改动，引用时仍应称 Acu361。
+
 <p align="center">
   <b>361 个 WHO 标准经穴的专家共识精确定位</b>
 </p>
@@ -19,6 +21,7 @@
   <a href="#快速上手">快速上手</a> ·
   <a href="#引用">引用</a> ·
   <a href="https://huggingface.co/datasets/EWAN921/Acu361">Hugging Face</a> ·
+  <a href="README.zh-TW.md">繁體中文</a> ·
   <a href="README.md">English</a>
 </p>
 
