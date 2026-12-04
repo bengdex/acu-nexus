@@ -285,3 +285,21 @@ Annotations stay in your browser; nothing is uploaded. Data are CC BY-SA 4.0, co
 ```
 
 目前由作者維護的是繁體中文版；簡體版由繁體版轉換，術語對照沿用同一份字表，內容一致。完整英文版待功能定稿後發布。
+
+### English
+
+The text of this project is licensed under CC BY-SA 4.0. Translations into other languages are welcome as pull requests. To keep terminology consistent, give the following prompt together with the full `README.zh-TW.md` to your AI.
+
+```text
+Translate this Traditional Chinese README into {target language}. Follow these rules:
+1. Keep acupoint names as "WHO pinyin + point code", e.g. Shaoshang (LU11).
+   Never translate them literally and never add a hyphen.
+2. Render 吋 as "proportional cun", never as "inch". Keep the cun numbers as-is.
+3. Do not change section numbering (一…十九) or column order in any table.
+4. Leave code blocks, filenames, localStorage keys, DOIs and URLs untranslated.
+5. Use the target language's normal phrasing (標註 → annotation, 匯出 → export)
+   without changing the meaning.
+6. Keep the author line "新中醫團隊 · 2026 · v1.0.0" and the CC BY-SA 4.0 notice.
+```
+
+The Traditional Chinese edition is maintained by the author. The Simplified Chinese edition is converted from it and shares the same terminology table. A full English edition will follow once the feature set is frozen.
