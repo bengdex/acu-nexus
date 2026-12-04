@@ -125,8 +125,8 @@ export class Viewer {
 
     if (opts.interactive !== false) {
       const c = new OrbitControls(this.camera, canvas);
-      c.enableDamping = true; c.dampingFactor = 0.09;
-      c.rotateSpeed = 0.62; c.zoomSpeed = 1.1; c.panSpeed = 0.9;
+      c.enableDamping = true; c.dampingFactor = 0.06;
+      c.rotateSpeed = 0.9; c.zoomSpeed = 1.1; c.panSpeed = 0.9;
       c.screenSpacePanning = true; c.zoomToCursor = true;
       c.minDistance = 160; c.maxDistance = 7000;
       c.minPolarAngle = 0.02; c.maxPolarAngle = Math.PI - 0.02;
