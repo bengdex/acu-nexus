@@ -24,8 +24,17 @@ export interface AnnoPoint {
   hidden: boolean;
   /** 'ref'＝參考點（解剖標誌、自定基準），非正式穴位；未標即普通單穴。 */
   tag?: 'ref';
+  /** 雙側配對：同一穴的左右兩點共用同一 pairId；無此欄位即單側。 */
+  pairId?: string;
   createdAt: number;
   updatedAt: number;
+}
+
+/** 鏡像側別：L↔R，正中線 M 維持 M。 */
+export function mirrorSide(side: AnnoSide): AnnoSide {
+  if (side === 'L') return 'R';
+  if (side === 'R') return 'L';
+  return 'M';
 }
 
 export interface AnnoThrough {
@@ -115,6 +124,7 @@ function sanitizePoint(x: unknown): AnnoPoint | null {
     pos,
     refs: Array.isArray(o.refs) ? o.refs.map(sanitizeRef).filter((r): r is AnnoRef => !!r) : [],
     ...(o.tag === 'ref' ? { tag: 'ref' as const } : {}),
+    ...(str(o.pairId) ? { pairId: str(o.pairId) } : {}),
     note: str(o.note),
     source: str(o.source),
     hidden: o.hidden === true,

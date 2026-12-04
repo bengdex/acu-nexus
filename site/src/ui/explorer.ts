@@ -12,7 +12,7 @@ import { nearbyIndices, NEARBY_RADII_CUN } from './nearby';
 import { SHU_SUBS, SIMPLE_GROUPS, ENDPOINT_GROUP, FIRST_POINTS, LAST_POINTS, codesOfSelection, MER_ZH_SHORT } from './groups';
 import { PRESCRIPTIONS, RX_CATEGORIES, rxPoints } from './prescriptions';
 import { loadCustomRx, persistCustomRx, mergeCodes, newCustomId, type CustomRx } from './custom-rx';
-import { loadDoc, persistDoc, distMm, newAnnoId, exportJSON, importJSON, appendDoc, type AnnoDoc, type AnnoPoint, type AnnoSide, type AnnoEndpoint } from './annotate';
+import { loadDoc, persistDoc, distMm, newAnnoId, exportJSON, importJSON, appendDoc, mirrorSide, type AnnoDoc, type AnnoPoint, type AnnoSide, type AnnoEndpoint } from './annotate';
 import type { RingSpec } from '../viewer/group-rings';
 
 const $ = <T extends HTMLElement>(sel: string, root: ParentNode = document) => root.querySelector(sel) as T;
@@ -95,6 +95,8 @@ export class Explorer {
   /** 已讀入、尚未決定附加或覆寫的匯入檔。 */
   private pendingImport: AnnoDoc | null = null;
   private annoMode: 'off' | 'point' | 'through' | 'ref' = 'off'; // 標註模式：關閉／單穴／透針／參考點
+  /** 雙側：落一個點時自動在鏡像側補一點；正中線與參考點不適用。 */
+  private annoBilateral = true;
   private annoSel: string | null = null; // 正在編輯的單穴 id
   private annoFromText = '';
   private annoToText = '';
@@ -225,6 +227,7 @@ export class Explorer {
       `<option value="ref" data-t="annoModeRef"></option>` +
       `<option value="through" data-t="annoModeThrough"></option></select>` +
       `<button type="button" class="btn anno-mode-btn" data-anno-start aria-pressed="false" data-t="annoStart"></button></div>` +
+      `<label class="toggle anno-bi"><input type="checkbox" data-anno-bilateral${this.annoBilateral ? ' checked' : ''}><span data-t="annoBilateral"></span><span class="knob"></span></label>` +
       `<p class="anno-hint" data-anno-hint></p><p class="anno-msg" data-anno-msg hidden></p>` +
       `<div class="anno-body" data-anno-body></div></section>`;
     this.ui.innerHTML = `
@@ -602,14 +605,15 @@ export class Explorer {
 
   private addAnnoPoint(pos: THREE.Vector3, tag?: 'ref') {
     const now = Date.now();
-    const p: AnnoPoint = {
+    const side: AnnoSide = pos.x >= 0 ? 'L' : 'R';
+    const base: AnnoPoint = {
       id: newAnnoId(),
       kind: 'point',
       ...(tag ? { tag } : {}),
       name: tag === 'ref'
         ? `${t().annoModeRef} ${this.annoDoc.points.filter((x) => x.tag === 'ref').length + 1}`
         : `${t().annoUnnamed} ${this.annoDoc.points.length + 1}`,
-      side: pos.x >= 0 ? 'L' : 'R',
+      side,
       pos: [pos.x, pos.y, pos.z],
       refs: [],
       note: '',
@@ -618,8 +622,22 @@ export class Explorer {
       createdAt: now,
       updatedAt: now,
     };
-    this.annoDoc.points.push(p);
-    this.annoSel = p.id; // 落點後直接開編輯卡，逼使用者命名
+    const makePair = this.annoBilateral && !tag;
+    if (makePair) {
+      const pairId = newAnnoId();
+      base.pairId = pairId;
+      const mate: AnnoPoint = {
+        ...base,
+        id: newAnnoId(),
+        pairId,
+        side: mirrorSide(side),
+        pos: [-pos.x, pos.y, pos.z],
+      };
+      this.annoDoc.points.push(base, mate);
+    } else {
+      this.annoDoc.points.push(base);
+    }
+    this.annoSel = base.id; // 落點後直接開編輯卡，逼使用者命名
     persistDoc(this.annoDoc);
     this.renderAnnos();
   }
@@ -712,7 +730,7 @@ export class Explorer {
       `<span>${esc(label)}</span>${sub ? `<span class="anno-side">${esc(sub)}</span>` : ''}</button>${del(id)}</li>`;
 
     const ptRows = this.annoDoc.points.length
-      ? this.annoDoc.points.map((p) => row(p.id, p.tag === 'ref' ? `${s.annoModeRef}-${p.name}` : p.name, p.side)).join('')
+      ? this.annoDoc.points.map((p) => row(p.id, p.tag === 'ref' ? `${s.annoModeRef}-${p.name}` : p.name, p.pairId ? `${p.side}+${mirrorSide(p.side)}` : p.side)).join('')
       : `<li class="anno-empty">${esc(s.annoEmpty)}</li>`;
 
     const sel = this.annoDoc.points.find((p) => p.id === this.annoSel);
@@ -795,6 +813,7 @@ export class Explorer {
     sec.addEventListener('change', (e) => {
       const el = e.target as HTMLSelectElement;
       if (el.matches('[data-anno-file]')) this.readAnnoFile(el as unknown as HTMLInputElement);
+      else if (el.matches('[data-anno-bilateral]')) this.annoBilateral = (el as unknown as HTMLInputElement).checked;
       else if (el.matches('[data-anno-field="side"]')) this.patchPoint({ side: el.value as AnnoSide }, false);
       else if (el.matches('[data-anno-kind]') && this.annoMode !== 'off') this.startAnno(el.value as 'point' | 'through');
     });
@@ -806,6 +825,15 @@ export class Explorer {
     if (!sel) return;
     Object.assign(sel, patch);
     sel.updatedAt = Date.now();
+    if (sel.pairId) {
+      const mate = this.annoDoc.points.find((q) => q.id !== sel.id && q.pairId === sel.pairId);
+      if (mate) {
+        if (patch.name !== undefined) mate.name = patch.name;
+        if (patch.note !== undefined) mate.note = patch.note;
+        if (patch.source !== undefined) mate.source = patch.source;
+        mate.updatedAt = Date.now();
+      }
+    }
     persistDoc(this.annoDoc);
     if (typing && patch.name !== undefined) {
       const lab = this.panel.querySelector(`[data-anno-pick="${sel.id}"] span`);
@@ -899,12 +927,16 @@ export class Explorer {
   }
 
   private deleteAnno(id: string) {
-    this.annoDoc.points = this.annoDoc.points.filter((p) => p.id !== id);
-    this.annoDoc.throughs = this.annoDoc.throughs.filter((x) => x.id !== id);
+    const target = this.annoDoc.points.find((p) => p.id === id);
+    const ids = target?.pairId
+      ? this.annoDoc.points.filter((p) => p.pairId === target.pairId).map((p) => p.id)
+      : [id];
+    this.annoDoc.points = this.annoDoc.points.filter((p) => !ids.includes(p.id));
+    this.annoDoc.throughs = this.annoDoc.throughs.filter((x) => !ids.includes(x.id));
     // 以被刪單穴為端點或參考的條目一併移除，避免懸空引用
-    this.annoDoc.throughs = this.annoDoc.throughs.filter((x) => x.from.annoId !== id && x.to.annoId !== id);
-    for (const p of this.annoDoc.points) p.refs = p.refs.filter((r) => r.annoId !== id);
-    if (this.annoSel === id) this.annoSel = null;
+    this.annoDoc.throughs = this.annoDoc.throughs.filter((x) => !ids.includes(x.from.annoId ?? '') && !ids.includes(x.to.annoId ?? ''));
+    for (const p of this.annoDoc.points) p.refs = p.refs.filter((r) => !ids.includes(r.annoId ?? ''));
+    if (this.annoSel && ids.includes(this.annoSel)) this.annoSel = null;
     persistDoc(this.annoDoc);
     this.renderAnnos();
   }
