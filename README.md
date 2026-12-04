@@ -198,9 +198,3 @@ Point codes, the set of 361 points and the proportional measurements follow the 
 ## Acknowledgments
 
 We thank the members of the panel.
-
-## Contact
-
-For questions or corrections, open a GitHub issue.
-
-ACU Nexus is maintained by 新中医团队. The Acu361 dataset and anatomical model are credited in the citation above.

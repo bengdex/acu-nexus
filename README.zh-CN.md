@@ -191,9 +191,3 @@ GitHub 页面上的「Cite this repository」按钮会根据 [`CITATION.cff`](CI
 ## 致谢
 
 感谢专家组的各位针灸师。
-
-## 联系
-
-有问题或勘误，请在 GitHub 提 issue。
-
-ACU Nexus 由新中医团队维护；Acu361 数据集与解剖模型的作者见上方引用。
