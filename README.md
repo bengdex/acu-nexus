@@ -152,6 +152,19 @@ The meridian lines were computed from the points. Between consecutive points a l
 - Proportional measurements are given as straight segments between their two ends, including the ones that follow a curved surface on a real body.
 - The Acu361 dataset is a reference dataset for research and education. It is not medical advice and does not replace clinical training.
 
+## Roadmap
+
+| **Priority** | **Item**                         | **What it adds**                                                            |
+|--------------|----------------------------------|-----------------------------------------------------------------------------|
+| V2           | Lineage points                   | Add your own non-meridian points, tag them to a lineage; built-in templates read-only, personal ones editable |
+| V3           | Textbook prescriptions           | Extend the current 9 prescriptions, grouped by disease and category          |
+| V4           | Ni Haixia prescriptions          | Tagged by lineage, each checked against its source                           |
+| V5           | Tung's extra points              | Common extra points as single annotations, then point groups (e.g. Wan Shun 1/2/3) |
+| V6+          | Flashcard export                 | Specific points first, then all 361; exportable as Anki decks                |
+| V10+         | Quiz and daily review            | In-site review queue; cards and questions link back to the 3D location       |
+
+Prescriptions drawn from course material or lineage notes are deliberately not on this public roadmap: they live in a local-only layer (`prescriptions.local.json`, git-ignored) and are never part of the build.
+
 ## Citation
 
 If you use Acu361, please cite it:
