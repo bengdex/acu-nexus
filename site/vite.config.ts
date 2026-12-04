@@ -1,7 +1,7 @@
 import { defineConfig, type Plugin } from 'vite';
 import { readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { REPO_URL, SITE_URL, VERSION, YEAR, TITLE, CONTACT_EMAIL, LAB_URL } from './src/config';
+import { REPO_URL, SITE_URL, VERSION, YEAR, TITLE, LAB_URL } from './src/config';
 
 // Fills {{TOKENS}} in index.html and in templates/* (llms.txt, robots.txt, sitemap.xml) from src/config.ts and from
 // the dataset itself, so URLs, sizes and the example record are never typed twice.
@@ -13,7 +13,7 @@ const bytes = new Map<string, number>(manifest.files.map((f: { path: string; byt
 const lu7 = points.find((p) => p.id === 'LU7_L')!;
 
 const tokens: Record<string, string> = {
-  REPO_URL, SITE_URL, VERSION, YEAR, TITLE, CONTACT_EMAIL, LAB_URL,
+  REPO_URL, SITE_URL, VERSION, YEAR, TITLE, LAB_URL,
   LAB_URL_SHORT: LAB_URL.replace(/^https?:\/\//, '').replace(/\/$/, ''),
   LU7_POS: lu7.pos.join(', '), LU7_BONE: lu7.nearest_bone, LU7_DIST: String(lu7.bone_distance_mm),
   'SIZE:body': size([...bytes].filter(([p]) => p.startsWith('data/body/')).reduce((s, [, b]) => s + b, 0)),
@@ -38,9 +38,9 @@ const jsonLd = {
   isAccessibleForFree: true,
   license: 'https://creativecommons.org/licenses/by-sa/4.0/',
   keywords: ['acupuncture', 'acupoints', 'meridians', 'WHO standard acupuncture point locations', '3D anatomy', 'human body model', 'Z-Anatomy', 'BodyParts3D', 'B-cun', 'proportional bone measurement', 'dataset'],
-  creator: authors.map((name, i) => ({ '@type': 'Person', name, affiliation: lab, ...(i === 0 ? { email: CONTACT_EMAIL } : {}) })),
+  creator: authors.map((name) => ({ '@type': 'Person', name, affiliation: lab })),
   publisher: lab,
-  maintainer: { '@type': 'Person', name: authors[0], email: CONTACT_EMAIL },
+  maintainer: { '@type': 'Organization', name: '新中医团队 (New TCM)' },
   measurementTechnique: 'Point-by-point consensus of a panel of seven acupuncturists, marked in a 3D annotation tool on the skin of a 3D anatomical body model',
   variableMeasured: [
     { '@type': 'PropertyValue', name: 'pos', description: 'x, y, z position of the point on the skin', unitText: 'mm' },
