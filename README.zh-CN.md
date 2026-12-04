@@ -8,14 +8,13 @@
   新中医团队 · 2026
 </p>
 
-> **说明** — ACU Nexus 是 Acu361 项目的衍生前端（<https://bengdex.github.io/acu-nexus/>），数据集与解剖模型原样沿用，引用时仍称 Acu361。在此之上加入简体／繁体／英文三态界面与搜索、部位导航（点身体分区、随机抽五穴飞近、正／背面切换、一键对正）、十一组特定穴分组、针方、邻近穴位与 27 条骨度分寸，以及单穴／透针／参考点标注、双侧自动镜像与 JSON 导出导入（附加或覆写）。
+> **说明** — ACU Nexus 是 Acu361 项目的衍生前端（<https://github.com/elwyn921/acu361>），数据集与解剖模型原样沿用，引用时仍称 Acu361。在此之上加入简体／繁体／英文三态界面与搜索、部位导航（点身体分区、随机抽五穴飞近、正／背面切换、一键对正）、十一组特定穴分组、针方、邻近穴位与 27 条骨度分寸，以及单穴／透针／参考点标注、双侧自动镜像与 JSON 导出导入（附加或覆写）。
 
 <p align="center">
   <a href="https://bengdex.github.io/acu-nexus/"><b>在线三维浏览</b></a> ·
   <a href="#文件">数据</a> ·
   <a href="#快速上手">快速上手</a> ·
   <a href="#引用">引用</a> ·
-  <a href="https://huggingface.co/datasets/EWAN921/Acu361">Hugging Face</a> ·
   <a href="README.zh-TW.md">繁體中文</a> ·
   <a href="README.md">English</a>
 </p>
@@ -170,7 +169,7 @@ python3 scripts/validate.py
   year         = {2026},
   version      = {1.0.1},
   doi          = {10.5281/zenodo.24448101},
-  howpublished = {\url{https://github.com/bengdex/acu-nexus}},
+  howpublished = {\url{https://github.com/elwyn921/acu361}},
   note         = {Human Motion \& Molecular Health Lab, Department of Statistics, Purdue University}
 }
 ```
@@ -195,6 +194,6 @@ GitHub 页面上的「Cite this repository」按钮会根据 [`CITATION.cff`](CI
 
 ## 联系
 
-有问题或勘误，请在 GitHub 提 issue，或发邮件给新中医团队（zhan6013@purdue.edu）。
+有问题或勘误，请在 GitHub 提 issue。
 
 ACU Nexus 由新中医团队维护；Acu361 数据集与解剖模型的作者见上方引用。

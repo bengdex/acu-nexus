@@ -1,4 +1,4 @@
-# ACU Nexus（acu-nexus）
+# ACU Nexus
 
 以 3D 人體為底，瀏覽 361 個 WHO 標準經穴，並可標註自己的穴位、透針與參考點。
 
@@ -222,10 +222,10 @@ Linux 或 macOS 也可直接跑 repo 根目錄的 install_acu_nexus.sh：
 
 ```bibtex
 @software{acu_nexus_2026,
-  author  = {{新中醫團隊 (New Chinese Medicine Team)}},
+  author  = {{新中醫團隊 (New TCM)}},
   title   = {{ACU Nexus}: A 3D Acupoint Explorer with Personal Annotation and Study Tools},
   year    = {2026},
-  version = {1.0.0},
+  version = {1.0.1},
   url     = {https://github.com/bengdex/acu-nexus},
   note    = {Code: MIT. Site content: CC BY-SA 4.0. Derived from Acu361.}
 }
@@ -269,7 +269,7 @@ Linux 或 macOS 也可直接跑 repo 根目錄的 install_acu_nexus.sh：
 
 ### 15.5 本項目
 
-- ACU Nexus（acu-nexus），新中醫團隊，2026，v1.0.0。https://github.com/bengdex/acu-nexus 。程式 MIT、本站新增內容 CC BY-SA 4.0。引用格式見第十四節。
+- ACU Nexus（acu-nexus），新中醫團隊，2026，v1.0.1。https://github.com/bengdex/acu-nexus 。程式 MIT、本站新增內容 CC BY-SA 4.0。引用格式見第十四節。
 
 
 ## 十六、授權
@@ -296,7 +296,7 @@ Linux 或 macOS 也可直接跑 repo 根目錄的 install_acu_nexus.sh：
 
 ## 十八、English summary
 
-ACU Nexus is a 3D explorer and annotation tool for the 361 WHO standard acupoints, built on the Acu361 dataset and its seven-layer anatomical body. It adds a Traditional Chinese interface and search, specific-point groupings, point / through-needle / reference-point annotation, and JSON export and import (append or overwrite).
+ACU Nexus is a 3D explorer and annotation tool for the 361 WHO standard acupoints, built on the Acu361 dataset and its seven-layer anatomical body. It adds a three-language interface (English, Simplified and Traditional Chinese) with search, specific-point groupings, point / through-needle / reference-point annotation, and JSON export and import (append or overwrite).
 
 Annotations stay in your browser; nothing is uploaded. Data are CC BY-SA 4.0, code is MIT. Derived from Acu361 (DOI 10.5281/zenodo.24448101); not an official release of the original authors. This is not medical advice: locations are consensus coordinates on an open anatomical model, not individual anatomy.
 
@@ -311,7 +311,7 @@ Annotations stay in your browser; nothing is uploaded. Data are CC BY-SA 4.0, co
 3. 章節編號（一…十九）與表格欄位順序不得變動。
 4. 程式碼、檔名、localStorage 鍵名、DOI、URL 原樣保留，不翻譯。
 5. 用語改為目標語言慣用（標註→annotation、匯出→export），不得改變原意。
-6. 開頭保留「作者：新中醫團隊 2026 v1.0.0」與 CC BY-SA 4.0 聲明。
+6. 開頭保留「作者：新中醫團隊 2026 v1.0.1」與 CC BY-SA 4.0 聲明。
 ```
 
 目前由作者維護的是繁體中文版；簡體版由繁體版轉換，術語對照沿用同一份字表，內容一致。完整英文版待功能定稿後發布。
@@ -329,7 +329,7 @@ Translate this Traditional Chinese README into {target language}. Follow these r
 4. Leave code blocks, filenames, localStorage keys, DOIs and URLs untranslated.
 5. Use the target language's normal phrasing (標註 → annotation, 匯出 → export)
    without changing the meaning.
-6. Keep the author line "新中醫團隊 · 2026 · v1.0.0" and the CC BY-SA 4.0 notice.
+6. Keep the author line "新中醫團隊 · 2026 · v1.0.1" and the CC BY-SA 4.0 notice.
 ```
 
 The Traditional Chinese edition is maintained by the author. The Simplified Chinese edition is converted from it and shares the same terminology table. A full English edition will follow once the feature set is frozen.

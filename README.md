@@ -8,7 +8,7 @@
   新中医团队 (New TCM) · 2026
 </p>
 
-> **Note** — ACU Nexus is a derivative front end of the Acu361 project (<https://bengdex.github.io/acu-nexus/>), which supplies the dataset and anatomical model unchanged; the dataset is still cited as Acu361. On top of it ACU Nexus adds a Traditional Chinese interface and search, region-based navigation (pick a body part, jump to five random points in it, front/back views, one-click re-centre), the eleven specific-point groupings, prescriptions, nearby points and the 27 proportional bone measurements, plus manual annotation (single point, through-needle, reference point, bilateral mirroring) with JSON export and import (append or overwrite).
+> **Note** — ACU Nexus is a derivative front end of the Acu361 project (<https://github.com/elwyn921/acu361>), which supplies the dataset and anatomical model unchanged; the dataset is still cited as Acu361. On top of it ACU Nexus adds a three-language interface (English, Simplified and Traditional Chinese) with search, region-based navigation (pick a body part, jump to five random points in it, front/back views, one-click re-centre), the eleven specific-point groupings, prescriptions, nearby points and the 27 proportional bone measurements, plus manual annotation (single point, through-needle, reference point, bilateral mirroring) with JSON export and import (append or overwrite).
 
 <p align="center">
   <a href="https://bengdex.github.io/acu-nexus/"><b>Explore in 3D</b></a> ·
@@ -176,7 +176,7 @@ If you use Acu361, please cite it:
   year         = {2026},
   version      = {1.0.1},
   doi          = {10.5281/zenodo.24448101},
-  howpublished = {\url{https://github.com/bengdex/acu-nexus}},
+  howpublished = {\url{https://github.com/elwyn921/acu361}},
   note         = {Human Motion \& Molecular Health Lab, Department of Statistics, Purdue University}
 }
 ```
@@ -201,6 +201,6 @@ We thank the members of the panel.
 
 ## Contact
 
-For questions or corrections, open a GitHub issue or email 新中医团队 (zhan6013@purdue.edu).
+For questions or corrections, open a GitHub issue.
 
 ACU Nexus is maintained by 新中医团队. The Acu361 dataset and anatomical model are credited in the citation above.
