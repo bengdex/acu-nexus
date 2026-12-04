@@ -1,12 +1,11 @@
-<h1 align="center">Acu361</h1>
-
-> **Note** — The 3D explorer in this repository is published as **ACU Nexus** (<https://bengdex.github.io/acu-nexus/>). ACU Nexus is a derivative front end: it keeps the Acu361 dataset and anatomical model below, and adds a Traditional Chinese interface and search, region-based navigation (pick a body part, jump to five random points in it, front/back views, one-click re-centre), the eleven specific-point groupings, prescriptions, nearby points and the 27 proportional bone measurements, plus manual annotation (single point, through-needle, reference point, bilateral mirroring) with JSON export and import (append or overwrite). The dataset itself is unchanged and should still be cited as Acu361.
+<h1 align="center">ACU Nexus</h1>
 
 <p align="center">
-  <b>Precise, expert-consensus locations of the 361 WHO standard acupoints</b>
+  <b>A 3D explorer, annotation and study tool for the 361 WHO standard acupoints</b>
 </p>
 
 <p align="center">
+  Built on the <b>Acu361</b> dataset and anatomical model by<br>
   Yuyue Zhang<sup>1,*</sup>, Timothy G Reese<sup>1</sup>, Yang He<sup>1</sup>, Michael Zhu<sup>1</sup>
 </p>
 
@@ -14,6 +13,8 @@
   <sup>1</sup><a href="https://elwyn921.github.io/lab-website/">Human Motion &amp; Molecular Health Lab</a>, Department of Statistics, Purdue University<br>
   <sup>*</sup>Corresponding author: <a href="mailto:zhan6013@purdue.edu">zhan6013@purdue.edu</a>
 </p>
+
+> **Note** — ACU Nexus is a derivative front end of Acu361 (<https://bengdex.github.io/acu-nexus/>). It keeps the Acu361 dataset and anatomical model unchanged, and adds a Traditional Chinese interface and search, region-based navigation (pick a body part, jump to five random points in it, front/back views, one-click re-centre), the eleven specific-point groupings, prescriptions, nearby points and the 27 proportional bone measurements, plus manual annotation (single point, through-needle, reference point, bilateral mirroring) with JSON export and import (append or overwrite). The dataset itself should still be cited as Acu361.
 
 <p align="center">
   <a href="https://bengdex.github.io/acu-nexus/"><b>Explore in 3D</b></a> ·
@@ -38,7 +39,7 @@
   </a>
 </p>
 
-Acu361 is a precise reference for the locations of the 361 WHO standard acupoints (*WHO Standard Acupuncture Point Locations in the Western Pacific Region*, 2008). A panel of seven acupuncturists went through the points one by one, discussed each, and agreed on a single location for it. Each agreed location is recorded as a millimetre coordinate on the skin of an openly licensed anatomical model, the [Z-Anatomy](https://github.com/Z-Anatomy/Models-of-human-anatomy) male body. The body has seven anatomical layers, so every point can be read against the muscles, bones, vessels and nerves beneath it. The data are released under CC BY-SA 4.0.
+The **Acu361 dataset** is a precise reference for the locations of the 361 WHO standard acupoints (*WHO Standard Acupuncture Point Locations in the Western Pacific Region*, 2008). A panel of seven acupuncturists went through the points one by one, discussed each, and agreed on a single location for it. Each agreed location is recorded as a millimetre coordinate on the skin of an openly licensed anatomical model, the [Z-Anatomy](https://github.com/Z-Anatomy/Models-of-human-anatomy) male body. The body has seven anatomical layers, so every point can be read against the muscles, bones, vessels and nerves beneath it. The data are released under CC BY-SA 4.0.
 
 You can browse every point in the [online 3D explorer](https://bengdex.github.io/acu-nexus/) without installing anything.
 
@@ -65,7 +66,7 @@ Every point sits on the skin of a body that also has its deeper layers, from mus
 
 <p align="center">
   <a href="https://bengdex.github.io/acu-nexus/">
-    <img src="docs/figures/explorer.png" alt="Screenshot of the Acu361 online explorer with one acupoint selected and its information card open" width="100%">
+    <img src="docs/figures/explorer.png" alt="Screenshot of the ACU Nexus online explorer with one acupoint selected and its information card open" width="100%">
   </a>
 </p>
 
@@ -155,7 +156,7 @@ The meridian lines were computed from the points. Between consecutive points a l
 - `bone_distance_mm` is the straight-line distance from the skin point to the nearest bone surface in this model. It is a geometric quantity and should not be read as a needling depth.
 - The meridian lines join the points over the skin. Internal pathways are not included.
 - Proportional measurements are given as straight segments between their two ends, including the ones that follow a curved surface on a real body.
-- Acu361 is a reference dataset for research and education. It is not medical advice and does not replace clinical training.
+- The Acu361 dataset is a reference dataset for research and education. It is not medical advice and does not replace clinical training.
 
 ## Citation
 

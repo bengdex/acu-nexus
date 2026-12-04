@@ -6,7 +6,7 @@ message: >-
   listed under references.
 type: software
 title: "ACU Nexus: A 3D Acupoint Explorer with Personal Annotation and Study Tools"
-version: 1.0.0
+version: 1.0.1
 date-released: 2026-12-03
 license: MIT
 repository-code: "https://github.com/bengdex/acu-nexus"

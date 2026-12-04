@@ -1,12 +1,11 @@
-<h1 align="center">Acu361</h1>
-
-> **说明** — 本仓库的 3D 浏览器以 **ACU Nexus** 之名发布（<https://bengdex.github.io/acu-nexus/>）。ACU Nexus 是衍生前端：保留下方 Acu361 的数据集与解剖模型，另外加上简体／繁体／英文三态界面与搜索、部位导航（点身体分区、随机抽五穴飞近、正／背面切换、一键对正）、十一组特定穴分组、针方、邻近穴位与 27 条骨度分寸，以及单穴／透针／参考点标注、双侧自动镜像与 JSON 导出导入（附加或覆写）。数据集本身未改动，引用时仍应称 Acu361。
+<h1 align="center">ACU Nexus</h1>
 
 <p align="center">
-  <b>361 个 WHO 标准经穴的专家共识精确定位</b>
+  <b>361 个 WHO 标准经穴的 3D 浏览、标注与学习工具</b>
 </p>
 
 <p align="center">
+  建立在 <b>Acu361</b> 数据集与解剖模型之上，数据集作者<br>
   Yuyue Zhang<sup>1,*</sup>, Timothy G Reese<sup>1</sup>, Yang He<sup>1</sup>, Michael Zhu<sup>1</sup>
 </p>
 
@@ -14,6 +13,8 @@
   <sup>1</sup>普渡大学统计系 <a href="https://elwyn921.github.io/lab-website/">Human Motion &amp; Molecular Health Lab</a><br>
   <sup>*</sup>通讯作者：<a href="mailto:zhan6013@purdue.edu">zhan6013@purdue.edu</a>
 </p>
+
+> **说明** — ACU Nexus 是 Acu361 的衍生前端（<https://bengdex.github.io/acu-nexus/>）：保留 Acu361 的数据集与解剖模型不变，另外加上简体／繁体／英文三态界面与搜索、部位导航（点身体分区、随机抽五穴飞近、正／背面切换、一键对正）、十一组特定穴分组、针方、邻近穴位与 27 条骨度分寸，以及单穴／透针／参考点标注、双侧自动镜像与 JSON 导出导入（附加或覆写）。数据集本身引用时仍应称 Acu361。
 
 <p align="center">
   <a href="https://bengdex.github.io/acu-nexus/"><b>在线三维浏览</b></a> ·
@@ -31,7 +32,7 @@
   </a>
 </p>
 
-Acu361 是 WHO 标准（《WHO 西太平洋地区标准针灸穴位定位》，2008）全部 361 个经穴的精确定位参考。七位针灸师组成的专家组逐穴讨论、交换意见，为每个穴位商定唯一的位置。每个商定的位置以毫米坐标记录在一具开放许可的解剖模型的皮肤上，这具模型是 [Z-Anatomy](https://github.com/Z-Anatomy/Models-of-human-anatomy) 的男性人体。模型带七层解剖结构，每个穴位下面的肌肉、骨、血管和神经都可以直接对照。数据以 CC BY-SA 4.0 发布。
+**Acu361 数据集**是 WHO 标准（《WHO 西太平洋地区标准针灸穴位定位》，2008）全部 361 个经穴的精确定位参考。七位针灸师组成的专家组逐穴讨论、交换意见，为每个穴位商定唯一的位置。每个商定的位置以毫米坐标记录在一具开放许可的解剖模型的皮肤上，这具模型是 [Z-Anatomy](https://github.com/Z-Anatomy/Models-of-human-anatomy) 的男性人体。模型带七层解剖结构，每个穴位下面的肌肉、骨、血管和神经都可以直接对照。数据以 CC BY-SA 4.0 发布。
 
 不用安装任何东西，打开[在线三维浏览器](https://bengdex.github.io/acu-nexus/)就能查看每一个穴位。
 
@@ -58,7 +59,7 @@ Acu361 是 WHO 标准（《WHO 西太平洋地区标准针灸穴位定位》，2
 
 <p align="center">
   <a href="https://bengdex.github.io/acu-nexus/">
-    <img src="docs/figures/explorer.png" alt="Acu361 在线浏览器截图，选中一个穴位并打开信息卡" width="100%">
+    <img src="docs/figures/explorer.png" alt="ACU Nexus 在线浏览器截图，选中一个穴位并打开信息卡" width="100%">
   </a>
 </p>
 
@@ -148,7 +149,7 @@ python3 scripts/validate.py
 - `bone_distance_mm` 是皮肤上的点到本模型最近骨面的直线距离，是一个几何量，不能当作进针深度。
 - 经线在皮肤上连接各穴，不包含体内循行。
 - 骨度分寸以两端之间的直线段给出，在真人身上沿曲面量的那几把也是如此。
-- Acu361 是一份用于研究和教学的参考数据，不构成医疗建议，也不能代替临床训练。
+- Acu361 数据集是一份用于研究和教学的参考数据，不构成医疗建议，也不能代替临床训练。
 
 ## 引用
 
