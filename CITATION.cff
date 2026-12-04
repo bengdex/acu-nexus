@@ -9,8 +9,8 @@ title: "ACU Nexus: A 3D Acupoint Explorer with Personal Annotation and Study Too
 version: 1.0.0
 date-released: 2026-12-03
 license: MIT
-repository-code: "https://github.com/elwyn921/acu-nexus"
-url: "https://elwyn921.github.io/acu-nexus/"
+repository-code: "https://github.com/bengdex/acu-nexus"
+url: "https://bengdex.github.io/acu-nexus/"
 abstract: >-
   ACU Nexus is a browser-based 3D explorer and annotation tool for the 361
   acupoints of the WHO Standard Acupuncture Point Locations in the Western

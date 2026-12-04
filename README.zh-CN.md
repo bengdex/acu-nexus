@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  <a href="https://elwyn921.github.io/acu-nexus/"><b>在线三维浏览</b></a> ·
+  <a href="https://bengdex.github.io/acu-nexus/"><b>在线三维浏览</b></a> ·
   <a href="#文件">数据</a> ·
   <a href="#快速上手">快速上手</a> ·
   <a href="#引用">引用</a> ·
@@ -23,14 +23,14 @@
 </p>
 
 <p align="center">
-  <a href="https://elwyn921.github.io/acu-nexus/">
+  <a href="https://bengdex.github.io/acu-nexus/">
     <img src="docs/figures/teaser.png" alt="Acu361 人体的正面、侧面和背面，670 个穴位按经脉着色，并画出 14 条经线" width="100%">
   </a>
 </p>
 
 Acu361 是 WHO 标准（《WHO 西太平洋地区标准针灸穴位定位》，2008）全部 361 个经穴的精确定位参考。七位针灸师组成的专家组逐穴讨论、交换意见，为每个穴位商定唯一的位置。每个商定的位置以毫米坐标记录在一具开放许可的解剖模型的皮肤上，这具模型是 [Z-Anatomy](https://github.com/Z-Anatomy/Models-of-human-anatomy) 的男性人体。模型带七层解剖结构，每个穴位下面的肌肉、骨、血管和神经都可以直接对照。数据以 CC BY-SA 4.0 发布。
 
-不用安装任何东西，打开[在线三维浏览器](https://elwyn921.github.io/acu-nexus/)就能查看每一个穴位。
+不用安装任何东西，打开[在线三维浏览器](https://bengdex.github.io/acu-nexus/)就能查看每一个穴位。
 
 ## 概览
 
@@ -54,12 +54,12 @@ Acu361 是 WHO 标准（《WHO 西太平洋地区标准针灸穴位定位》，2
 每个穴位都标在皮肤上，这具身体同时带有从肌肉到骨的深层结构。
 
 <p align="center">
-  <a href="https://elwyn921.github.io/acu-nexus/">
+  <a href="https://bengdex.github.io/acu-nexus/">
     <img src="docs/figures/explorer.png" alt="Acu361 在线浏览器截图，选中一个穴位并打开信息卡" width="100%">
   </a>
 </p>
 
-[在线浏览器](https://elwyn921.github.io/acu-nexus/)：按穴位码、拼音或中文名搜索，开关各解剖层，每个穴位都有自己的链接。
+[在线浏览器](https://bengdex.github.io/acu-nexus/)：按穴位码、拼音或中文名搜索，开关各解剖层，每个穴位都有自己的链接。
 
 ## 文件
 
@@ -158,7 +158,7 @@ python3 scripts/validate.py
   year         = {2026},
   version      = {1.0.1},
   doi          = {10.5281/zenodo.24448101},
-  howpublished = {\url{https://github.com/elwyn921/acu-nexus}},
+  howpublished = {\url{https://github.com/bengdex/acu-nexus}},
   note         = {Human Motion \& Molecular Health Lab, Department of Statistics, Purdue University}
 }
 ```

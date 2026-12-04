@@ -1,6 +1,6 @@
 <h1 align="center">Acu361</h1>
 
-> **Note** — The 3D explorer in this repository is published as **ACU Nexus** (<https://elwyn921.github.io/acu-nexus/>). ACU Nexus is a derivative front end: it keeps the Acu361 dataset and anatomical model below, and adds manual annotation, a Traditional Chinese interface and JSON export/import. The dataset itself is unchanged and should still be cited as Acu361.
+> **Note** — The 3D explorer in this repository is published as **ACU Nexus** (<https://bengdex.github.io/acu-nexus/>). ACU Nexus is a derivative front end: it keeps the Acu361 dataset and anatomical model below, and adds manual annotation, a Traditional Chinese interface and JSON export/import. The dataset itself is unchanged and should still be cited as Acu361.
 
 <p align="center">
   <b>Precise, expert-consensus locations of the 361 WHO standard acupoints</b>
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <a href="https://elwyn921.github.io/acu-nexus/"><b>Explore in 3D</b></a> ·
+  <a href="https://bengdex.github.io/acu-nexus/"><b>Explore in 3D</b></a> ·
   <a href="#files">Data</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#citation">Cite</a> ·
@@ -32,14 +32,14 @@
 </p>
 
 <p align="center">
-  <a href="https://elwyn921.github.io/acu-nexus/">
+  <a href="https://bengdex.github.io/acu-nexus/">
     <img src="docs/figures/teaser.png" alt="Front, side and back views of the Acu361 body with all 670 acupoints coloured by meridian and the 14 meridian lines" width="100%">
   </a>
 </p>
 
 Acu361 is a precise reference for the locations of the 361 WHO standard acupoints (*WHO Standard Acupuncture Point Locations in the Western Pacific Region*, 2008). A panel of seven acupuncturists went through the points one by one, discussed each, and agreed on a single location for it. Each agreed location is recorded as a millimetre coordinate on the skin of an openly licensed anatomical model, the [Z-Anatomy](https://github.com/Z-Anatomy/Models-of-human-anatomy) male body. The body has seven anatomical layers, so every point can be read against the muscles, bones, vessels and nerves beneath it. The data are released under CC BY-SA 4.0.
 
-You can browse every point in the [online 3D explorer](https://elwyn921.github.io/acu-nexus/) without installing anything.
+You can browse every point in the [online 3D explorer](https://bengdex.github.io/acu-nexus/) without installing anything.
 
 ## At a glance
 
@@ -63,12 +63,12 @@ You can browse every point in the [online 3D explorer](https://elwyn921.github.i
 Every point sits on the skin of a body that also has its deeper layers, from muscle down to bone.
 
 <p align="center">
-  <a href="https://elwyn921.github.io/acu-nexus/">
+  <a href="https://bengdex.github.io/acu-nexus/">
     <img src="docs/figures/explorer.png" alt="Screenshot of the Acu361 online explorer with one acupoint selected and its information card open" width="100%">
   </a>
 </p>
 
-The [online explorer](https://elwyn921.github.io/acu-nexus/): search by code, pinyin or Chinese name, switch layers on and off, and open any point by link.
+The [online explorer](https://bengdex.github.io/acu-nexus/): search by code, pinyin or Chinese name, switch layers on and off, and open any point by link.
 
 ## Files
 
@@ -167,7 +167,7 @@ If you use Acu361, please cite it:
   year         = {2026},
   version      = {1.0.1},
   doi          = {10.5281/zenodo.24448101},
-  howpublished = {\url{https://github.com/elwyn921/acu-nexus}},
+  howpublished = {\url{https://github.com/bengdex/acu-nexus}},
   note         = {Human Motion \& Molecular Health Lab, Department of Statistics, Purdue University}
 }
 ```

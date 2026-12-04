@@ -132,7 +132,7 @@ ACU Nexus 是在 Acu361 資料集與七層解剖人體模型之上建立的 3D �
 
 > 請在目前機器上安裝 ACU Nexus 站點，完成後回報結果。  
 >   
-> 1) git clone https://github.com/elwyn921/acu-nexus.git  
+> 1) git clone https://github.com/bengdex/acu-nexus.git  
 > 2) cd acu-nexus/site  
 > 3) npm install  
 > 4) npm run build  
@@ -222,7 +222,7 @@ Linux 或 macOS 也可直接跑 repo 根目錄的 install_acu_nexus.sh：
   title   = {{ACU Nexus}: A 3D Acupoint Explorer with Personal Annotation and Study Tools},
   year    = {2026},
   version = {1.0.0},
-  url     = {https://github.com/elwyn921/acu-nexus},
+  url     = {https://github.com/bengdex/acu-nexus},
   note    = {Code: MIT. Site content: CC BY-SA 4.0. Derived from Acu361.}
 }
 ```
@@ -265,7 +265,7 @@ Linux 或 macOS 也可直接跑 repo 根目錄的 install_acu_nexus.sh：
 
 ### 15.5 本項目
 
-- ACU Nexus（acu-nexus），新中醫團隊，2026，v1.0.0。https://github.com/elwyn921/acu-nexus 。程式 MIT、本站新增內容 CC BY-SA 4.0。引用格式見第十四節。
+- ACU Nexus（acu-nexus），新中醫團隊，2026，v1.0.0。https://github.com/bengdex/acu-nexus 。程式 MIT、本站新增內容 CC BY-SA 4.0。引用格式見第十四節。
 
 
 ## 十六、授權
