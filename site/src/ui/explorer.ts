@@ -9,6 +9,7 @@ import { SearchBox, searchCodes } from './search';
 import { zhDisplay, zhLangAttr, isZh, toHant, foldZh } from './zh';
 import { locationText, boneZh, mmToCun, MM_PER_CUN } from './bone';
 import { nearbyIndices, NEARBY_RADII_CUN } from './nearby';
+import { PARTS, PART_BY_ID, partBox, samplePoints, type Face, type PartSide, type PartDef } from '../parts';
 import { SHU_SUBS, SIMPLE_GROUPS, ENDPOINT_GROUP, FIRST_POINTS, LAST_POINTS, codesOfSelection, MER_ZH_SHORT } from './groups';
 import { PRESCRIPTIONS, RX_CATEGORIES, rxPoints } from './prescriptions';
 import { loadCustomRx, persistCustomRx, mergeCodes, newCustomId, type CustomRx } from './custom-rx';
@@ -106,6 +107,12 @@ export class Explorer {
   /** 既有 361 穴的 datalist 選項固定不變，快取字串避免每次重繪標註面板時重組。 */
   private atlasDlCache = '';
   private autoSkin = false;
+  /** 部位導航：目前看正面還是背面 */
+  private partFace: Face = 'front';
+  /** 目前選中的部位方塊（部位 id＋單側） */
+  private partSel: { id: string; side: PartSide } | null = null;
+  /** 該部位隨機抽出的五個穴，點任一個就飛近 */
+  private partPick: Point[] = [];
   private ui = $<HTMLElement>('#ui');
   private card!: HTMLElement;
   private panel!: HTMLElement;
@@ -223,6 +230,12 @@ export class Explorer {
       `<button type="button" class="btn primary" data-draft-save data-t="customSave"></button></div>` +
       `<ul class="draft-list"></ul></div></section>`;
     // 人工標註：V1-2 先做「點表面落一個標記」的最小閉環，清單與編輯留到下一段
+    const navSection = `<section class="psec nav-sec"><h3><span data-t="navTitle"></span><span class="mk" data-part-cur></span></h3>` +
+      `<div class="face-row"><button type="button" class="rbtn" data-face="front" aria-pressed="true" data-t="navFront"></button>` +
+      `<button type="button" class="rbtn" data-face="back" aria-pressed="false" data-t="navBack"></button></div>` +
+      `<div class="part-fig" data-part-fig></div>` +
+      `<p class="anno-hint" data-t="navHint"></p>` +
+      `<ul class="part-list" data-part-list></ul></section>`;
     const annoSection = `<section class="psec anno-sec"><h3><span data-t="annoTitle"></span>` +
       `<span class="mk" data-anno-count>0</span></h3>` +
       `<p class="anno-lbl" data-t="annoAdd"></p>` +
@@ -238,6 +251,7 @@ export class Explorer {
     this.ui.innerHTML = `
       <aside class="panel" id="panel" aria-label="Controls">
         <div class="panel-head"><b data-t="controls"></b><button type="button" class="icon-btn" data-close-panel data-t-aria="close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+        ${navSection}
         ${annoSection}
         ${rxSection}
         ${customSection}
@@ -297,6 +311,16 @@ export class Explorer {
     mlist.addEventListener('focusin', (e) => { const b = (e.target as HTMLElement).closest('button[data-mer]') as HTMLElement | null; this.hoverMer = b?.dataset.mer || null; this.refresh(); });
     mlist.addEventListener('focusout', () => { this.hoverMer = null; this.refresh(); });
     $('[data-showall]', this.panel).addEventListener('click', () => { this.isolate = null; this.refresh(); });
+    $('.nav-sec', this.panel).addEventListener('click', (e) => {
+      const t = e.target as HTMLElement;
+      const fb = t.closest('button[data-face]') as HTMLElement | null;
+      if (fb) { this.partFace = fb.dataset.face as Face; this.renderPartFig(); this.renderPartList(); return; }
+      const blk = t.closest('.pblk') as HTMLElement | null;
+      if (blk) { this.pickPart(blk.dataset.partId!, blk.dataset.partSide as PartSide); return; }
+      const pt = t.closest('button[data-part-point]') as HTMLElement | null;
+      if (pt) { const p = this.atlas.byId.get(pt.dataset.partPoint!); if (p) this.select(p, true); }
+    });
+    this.renderPartFig();
 
     // 特定穴分組與針方：點選隔離高亮＋聚焦，展開按鈕切換明細
     const onGroupClick = (e: MouseEvent) => {
@@ -461,6 +485,8 @@ export class Explorer {
     this.fillGroupNames();
     this.buildRulerLabels();
     this.renderAnnos();
+    this.renderPartFig();
+    this.renderPartList();
   }
 
   /** 特定穴分組名、角色標籤與明細穴名依語言填入。 */
@@ -1252,6 +1278,64 @@ export class Explorer {
   }
 
   // ------------------------------------------------------------------ canvas interaction
+  // ------------------------------------------------------------------ 部位導航
+  /** 手掌依正背面改叫手背；其餘部位名固定 */
+  private partLabel(def: PartDef, face: Face): string {
+    const lang: Lang = getLang();
+    if (def.id === 'hand') return lang === 'en' ? (face === 'front' ? 'Palm' : 'Dorsum') : zhDisplay(face === 'front' ? '手掌' : '手背', lang);
+    return lang === 'en' ? def.en : zhDisplay(def.zh, lang);
+  }
+
+  /** 方塊人：每個部位的真實包圍盒按比例畫成方塊，正面／背面只留該面看得到的部位 */
+  private renderPartFig() {
+    const fig = $('[data-part-fig]', this.panel); if (!fig) return;
+    const X0 = -350, X1 = 350, Y0 = 0, Y1 = 1720;
+    const W = X1 - X0, H = Y1 - Y0;
+    const out: string[] = [];
+    for (const def of PARTS) {
+      if (!def.faces.includes(this.partFace)) continue;
+      for (const side of def.sides) {
+        const side0 = def.sides.length === 1 && def.sides[0] === 'B' ? 'B' : side;
+        const b = partBox(this.atlas, def.id, side0, 5, 90);
+        if (!b) continue;
+        const left = ((b.min[0] - X0) / W) * 100;
+        const top = ((Y1 - b.max[1]) / H) * 100;
+        const w = ((b.max[0] - b.min[0]) / W) * 100;
+        const h = ((b.max[1] - b.min[1]) / H) * 100;
+        const on = !!this.partSel && this.partSel.id === def.id && this.partSel.side === side0;
+        out.push(`<button type="button" class="pblk" data-part-id="${esc(def.id)}" data-part-side="${side0}" aria-pressed="${on}" ` +
+          `style="left:${left.toFixed(2)}%;top:${top.toFixed(2)}%;width:${w.toFixed(2)}%;height:${h.toFixed(2)}%">` +
+          `<span>${esc(this.partLabel(def, this.partFace))}</span></button>`);
+      }
+    }
+    fig.innerHTML = out.join('');
+    this.panel.querySelectorAll<HTMLElement>('[data-face]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.face === this.partFace)));
+  }
+
+  /** 方塊下方列該部位隨機抽到的穴，點一個就飛過去 */
+  private renderPartList() {
+    const list = $('[data-part-list]', this.panel), cur = $('[data-part-cur]', this.panel);
+    if (!list) return;
+    if (!this.partSel) { list.innerHTML = ''; if (cur) cur.textContent = ''; return; }
+    const def = PART_BY_ID.get(this.partSel.id);
+    if (cur && def) cur.textContent = this.partLabel(def, this.partFace) + (this.partSel.side === 'B' ? '' : ` ${this.partSel.side}`);
+    const lang: Lang = getLang();
+    list.innerHTML = this.partPick.map((p) => {
+      const name = lang === 'en' ? p.name_pinyin : zhDisplay(p.name_zh, lang);
+      return `<li><button type="button" class="part-pt" data-part-point="${esc(p.id)}">` +
+        `<span class="pn">${esc(name)}</span><span class="pc">${esc(p.code)}</span><span class="ps">${esc(p.side)}</span></button></li>`;
+    }).join('');
+  }
+
+  /** 點方塊：記住選中部位、抽五個穴、鏡頭先框到該部位 */
+  private pickPart(id: string, side: PartSide) {
+    this.partSel = { id, side };
+    this.partPick = samplePoints(this.atlas, id, side, 5);
+    this.v.focusPart(id, side, this.partFace);
+    this.renderPartFig();
+    this.renderPartList();
+  }
+
   private bindCanvas() {
     const cv = this.v.canvas;
     let down: { x: number; y: number; t: number; type: string } | null = null;

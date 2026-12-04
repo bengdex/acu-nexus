@@ -14,22 +14,24 @@ export interface PartDef {
   en: string;
   /** 這個部位從哪一面看得到；front 為 +z（掌側／腹側／膝前），back 為 -z（背側／膝後） */
   faces: Face[];
+  /** 方塊要不要左右各畫一個；中軸部位（頭面、軀幹）只畫一個 */
+  sides: PartSide[];
   test: (v: Vec3) => boolean;
 }
 
 const ax = (v: Vec3) => Math.abs(v[0]);
 
 export const PARTS: PartDef[] = [
-  { id: 'head', zh: '头面部', en: 'Head & face', faces: ['front', 'back'], test: (v) => v[1] >= 1500 },
-  { id: 'chestAbdomen', zh: '胸腹部', en: 'Chest & abdomen', faces: ['front'], test: (v) => ax(v) < 150 && v[1] >= 900 && v[1] < 1455 && v[2] >= 0 },
-  { id: 'backWaist', zh: '背腰部', en: 'Back & waist', faces: ['back'], test: (v) => ax(v) < 150 && v[1] >= 900 && v[1] < 1455 && v[2] < 0 },
-  { id: 'upperArm', zh: '上臂', en: 'Upper arm', faces: ['front', 'back'], test: (v) => ax(v) >= 150 && v[1] >= 1100 && v[1] < 1460 },
-  { id: 'forearm', zh: '前臂', en: 'Forearm', faces: ['front', 'back'], test: (v) => ax(v) >= 150 && v[1] >= 830 && v[1] < 1100 },
-  { id: 'hand', zh: '手掌', en: 'Hand', faces: ['front', 'back'], test: (v) => ax(v) >= 150 && v[1] >= 620 && v[1] < 830 },
-  { id: 'thigh', zh: '大腿', en: 'Thigh', faces: ['front', 'back'], test: (v) => ax(v) < 150 && v[1] >= 470 && v[1] < 900 },
-  { id: 'knee', zh: '膝', en: 'Knee', faces: ['front', 'back'], test: (v) => ax(v) < 150 && v[1] >= 400 && v[1] < 470 },
-  { id: 'lowerLeg', zh: '小腿', en: 'Lower leg', faces: ['front', 'back'], test: (v) => ax(v) < 150 && v[1] >= 62 && v[1] < 400 },
-  { id: 'foot', zh: '足', en: 'Foot', faces: ['front', 'back'], test: (v) => v[1] < 62 },
+  { id: 'head', zh: '头面部', en: 'Head & face', faces: ['front', 'back'], sides: ['B'], test: (v) => v[1] >= 1500 },
+  { id: 'chestAbdomen', zh: '胸腹部', en: 'Chest & abdomen', faces: ['front'], sides: ['B'], test: (v) => ax(v) < 150 && v[1] >= 900 && v[1] < 1455 && v[2] >= 0 },
+  { id: 'backWaist', zh: '背腰部', en: 'Back & waist', faces: ['back'], sides: ['B'], test: (v) => ax(v) < 150 && v[1] >= 900 && v[1] < 1455 && v[2] < 0 },
+  { id: 'upperArm', zh: '上臂', en: 'Upper arm', faces: ['front', 'back'], sides: ['L','R'], test: (v) => ax(v) >= 150 && v[1] >= 1100 && v[1] < 1460 },
+  { id: 'forearm', zh: '前臂', en: 'Forearm', faces: ['front', 'back'], sides: ['L','R'], test: (v) => ax(v) >= 150 && v[1] >= 830 && v[1] < 1100 },
+  { id: 'hand', zh: '手掌', en: 'Hand', faces: ['front', 'back'], sides: ['L','R'], test: (v) => ax(v) >= 150 && v[1] >= 620 && v[1] < 830 },
+  { id: 'thigh', zh: '大腿', en: 'Thigh', faces: ['front', 'back'], sides: ['L','R'], test: (v) => ax(v) < 150 && v[1] >= 470 && v[1] < 900 },
+  { id: 'knee', zh: '膝', en: 'Knee', faces: ['front', 'back'], sides: ['L','R'], test: (v) => ax(v) < 150 && v[1] >= 400 && v[1] < 470 },
+  { id: 'lowerLeg', zh: '小腿', en: 'Lower leg', faces: ['front', 'back'], sides: ['L','R'], test: (v) => ax(v) < 150 && v[1] >= 62 && v[1] < 400 },
+  { id: 'foot', zh: '足', en: 'Foot', faces: ['front', 'back'], sides: ['L','R'], test: (v) => v[1] < 62 },
 ];
 
 export const PART_BY_ID = new Map(PARTS.map((p) => [p.id, p]));
