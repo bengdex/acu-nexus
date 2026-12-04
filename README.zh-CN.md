@@ -8,7 +8,7 @@
   新中医团队 · 2026
 </p>
 
-> **说明** — ACU Nexus 是 Acu361 项目的衍生前端（<https://github.com/elwyn921/acu361>），数据集与解剖模型原样沿用，引用时仍称 Acu361。在此之上加入简体／繁体／英文三态界面与搜索、部位导航（点身体分区、随机抽五穴飞近、正／背面切换、一键对正）、十一组特定穴分组、针方、邻近穴位与 27 条骨度分寸，以及单穴／透针／参考点标注、双侧自动镜像与 JSON 导出导入（附加或覆写）。
+> **说明** — ACU Nexus 是 Acu361 项目的衍生前端（<https://github.com/elwyn921/acu361>），数据集与解剖模型原样沿用，名称仍为 Acu361。在此之上加入简体／繁体／英文三态界面与搜索、部位导航（点身体分区、随机抽五穴飞近、正／背面切换、一键对正）、十一组特定穴分组、针方、邻近穴位与 27 条骨度分寸，以及单穴／透针／参考点标注、双侧自动镜像与 JSON 导出导入（附加或覆写）。
 
 <p align="center">
   <a href="https://bengdex.github.io/acu-nexus/"><b>在线三维浏览</b></a> ·
@@ -160,21 +160,9 @@ python3 scripts/validate.py
 
 ## 引用
 
-使用 Acu361 请引用（DOI：[10.5281/zenodo.24448101](https://doi.org/10.5281/zenodo.24448101)）：
+两条引用（ACU Nexus 本体、衍生来源 Acu361 数据集，DOI [10.5281/zenodo.24448101](https://doi.org/10.5281/zenodo.24448101)）都收在 [`CITATION.cff`](CITATION.cff)，GitHub 页面的「Cite this repository」按钮会按它输出 BibTeX、APA 与纯文本三种格式。
 
-```bibtex
-@misc{acu361,
-  title        = {{Acu361}: Precise, Expert-Consensus Locations of the 361 {WHO} Standard Acupoints},
-  author       = {Zhang, Yuyue and Reese, Timothy G and He, Yang and Zhu, Michael},
-  year         = {2026},
-  version      = {1.0.1},
-  doi          = {10.5281/zenodo.24448101},
-  howpublished = {\url{https://github.com/elwyn921/acu361}},
-  note         = {Human Motion \& Molecular Health Lab, Department of Statistics, Purdue University}
-}
-```
-
-GitHub 页面上的「Cite this repository」按钮会根据 [`CITATION.cff`](CITATION.cff) 给出其他格式的同一条引用。
+坐标、经脉线、骨度分寸与人体模型的再利用依数据集原始授权，完整署名见下一节「许可与署名」。
 
 ## 许可与署名
 

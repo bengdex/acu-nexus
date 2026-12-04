@@ -8,7 +8,7 @@
   新中医团队 (New TCM) · 2026
 </p>
 
-> **Note** — ACU Nexus is a derivative front end of the Acu361 project (<https://github.com/elwyn921/acu361>), which supplies the dataset and anatomical model unchanged; the dataset is still cited as Acu361. On top of it ACU Nexus adds a three-language interface (English, Simplified and Traditional Chinese) with search, region-based navigation (pick a body part, jump to five random points in it, front/back views, one-click re-centre), the eleven specific-point groupings, prescriptions, nearby points and the 27 proportional bone measurements, plus manual annotation (single point, through-needle, reference point, bilateral mirroring) with JSON export and import (append or overwrite).
+> **Note** — ACU Nexus is a derivative front end of the Acu361 project (<https://github.com/elwyn921/acu361>), which supplies the dataset and anatomical model unchanged; the dataset keeps its original name, Acu361. On top of it ACU Nexus adds a three-language interface (English, Simplified and Traditional Chinese) with search, region-based navigation (pick a body part, jump to five random points in it, front/back views, one-click re-centre), the eleven specific-point groupings, prescriptions, nearby points and the 27 proportional bone measurements, plus manual annotation (single point, through-needle, reference point, bilateral mirroring) with JSON export and import (append or overwrite).
 
 <p align="center">
   <a href="https://bengdex.github.io/acu-nexus/"><b>Explore in 3D</b></a> ·
@@ -167,21 +167,9 @@ The dividing line is content, not platform. Point locations and group names are 
 
 ## Citation
 
-If you use Acu361, please cite it:
+Both entries live in [`CITATION.cff`](CITATION.cff): one for ACU Nexus itself, one for the Acu361 dataset it derives from (DOI [10.5281/zenodo.24448101](https://doi.org/10.5281/zenodo.24448101)). GitHub's "Cite this repository" button renders them in BibTeX, APA and plain text.
 
-```bibtex
-@misc{acu361,
-  title        = {{Acu361}: Precise, Expert-Consensus Locations of the 361 {WHO} Standard Acupoints},
-  author       = {Zhang, Yuyue and Reese, Timothy G and He, Yang and Zhu, Michael},
-  year         = {2026},
-  version      = {1.0.1},
-  doi          = {10.5281/zenodo.24448101},
-  howpublished = {\url{https://github.com/elwyn921/acu361}},
-  note         = {Human Motion \& Molecular Health Lab, Department of Statistics, Purdue University}
-}
-```
-
-GitHub's "Cite this repository" button gives the same reference in other formats from [`CITATION.cff`](CITATION.cff).
+Reuse of the coordinates, meridian lines, bone measurements or body model follows the dataset's own licence; the full credit is in [License and attribution](#license-and-attribution).
 
 ## License and attribution
 

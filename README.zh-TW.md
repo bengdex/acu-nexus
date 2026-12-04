@@ -31,7 +31,7 @@ ACU Nexus 是在 Acu361 資料集與七層解剖人體模型之上建立的 3D �
 | 人體模型   | Z-Anatomy（CC BY-SA 4.0，基於 BodyParts3D）     |
 | 本項目定位 | 前端衍生與功能擴充，非原作者官方發行版本        |
 
-本項目不變更原始資料集的內容與命名；資料集本身仍應以 Acu361 之名引用。
+本項目不變更原始資料集的內容與命名；資料集仍以 Acu361 為名。
 
 ## 四、本次更新內容（相對 Acu361）
 
@@ -208,30 +208,9 @@ Linux 或 macOS 也可直接跑 repo 根目錄的 install_acu_nexus.sh：
 
 ## 十四、引用本工具
 
-使用穴位座標、經脈線、骨度分寸或人體模型時，請引用原始資料集 Acu361：
+兩條引用（ACU Nexus 軟體、衍生來源 Acu361 資料集，DOI [10.5281/zenodo.24448101](https://doi.org/10.5281/zenodo.24448101)）都收在 [`CITATION.cff`](CITATION.cff)，GitHub 的「Cite this repository」按鈕直接輸出 BibTeX、APA 與純文字。
 
-> @dataset{acu361_2026,  
-> author = {Zhang, Yuyue and Reese, Timothy G and He, Yang and Zhu, Michael},  
-> title = {{Acu361}: Precise, Expert-Consensus Locations of the 361 {WHO} Standard Acupoints},  
-> year = {2026},  
-> doi = {10.5281/zenodo.24448101},  
-> publisher = {Human Motion & Molecular Health Lab, Department of Statistics, Purdue University}  
-> }
-
-引用本項目（ACU Nexus 的介面、標註功能與匯出格式）時使用：
-
-```bibtex
-@software{acu_nexus_2026,
-  author  = {{新中醫團隊 (New TCM)}},
-  title   = {{ACU Nexus}: A 3D Acupoint Explorer with Personal Annotation and Study Tools},
-  year    = {2026},
-  version = {1.0.1},
-  url     = {https://github.com/bengdex/acu-nexus},
-  note    = {Code: MIT. Site content: CC BY-SA 4.0. Derived from Acu361.}
-}
-```
-
-兩個條目並用：資料引用 Acu361，工具引用 ACU Nexus。repo 根目錄的 `CITATION.cff` 已同時收錄兩者。
+座標、經脈線、骨度分寸與人體模型的再利用依原始授權辦理，完整署名見第十六節「授權」。
 
 ## 十五、參考資料
 

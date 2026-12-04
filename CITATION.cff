@@ -15,7 +15,7 @@ abstract: >-
   ACU Nexus is a browser-based 3D explorer and annotation tool for the 361
   acupoints of the WHO Standard Acupuncture Point Locations in the Western
   Pacific Region (2008), built on the Acu361 dataset and its seven-layer
-  anatomical body. It adds a Traditional Chinese interface and search,
+  anatomical body. It adds a three-language interface (English, Simplified and Traditional Chinese) with search,
   specific-point groupings, point / through-needle / reference-point
   annotation, and JSON export and import with append or overwrite modes.
   Code is MIT; the site's own content is CC BY-SA 4.0; the underlying data and
@@ -27,7 +27,7 @@ keywords:
   - annotation
   - Traditional Chinese
 authors:
-  - name: "新中醫團隊 (New Chinese Medicine Team)"
+  - name: "新中醫團隊 (New TCM)"
 references:
   - type: dataset
     title: "Acu361: precise, expert-consensus locations of the 361 WHO standard acupoints"
