@@ -649,7 +649,7 @@ export class Explorer {
     this.renderAnnos();
   }
 
-  /** 由搜尋框點選人工標註（目前只開放參考點）：選中並把相機飛到該座標。 */
+  /** 由清單／搜尋框點選人工標註：選中並把相機飛到該座標。 */
   private pickAnno(id: string) {
     const p = this.annoDoc.points.find((x) => x.id === id);
     if (!p) return;
@@ -812,7 +812,10 @@ export class Explorer {
       else if (d.annoImpOver !== undefined) this.applyImport('overwrite');
       else if (d.annoImpCancel !== undefined) { this.pendingImport = null; this.renderAnnos(); this.showAnnoMsg(''); }
       else if (d.annoPurgeGo !== undefined) this.purgeByPrefix();
-      else if (d.annoPick) { this.annoSel = this.annoSel === d.annoPick ? null : d.annoPick; this.renderAnnos(); }
+      else if (d.annoPick) {
+        if (this.annoSel === d.annoPick) { this.annoSel = null; this.renderAnnos(); }
+        else this.pickAnno(d.annoPick);
+      }
       else if (d.annoDel) this.deleteAnno(d.annoDel);
       else if (d.annoRefRm) this.removeRef(+d.annoRefRm);
       else if (d.annoRefAdd !== undefined) this.addRef();
