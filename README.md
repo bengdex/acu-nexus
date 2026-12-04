@@ -5,7 +5,6 @@
 </p>
 
 <p align="center">
-  Built on the <b>Acu361</b> dataset and anatomical model by<br>
   Yuyue Zhang<sup>1,*</sup>, Timothy G Reese<sup>1</sup>, Yang He<sup>1</sup>, Michael Zhu<sup>1</sup>
 </p>
 
@@ -14,7 +13,7 @@
   <sup>*</sup>Corresponding author: <a href="mailto:zhan6013@purdue.edu">zhan6013@purdue.edu</a>
 </p>
 
-> **Note** — ACU Nexus is a derivative front end of Acu361 (<https://bengdex.github.io/acu-nexus/>). It keeps the Acu361 dataset and anatomical model unchanged, and adds a Traditional Chinese interface and search, region-based navigation (pick a body part, jump to five random points in it, front/back views, one-click re-centre), the eleven specific-point groupings, prescriptions, nearby points and the 27 proportional bone measurements, plus manual annotation (single point, through-needle, reference point, bilateral mirroring) with JSON export and import (append or overwrite). The dataset itself should still be cited as Acu361.
+> **Note** — ACU Nexus is a derivative front end of the Acu361 project (<https://bengdex.github.io/acu-nexus/>), which supplies the dataset and anatomical model unchanged; the dataset is still cited as Acu361. On top of it ACU Nexus adds a Traditional Chinese interface and search, region-based navigation (pick a body part, jump to five random points in it, front/back views, one-click re-centre), the eleven specific-point groupings, prescriptions, nearby points and the 27 proportional bone measurements, plus manual annotation (single point, through-needle, reference point, bilateral mirroring) with JSON export and import (append or overwrite).
 
 <p align="center">
   <a href="https://bengdex.github.io/acu-nexus/"><b>Explore in 3D</b></a> ·
