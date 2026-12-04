@@ -113,3 +113,9 @@ V1 已交付：單穴、透針、匯出／匯入（附加或覆寫）、除錯�
 - `prescriptions.public.json`：教科書常見病方與倪海廈方；只放方名、穴碼、自寫主治、source_type、reviewed。進 repo 與部署。
 - `prescriptions.local.json`：林正泰、劉紅雲、課程與門派自建方；寫進 .gitignore，不進 repo、不進 dist，靠 JSON 匯出匯入搬。
 - 公開層每方必填 source_type（textbook／public-video／book／paper）；教科書另記書名、版次、頁碼；倪海廈標「依公開講稿整理，非官方發行」。
+
+**2026-12-05 決議（V5b 之前）**：林正泰、劉紅雲的方現階段不進公開層、也不做線上門禁站。
+
+- 用途限縮：自己學習用，或直接把 `prescriptions.local.json` 發給同門，各自在本機「匯入」。
+- 分發方式：不發網址。網站公開版永遠不含這一層，避免 GitHub 與鏡像版本出現資料落差。
+- 若日後要收：只記方名、穴組、自寫一句主治、來源標注；不貼原文、講義圖、課程截圖或逐字稿。線上專供同門的方案另議（Cloudflare Access 白名單，免費版上限 50 人）。
