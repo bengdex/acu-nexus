@@ -24,6 +24,12 @@ const coarse = () => matchMedia('(pointer: coarse)').matches;
 const AUTO_SKIN = 0.32;
 
 // 人工標註點配色：每組（含雙側配對）輪流取一色，色環用完再循環
+/** 方塊內的英文短名（完整名太長會擠出方塊） */
+const PART_SHORT_EN: Record<string, string> = {
+  head: 'Head', chestAbdomen: 'Chest', backWaist: 'Back', upperArm: 'Arm', forearm: 'Forearm',
+  hand: 'Palm', thigh: 'Thigh', knee: 'Knee', lowerLeg: 'Calf', foot: 'Foot',
+};
+
 const ANNO_COLORS = ['#d2453b', '#3d8fd6', '#3e9a5e', '#e57a2e', '#6e4bb3', '#1e9aa0', '#b5880f', '#a63c8c'];
 
 // 最小包圍圓（Ritter 近似）：從最遠點對開始，再迭代把超出的點納入，回傳圓心與 mm 半徑
@@ -232,7 +238,8 @@ export class Explorer {
     // 人工標註：V1-2 先做「點表面落一個標記」的最小閉環，清單與編輯留到下一段
     const navSection = `<section class="psec nav-sec"><h3><span data-t="navTitle"></span><span class="mk" data-part-cur></span></h3>` +
       `<div class="face-row"><button type="button" class="rbtn" data-face="front" aria-pressed="true" data-t="navFront"></button>` +
-      `<button type="button" class="rbtn" data-face="back" aria-pressed="false" data-t="navBack"></button></div>` +
+      `<button type="button" class="rbtn" data-face="back" aria-pressed="false" data-t="navBack"></button>` +
+      `<button type="button" class="btn part-align" data-part-align data-t="navAlign"></button></div>` +
       `<div class="part-fig" data-part-fig></div>` +
       `<p class="anno-hint" data-t="navHint"></p>` +
       `<ul class="part-list" data-part-list></ul></section>`;
@@ -315,6 +322,7 @@ export class Explorer {
       const t = e.target as HTMLElement;
       const fb = t.closest('button[data-face]') as HTMLElement | null;
       if (fb) { this.partFace = fb.dataset.face as Face; this.renderPartFig(); this.renderPartList(); return; }
+      if (t.closest('[data-part-align]')) { this.alignView(); return; }
       const blk = t.closest('.pblk') as HTMLElement | null;
       if (blk) { this.pickPart(blk.dataset.partId!, blk.dataset.partSide as PartSide); return; }
       const pt = t.closest('button[data-part-point]') as HTMLElement | null;
@@ -631,7 +639,13 @@ export class Explorer {
     const annotating = next === 'point' || next === 'ref' || next === 'through';
     this.v.canvas.classList.toggle('anno-mode', next === 'point' || next === 'ref');
     if (next === 'off') this.annoSel = null;
-    if (annotating) { this.select(null); this.setHover(-1); }
+    if (annotating) {
+      const wasSel = this.sel;
+      this.select(null); this.setHover(-1);
+      // 進入標註先對正視角，避免斜看落點
+      if (this.partSel) this.v.focusPart(this.partSel.id, this.partSel.side, this.partFace);
+      else if (wasSel) this.v.focusPoint(wasSel, 520);
+    }
     if (next === 'point') this.v.canvas.focus?.();
     this.renderAnnos();
   }
@@ -1279,11 +1293,15 @@ export class Explorer {
 
   // ------------------------------------------------------------------ canvas interaction
   // ------------------------------------------------------------------ 部位導航
-  /** 手掌依正背面改叫手背；其餘部位名固定 */
-  private partLabel(def: PartDef, face: Face): string {
+  /** 手掌依正背面改叫手背；英文方塊內用短名，避免擠出方塊 */
+  private partLabel(def: PartDef, face: Face, short = true): string {
     const lang: Lang = getLang();
-    if (def.id === 'hand') return lang === 'en' ? (face === 'front' ? 'Palm' : 'Dorsum') : zhDisplay(face === 'front' ? '手掌' : '手背', lang);
-    return lang === 'en' ? def.en : zhDisplay(def.zh, lang);
+    const zhName = def.id === 'hand' ? (face === 'front' ? '手掌' : '手背') : def.zh;
+    if (lang === 'en') {
+      if (def.id === 'hand') return face === 'front' ? 'Palm' : 'Dorsum';
+      return short ? (PART_SHORT_EN[def.id] || def.en) : def.en;
+    }
+    return zhDisplay(zhName, lang);
   }
 
   /** 方塊人：每個部位的真實包圍盒按比例畫成方塊，正面／背面只留該面看得到的部位 */
@@ -1318,13 +1336,20 @@ export class Explorer {
     if (!list) return;
     if (!this.partSel) { list.innerHTML = ''; if (cur) cur.textContent = ''; return; }
     const def = PART_BY_ID.get(this.partSel.id);
-    if (cur && def) cur.textContent = this.partLabel(def, this.partFace) + (this.partSel.side === 'B' ? '' : ` ${this.partSel.side}`);
+    if (cur && def) cur.textContent = this.partLabel(def, this.partFace, false) + (this.partSel.side === 'B' ? '' : ` ${this.partSel.side}`);
     const lang: Lang = getLang();
     list.innerHTML = this.partPick.map((p) => {
       const name = lang === 'en' ? p.name_pinyin : zhDisplay(p.name_zh, lang);
       return `<li><button type="button" class="part-pt" data-part-point="${esc(p.id)}">` +
         `<span class="pn">${esc(name)}</span><span class="pc">${esc(p.code)}</span><span class="ps">${esc(p.side)}</span></button></li>`;
     }).join('');
+  }
+
+  /** 一鍵對正：有選部位就正對該部位，否則正對目前選中的穴，都沒有就回正面 */
+  private alignView() {
+    if (this.partSel) this.v.focusPart(this.partSel.id, this.partSel.side, this.partFace);
+    else if (this.sel) this.v.focusPoint(this.sel, 520);
+    else this.v.setView('front');
   }
 
   /** 點方塊：記住選中部位、抽五個穴、鏡頭先框到該部位 */

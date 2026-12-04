@@ -52,6 +52,10 @@ export class Viewer {
   private depthOnly = new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide });
   private needs = true;
   private raf = 0;
+  /** frame() 執行中：此時 'change' 觸發的 requestRender 不得再排幀，否則每幀會多掛一條 rAF 迴圈 */
+  private inFrame = false;
+  /** 按住拖曳期間持續重繪，兜掉被合併／漏掉的 pointermove */
+  private dragging = false;
   private tween: { t0: number; dur: number; p0: THREE.Vector3; p1: THREE.Vector3; q0: THREE.Vector3; q1: THREE.Vector3 } | null = null;
   readonly afterRender = new Set<() => void>();
   readonly reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -133,7 +137,8 @@ export class Viewer {
       c.minPolarAngle = 0.02; c.maxPolarAngle = Math.PI - 0.02;
       c.target.copy(BODY_CENTER);
       c.addEventListener('change', () => this.requestRender());
-      c.addEventListener('start', () => { this.tween = null; });
+      c.addEventListener('start', () => { this.tween = null; this.dragging = true; this.requestRender(); });
+      c.addEventListener('end', () => { this.dragging = false; this.requestRender(); });
       this.controls = c;
     }
     this.reducedMotion.addEventListener?.('change', () => this.requestRender());
@@ -306,7 +311,7 @@ export class Viewer {
     if (!b) return false;
     const box = new THREE.Box3(new THREE.Vector3(...b.min), new THREE.Vector3(...b.max));
     const dir = new THREE.Vector3(0, 0.05, face === 'back' ? -1 : 1);
-    this.focusBox(box, { dir, margin: 1.2, minDist: 220, animate });
+    this.focusBox(box, { dir, margin: 1.5, minDist: 240, animate });
     return true;
   }
 
@@ -390,11 +395,12 @@ export class Viewer {
 
   requestRender() {
     this.needs = true;
-    if (!this.raf) this.raf = requestAnimationFrame(() => this.frame());
+    if (!this.raf && !this.inFrame) this.raf = requestAnimationFrame(() => this.frame());
   }
 
   private frame() {
     this.raf = 0;
+    this.inFrame = true;
     let more = false;
     if (this.tween && this.controls) {
       const k = Math.min(1, (performance.now() - this.tween.t0) / this.tween.dur); const e = ease(k);
@@ -408,9 +414,13 @@ export class Viewer {
       if (k >= 1) this.tween = null; else more = true;
     }
     if (this.controls) more = this.controls.update() || more;
-    if (this.needs || more) this.render();
+    if (this.dragging) more = true;
+    // 先把髒旗標收下再畫，畫的過程中（afterRender 等）再標髒的才算下一幀
+    const dirty = this.needs || more;
     this.needs = false;
-    if (more) this.raf = requestAnimationFrame(() => this.frame());
+    if (dirty) this.render();
+    this.inFrame = false;
+    if (more || this.needs) this.raf = requestAnimationFrame(() => this.frame());
   }
 
   autoLineWidth = true;
