@@ -8,10 +8,6 @@
   新中医团队 (New TCM) · 2026
 </p>
 
-<p align="center">
-  Contact: <a href="mailto:zhan6013@purdue.edu">zhan6013@purdue.edu</a>
-</p>
-
 > **Note** — ACU Nexus is a derivative front end of the Acu361 project (<https://bengdex.github.io/acu-nexus/>), which supplies the dataset and anatomical model unchanged; the dataset is still cited as Acu361. On top of it ACU Nexus adds a Traditional Chinese interface and search, region-based navigation (pick a body part, jump to five random points in it, front/back views, one-click re-centre), the eleven specific-point groupings, prescriptions, nearby points and the 27 proportional bone measurements, plus manual annotation (single point, through-needle, reference point, bilateral mirroring) with JSON export and import (append or overwrite).
 
 <p align="center">
