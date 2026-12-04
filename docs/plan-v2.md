@@ -25,19 +25,25 @@ V1 功能面已完成：361 穴瀏覽、三語介面與搜尋、部位導航、�
 
 ## 三、分段計畫（每段一個 30 分鐘工作回合）
 
-| 段 | 內容 | 主要檔案 | 產出與驗收 | 權重 |
-|---|---|---|---|---|
-| S1 | 資料模型與儲存遷移 | `site/src/ui/annotate.ts` | `AnnoPoint` 增 `lineage`／`origin`／`code`；`AnnoDoc` 增 `lineages`；schema 升 v2；localStorage 鍵由 `acu361.annotations.v1` 遷到 `acu-nexus.annotations.v2`，舊鍵可讀可搬；匯入 v1 檔不報錯 | 10% |
-| S2 | 新增自訂穴 UI 與落點 | `site/src/ui/explorer.ts`、`ui/annotate.ts` | 面板加「門派穴」入口；表單含門派、穴名（三語選填）、代號、備註、來源；落點沿用皮膚表面拾取；支援雙側 | 12% |
-| S3 | 門派定義與篩選 | 新增 `site/src/ui/lineages.ts` | 可新建／改名／刪除門派，帶顏色；可依門派篩選自訂穴；內建範本標記唯讀 | 10% |
-| S4 | 3D 呈現與過濾 | `site/src/viewer/anno-markers.ts`、`ui/explorer.ts` | 自訂穴與正經穴視覺可辨（形制或顏色不同）；門派篩選連動 3D 顯隱；與 V1 標註共存不打架 | 10% |
-| S5 | 編輯、刪除、唯讀保護 | `ui/explorer.ts`、`ui/annotate.ts` | 個人穴可改可刪（刪除需確認）；範本穴唯讀，UI 灰化並說明原因；雙側同步維持 | 10% |
-| S6 | 搜尋與三語 | `site/src/ui/search.ts`、`site/src/i18n.ts` | 自訂穴可被搜到（名稱／代號／門派）；新增文案三語齊備，不硬塞英文 | 10% |
-| S7 | 匯出匯入擴充 | `ui/annotate.ts` | 匯出含 `lineages`；附加模式按 id 去重、覆寫前自動備份維持；與 v1 檔互通 | 12% |
-| S8 | 測試與無頭 E2E | `test_*.ts`、`/tmp` 腳本 | 單元測試覆蓋遷移／篩選／唯讀；E2E 走新建→匯出→覆寫→還原 | 14% |
-| S9 | 文件與部署驗收 | `README*.md`、`CHANGELOG.md`、`AGENTS.md` | 三語 README 功能表與更新內容同步；AGENTS 記下唯讀範本決策；線上實測通過 | 12% |
+| 段 | 內容 | 主要檔案 | 產出與驗收 | 權重 | 點數估計 |
+|---|---|---|---|---|---|
+| S1 | 資料模型與儲存遷移 | `site/src/ui/annotate.ts` | `AnnoPoint` 增 `lineage`／`origin`／`code`；`AnnoDoc` 增 `lineages`；schema 升 v2；localStorage 鍵由 `acu361.annotations.v1` 遷到 `acu-nexus.annotations.v2`，舊鍵可讀可搬；匯入 v1 檔不報錯 | 10% | 14 |
+| S2 | 新增自訂穴 UI 與落點 | `site/src/ui/explorer.ts`、`ui/annotate.ts` | 面板加「門派穴」入口；表單含門派、穴名（三語選填）、代號、備註、來源；落點沿用皮膚表面拾取；支援雙側 | 12% | 18 |
+| S3 | 門派定義與篩選 | 新增 `site/src/ui/lineages.ts` | 可新建／改名／刪除門派，帶顏色；可依門派篩選自訂穴；內建範本標記唯讀 | 10% | 14 |
+| S4 | 3D 呈現與過濾 | `site/src/viewer/anno-markers.ts`、`ui/explorer.ts` | 自訂穴與正經穴視覺可辨（形制或顏色不同）；門派篩選連動 3D 顯隱；與 V1 標註共存不打架 | 10% | 16 |
+| S5 | 編輯、刪除、唯讀保護 | `ui/explorer.ts`、`ui/annotate.ts` | 個人穴可改可刪（刪除需確認）；範本穴唯讀，UI 灰化並說明原因；雙側同步維持 | 10% | 14 |
+| S6 | 搜尋與三語 | `site/src/ui/search.ts`、`site/src/i18n.ts` | 自訂穴可被搜到（名稱／代號／門派）；新增文案三語齊備，不硬塞英文 | 10% | 12 |
+| S7 | 匯出匯入擴充 | `ui/annotate.ts` | 匯出含 `lineages`；附加模式按 id 去重、覆寫前自動備份維持；與 v1 檔互通 | 12% | 18 |
+| S8 | 測試與無頭 E2E | `test_*.ts`、`/tmp` 腳本 | 單元測試覆蓋遷移／篩選／唯讀；E2E 走新建→匯出→覆寫→還原 | 14% | 26 |
+| S9 | 文件與部署驗收 | `README*.md`、`CHANGELOG.md`、`AGENTS.md` | 三語 README 功能表與更新內容同步；AGENTS 記下唯讀範本決策；線上實測通過 | 12% | 16 |
 
-合計 100%。每段結束回報：完成了什麼、驗收結果、累計百分比、下一段是什麼。
+合計 100%。每段結束回報：完成了什麼、驗收結果、累計百分比、實際點數、下一段是什麼。
+
+### 點數口徑
+
+1 點 ≈ 1,000 tokens（輸入＋輸出＋工具結果＋建置與測試日誌合計）。這是按本會話目前每回合的實際量折算的經驗值，不是官方計費單位；官方若按檔位計費，以檔位為準。
+
+預算：V2 九段合計約 **150 點**（≈15 萬 tokens），加規劃與來回溝通約 **160 點**。單段超過 30 點即視為超支，該段結束時先回報原因，再決定是否拆段。
 
 ## 四、排序理由
 
