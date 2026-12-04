@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  新中医团队 (Xin TCM Team) · 2026
+  新中医团队 (New TCM) · 2026
 </p>
 
 <p align="center">
