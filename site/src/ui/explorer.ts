@@ -602,9 +602,11 @@ export class Explorer {
       btn.dataset.t = key;
       btn.textContent = t()[key];
     }
+    const annotating = next === 'point' || next === 'ref' || next === 'through';
     this.v.canvas.classList.toggle('anno-mode', next === 'point' || next === 'ref');
     if (next === 'off') this.annoSel = null;
-    if (next === 'point') { this.select(null); this.v.canvas.focus?.(); }
+    if (annotating) { this.select(null); this.setHover(-1); }
+    if (next === 'point') this.v.canvas.focus?.();
     this.renderAnnos();
   }
 
@@ -1272,6 +1274,8 @@ export class Explorer {
     });
     cv.addEventListener('pointermove', (e) => {
       if (down || e.pointerType === 'touch') return;
+      // 表面落點／參考點模式：不跟隨穴位浮現提示框，避免遮住新標記
+      if (this.annoMode === 'point' || this.annoMode === 'ref') { if (this.hover >= 0) this.setHover(-1); return; }
       const r = cv.getBoundingClientRect();
       const first = !pending;
       pending = { x: e.clientX - r.left, y: e.clientY - r.top };
