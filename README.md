@@ -5,12 +5,11 @@
 </p>
 
 <p align="center">
-  Yuyue Zhang<sup>1,*</sup>, Timothy G Reese<sup>1</sup>, Yang He<sup>1</sup>, Michael Zhu<sup>1</sup>
+  新中医团队 (Xin TCM Team) · 2026
 </p>
 
 <p align="center">
-  <sup>1</sup><a href="https://elwyn921.github.io/lab-website/">Human Motion &amp; Molecular Health Lab</a>, Department of Statistics, Purdue University<br>
-  <sup>*</sup>Corresponding author: <a href="mailto:zhan6013@purdue.edu">zhan6013@purdue.edu</a>
+  Contact: <a href="mailto:zhan6013@purdue.edu">zhan6013@purdue.edu</a>
 </p>
 
 > **Note** — ACU Nexus is a derivative front end of the Acu361 project (<https://bengdex.github.io/acu-nexus/>), which supplies the dataset and anatomical model unchanged; the dataset is still cited as Acu361. On top of it ACU Nexus adds a Traditional Chinese interface and search, region-based navigation (pick a body part, jump to five random points in it, front/back views, one-click re-centre), the eleven specific-point groupings, prescriptions, nearby points and the 27 proportional bone measurements, plus manual annotation (single point, through-needle, reference point, bilateral mirroring) with JSON export and import (append or overwrite).
@@ -193,6 +192,6 @@ We thank the members of the panel.
 
 ## Contact
 
-For questions or corrections, open a GitHub issue or email Yuyue Zhang (zhan6013@purdue.edu).
+For questions or corrections, open a GitHub issue or email 新中医团队 (zhan6013@purdue.edu).
 
-[Human Motion &amp; Molecular Health Lab](https://elwyn921.github.io/lab-website/), Department of Statistics, Purdue University.
+ACU Nexus is maintained by 新中医团队. The Acu361 dataset and anatomical model are credited in the citation above.

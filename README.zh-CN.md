@@ -5,12 +5,11 @@
 </p>
 
 <p align="center">
-  Yuyue Zhang<sup>1,*</sup>, Timothy G Reese<sup>1</sup>, Yang He<sup>1</sup>, Michael Zhu<sup>1</sup>
+  新中医团队 · 2026
 </p>
 
 <p align="center">
-  <sup>1</sup>普渡大学统计系 <a href="https://elwyn921.github.io/lab-website/">Human Motion &amp; Molecular Health Lab</a><br>
-  <sup>*</sup>通讯作者：<a href="mailto:zhan6013@purdue.edu">zhan6013@purdue.edu</a>
+  联系邮箱：<a href="mailto:zhan6013@purdue.edu">zhan6013@purdue.edu</a>
 </p>
 
 > **说明** — ACU Nexus 是 Acu361 项目的衍生前端（<https://bengdex.github.io/acu-nexus/>），数据集与解剖模型原样沿用，引用时仍称 Acu361。在此之上加入简体／繁体／英文三态界面与搜索、部位导航（点身体分区、随机抽五穴飞近、正／背面切换、一键对正）、十一组特定穴分组、针方、邻近穴位与 27 条骨度分寸，以及单穴／透针／参考点标注、双侧自动镜像与 JSON 导出导入（附加或覆写）。
@@ -186,6 +185,6 @@ GitHub 页面上的「Cite this repository」按钮会根据 [`CITATION.cff`](CI
 
 ## 联系
 
-有问题或勘误，请在 GitHub 提 issue，或发邮件给 Yuyue Zhang（zhan6013@purdue.edu）。
+有问题或勘误，请在 GitHub 提 issue，或发邮件给新中医团队（zhan6013@purdue.edu）。
 
-普渡大学统计系 [Human Motion &amp; Molecular Health Lab](https://elwyn921.github.io/lab-website/)。
+ACU Nexus 由新中医团队维护；Acu361 数据集与解剖模型的作者见上方引用。
