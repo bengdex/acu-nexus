@@ -13,7 +13,7 @@ import { PARTS, PART_BY_ID, partBox, samplePoints, type Face, type PartSide, typ
 import { SHU_SUBS, SIMPLE_GROUPS, ENDPOINT_GROUP, FIRST_POINTS, LAST_POINTS, codesOfSelection, MER_ZH_SHORT } from './groups';
 import { PRESCRIPTIONS, RX_CATEGORIES, rxPoints } from './prescriptions';
 import { loadCustomRx, persistCustomRx, mergeCodes, newCustomId, type CustomRx } from './custom-rx';
-import { loadDoc, persistDoc, distMm, newAnnoId, exportJSON, importJSON, appendDoc, mirrorSide, type AnnoDoc, type AnnoPoint, type AnnoSide, type AnnoEndpoint } from './annotate';
+import { loadDoc, persistDoc, distMm, newAnnoId, exportJSON, importJSON, appendDoc, mirrorSide, emptyDoc, ANNO_BACKUP_KEY, type AnnoDoc, type AnnoPoint, type AnnoSide, type AnnoEndpoint } from './annotate';
 import type { RingSpec } from '../viewer/group-rings';
 
 const $ = <T extends HTMLElement>(sel: string, root: ParentNode = document) => root.querySelector(sel) as T;
@@ -101,7 +101,7 @@ export class Explorer {
   private groupSel: string | null = null; // 特定穴分組/針方選擇 id（'shu'、'shu:LU'、simple id、'rx:<id>'、'custom:<id>'），null＝未選
   private customRx: CustomRx[] = [];
   private draft: string[] = []; // 自訂組合編輯中穴碼
-  private annoDoc: AnnoDoc = { version: 1, points: [], throughs: [], groups: [] };
+  private annoDoc: AnnoDoc = emptyDoc();
   /** 已讀入、尚未決定附加或覆寫的匯入檔。 */
   private pendingImport: AnnoDoc | null = null;
   private annoMode: 'off' | 'point' | 'through' | 'ref' = 'off'; // 標註模式：關閉／單穴／透針／參考點
@@ -958,7 +958,7 @@ export class Explorer {
   private applyImport(mode: 'append' | 'overwrite') {
     const next = this.pendingImport;
     if (!next) return;
-    try { localStorage.setItem('acu361.annotations.v1.bak', exportJSON(this.annoDoc)); } catch { /* 隱私模式忽略 */ }
+    try { localStorage.setItem(ANNO_BACKUP_KEY, exportJSON(this.annoDoc)); } catch { /* 隱私模式忽略 */ }
     let n = 0;
     if (mode === 'overwrite') {
       this.annoDoc = next;

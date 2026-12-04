@@ -1,10 +1,27 @@
-// 人工標註資料庫（V1）：單穴／透針／穴組三類基礎標註，獨立 ID 互相引用，座標不重複建立。
+// 人工標註資料庫（V2）：單穴／透針／穴組三類基礎標註，獨立 ID 互相引用，座標不重複建立。
+// V2 在 V1 之上加門派層：AnnoPoint 可帶 lineage（門派 id）、code（自訂穴代號）、origin（範本或個人）。
 // 只存本機 localStorage 與 JSON 匯入匯出，不寫入正式 361 穴資料檔；未人工核對的定位不作正式定位。
 // 模型直線距離為 mm 幾何距離，不可當一寸；寸數以骨度分寸資料或教材備註為準。
 
 export type AnnoSide = 'L' | 'R' | 'M';
 export type Vec3 = [number, number, number];
 export type AnnoRole = 'main' | 'aux';
+
+/** 來源層：builtin＝內建範本（唯讀）；personal＝使用者自建（可編輯）。 */
+export type AnnoOrigin = 'builtin' | 'personal';
+
+/** 門派（流派）定義。id 為權威識別，名稱可重複。 */
+export interface LineageDef {
+  id: string;
+  name: string;
+  /** 十六進位色值，供 3D 標記與面板著色。 */
+  color?: string;
+  note?: string;
+  /** 範本門派唯讀；個人門派可改可刪。 */
+  origin: AnnoOrigin;
+  createdAt: number;
+  updatedAt: number;
+}
 
 /** 端點引用：既有穴碼 code，或已標單穴 annoId；V1 不開放純自訂位置當端點。 */
 export interface AnnoEndpoint { code?: string; annoId?: string }
@@ -26,6 +43,12 @@ export interface AnnoPoint {
   tag?: 'ref';
   /** 雙側配對：同一穴的左右兩點共用同一 pairId；無此欄位即單側。 */
   pairId?: string;
+  /** V2：門派歸屬，值為 AnnoDoc.lineages 的 id。未標即不屬任何門派。 */
+  lineage?: string;
+  /** V2：自訂穴代號（非 361 WHO 穴碼，例如 WX1）。正經穴沿用正規穴碼，不填此欄。 */
+  code?: string;
+  /** V2：來源層。builtin 唯讀，personal 可編輯；未標視為 personal。 */
+  origin?: AnnoOrigin;
   createdAt: number;
   updatedAt: number;
 }
@@ -66,14 +89,20 @@ export interface AnnoGroup {
 export type AnnoEntity = AnnoPoint | AnnoThrough | AnnoGroup;
 
 export interface AnnoDoc {
-  version: 1;
+  /** 1＝V1 舊檔（無門派層）；2＝V2。記憶體與匯出一律升到 2。 */
+  version: 1 | 2;
+  lineages: LineageDef[];
   points: AnnoPoint[];
   throughs: AnnoThrough[];
   groups: AnnoGroup[];
 }
 
-export const ANNO_SCHEMA_VERSION = 1;
-const KEY = 'acu361.annotations.v1';
+export const ANNO_SCHEMA_VERSION = 2;
+/** V2 主鍵；V1 舊鍵只讀不刪，搬移後仍保留一份。 */
+export const ANNO_KEY = 'acu-nexus.annotations.v2';
+const LEGACY_KEYS = ['acu361.annotations.v1'] as const;
+/** 覆寫匯入前的自動備份鍵。 */
+export const ANNO_BACKUP_KEY = 'acu-nexus.annotations.v2.bak';
 
 const isNum = (x: unknown): x is number => typeof x === 'number' && Number.isFinite(x);
 const isSide = (x: unknown): x is AnnoSide => x === 'L' || x === 'R' || x === 'M';
@@ -85,7 +114,27 @@ export function newAnnoId(): string {
 }
 
 export function emptyDoc(): AnnoDoc {
-  return { version: ANNO_SCHEMA_VERSION, points: [], throughs: [], groups: [] };
+  return { version: ANNO_SCHEMA_VERSION, lineages: [], points: [], throughs: [], groups: [] };
+}
+
+function sanitizeOrigin(x: unknown): AnnoOrigin {
+  return x === 'builtin' ? 'builtin' : 'personal';
+}
+
+function sanitizeLineage(x: unknown): LineageDef | null {
+  if (!x || typeof x !== 'object') return null;
+  const o = x as Record<string, unknown>;
+  if (!str(o.name)) return null;
+  const now = Date.now();
+  return {
+    id: str(o.id) || 'L' + newAnnoId().slice(1),
+    name: str(o.name),
+    ...(str(o.color) ? { color: str(o.color) } : {}),
+    ...(str(o.note) ? { note: str(o.note) } : {}),
+    origin: sanitizeOrigin(o.origin),
+    createdAt: isNum(o.createdAt) ? o.createdAt : now,
+    updatedAt: isNum(o.updatedAt) ? o.updatedAt : now,
+  };
 }
 
 function sanitizePos(x: unknown): Vec3 | null {
@@ -125,6 +174,9 @@ function sanitizePoint(x: unknown): AnnoPoint | null {
     refs: Array.isArray(o.refs) ? o.refs.map(sanitizeRef).filter((r): r is AnnoRef => !!r) : [],
     ...(o.tag === 'ref' ? { tag: 'ref' as const } : {}),
     ...(str(o.pairId) ? { pairId: str(o.pairId) } : {}),
+    ...(str(o.lineage) ? { lineage: str(o.lineage) } : {}),
+    ...(str(o.code) ? { code: str(o.code) } : {}),
+    origin: sanitizeOrigin(o.origin),
     note: str(o.note),
     source: str(o.source),
     hidden: o.hidden === true,
@@ -179,28 +231,57 @@ function sanitizeGroup(x: unknown): AnnoGroup | null {
 }
 
 /** 讀取本機標註；storage 可注入便於測試。畸形條目過濾，舊版/空值回預設文件。 */
-export function loadDoc(storage: Storage | null = null): AnnoDoc {
+function readSafely(st: Storage, key: string): string | null {
+  try { return st.getItem(key); } catch { return null; }
+}
+
+function parseDoc(raw: string | null): AnnoDoc | null {
+  if (!raw) return null;
   try {
-    const raw = (storage ?? (typeof localStorage === 'undefined' ? null : localStorage))?.getItem(KEY);
-    if (!raw) return emptyDoc();
-    const arr: unknown = JSON.parse(raw);
-    if (!arr || typeof arr !== 'object') return emptyDoc();
-    const o = arr as Record<string, unknown>;
+    const v: unknown = JSON.parse(raw);
+    if (!v || typeof v !== 'object') return null;
     return {
       version: ANNO_SCHEMA_VERSION,
-      points: Array.isArray(o.points) ? o.points.map(sanitizePoint).filter((p): p is AnnoPoint => !!p) : [],
-      throughs: Array.isArray(o.throughs) ? o.throughs.map(sanitizeThrough).filter((p): p is AnnoThrough => !!p) : [],
-      groups: Array.isArray(o.groups) ? o.groups.map(sanitizeGroup).filter((p): p is AnnoGroup => !!p) : [],
+      lineages: Array.isArray((v as Record<string, unknown>).lineages)
+        ? ((v as Record<string, unknown>).lineages as unknown[]).map(sanitizeLineage).filter((l): l is LineageDef => !!l)
+        : [],
+      points: Array.isArray((v as Record<string, unknown>).points)
+        ? ((v as Record<string, unknown>).points as unknown[]).map(sanitizePoint).filter((p): p is AnnoPoint => !!p)
+        : [],
+      throughs: Array.isArray((v as Record<string, unknown>).throughs)
+        ? ((v as Record<string, unknown>).throughs as unknown[]).map(sanitizeThrough).filter((p): p is AnnoThrough => !!p)
+        : [],
+      groups: Array.isArray((v as Record<string, unknown>).groups)
+        ? ((v as Record<string, unknown>).groups as unknown[]).map(sanitizeGroup).filter((p): p is AnnoGroup => !!p)
+        : [],
     };
   } catch {
-    return emptyDoc();
+    return null;
   }
 }
 
-/** 寫回本機；storage 可注入。 */
+/** 讀取本機標註；storage 可注入便於測試。舊鍵（V1）可讀，搬進新鍵後舊鍵保留不刪。 */
+export function loadDoc(storage: Storage | null = null): AnnoDoc {
+  const st = storage ?? (typeof localStorage === 'undefined' ? null : localStorage);
+  if (!st) return emptyDoc();
+  const current = parseDoc(readSafely(st, ANNO_KEY));
+  if (current) return current;
+  for (const key of LEGACY_KEYS) {
+    const legacy = parseDoc(readSafely(st, key));
+    if (legacy) {
+      persistDoc(legacy, st);   // 升級後雙寫新鍵
+      return legacy;            // 舊鍵留著當保險
+    }
+  }
+  return emptyDoc();
+}
+
+/** 寫回本機；storage 可注入。一律寫 schema 2。 */
 export function persistDoc(doc: AnnoDoc, storage: Storage | null = null): void {
   try {
-    (storage ?? (typeof localStorage === 'undefined' ? null : localStorage))?.setItem(KEY, JSON.stringify(doc));
+    (storage ?? (typeof localStorage === 'undefined' ? null : localStorage))?.setItem(
+      ANNO_KEY, JSON.stringify({ ...doc, version: ANNO_SCHEMA_VERSION }),
+    );
   } catch {
     /* 隱私模式等寫入失敗靜默忽略 */
   }
@@ -217,9 +298,11 @@ export function importJSON(text: string): AnnoDoc {
   try { raw = JSON.parse(text); } catch { throw new Error('invalid-json'); }
   if (!raw || typeof raw !== 'object') throw new Error('invalid-doc');
   const o = raw as Record<string, unknown>;
-  if (o.version !== undefined && o.version !== ANNO_SCHEMA_VERSION) throw new Error('version-mismatch');
+  const v = o.version;
+  if (v !== undefined && v !== 1 && v !== 2) throw new Error('version-mismatch');
   const doc: AnnoDoc = {
     version: ANNO_SCHEMA_VERSION,
+    lineages: Array.isArray(o.lineages) ? o.lineages.map(sanitizeLineage).filter((l): l is LineageDef => !!l) : [],
     points: Array.isArray(o.points) ? o.points.map(sanitizePoint).filter((p): p is AnnoPoint => !!p) : [],
     throughs: Array.isArray(o.throughs) ? o.throughs.map(sanitizeThrough).filter((p): p is AnnoThrough => !!p) : [],
     groups: Array.isArray(o.groups) ? o.groups.map(sanitizeGroup).filter((p): p is AnnoGroup => !!p) : [],
@@ -228,7 +311,8 @@ export function importJSON(text: string): AnnoDoc {
   return doc;
 }
 
-/** 附加匯入：把 incoming 併進 base，所有傳入實體改發新 ID，並同步改寫內部引用（透針端點、穴組成員、參考點）。 */
+/** 附加匯入：把 incoming 併進 base，所有傳入實體改發新 ID，並同步改寫內部引用（透針端點、穴組成員、參考點）。
+ *  門派按 id 併入，base 同名同 id 者優先。 */
 export function appendDoc(base: AnnoDoc, incoming: AnnoDoc): { doc: AnnoDoc; added: number } {
   const idMap = new Map<string, string>();
   const reg = (id: string) => { if (!idMap.has(id)) idMap.set(id, newAnnoId()); };
@@ -262,8 +346,14 @@ export function appendDoc(base: AnnoDoc, incoming: AnnoDoc): { doc: AnnoDoc; add
     items: g.items.map((it) => (idMap.has(it.ref) ? { ...it, ref: idMap.get(it.ref)! } : { ...it })),
   }));
 
+  const lineages: LineageDef[] = [...(base.lineages ?? [])];
+  for (const l of incoming.lineages ?? []) {
+    if (!lineages.some((x) => x.id === l.id)) lineages.push({ ...l });
+  }
+
   const doc: AnnoDoc = {
     version: ANNO_SCHEMA_VERSION,
+    lineages,
     points: [...base.points, ...points],
     throughs: [...base.throughs, ...throughs],
     groups: [...base.groups, ...groups],
