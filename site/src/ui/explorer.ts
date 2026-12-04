@@ -104,7 +104,7 @@ export class Explorer {
   private annoDoc: AnnoDoc = emptyDoc();
   /** 已讀入、尚未決定附加或覆寫的匯入檔。 */
   private pendingImport: AnnoDoc | null = null;
-  private annoMode: 'off' | 'point' | 'through' | 'ref' = 'off'; // 標註模式：關閉／單穴／透針／參考點
+  private annoMode: 'off' | 'point' | 'through' | 'ref' | 'lineage' = 'off'; // 標註模式：關閉／單穴／透針／參考點／門派穴
   /** 雙側：落一個點時自動在鏡像側補一點；正中線與參考點不適用。 */
   private annoBilateral = true;
   private annoSel: string | null = null; // 正在編輯的單穴 id
@@ -250,6 +250,7 @@ export class Explorer {
       `<select data-anno-kind aria-label="Add annotation kind">` +
       `<option value="point" data-t="annoModePoint"></option>` +
       `<option value="ref" data-t="annoModeRef"></option>` +
+      `<option value="lineage" data-t="annoModeLineage"></option>` +
       `<option value="through" data-t="annoModeThrough"></option></select>` +
       `<button type="button" class="btn anno-mode-btn" data-anno-start aria-pressed="false" data-t="annoStart"></button></div>` +
       `<label class="toggle anno-bi"><input type="checkbox" data-anno-bilateral${this.annoBilateral ? ' checked' : ''}><span data-t="annoBilateral"></span><span class="knob"></span></label>` +
@@ -624,10 +625,10 @@ export class Explorer {
 
   // ---- 人工標註（V1-3：單穴編輯＋參考點距離＋透針＋刪除）----
   /** 開始／停止新增標註；種類取自下拉選單（單穴或透針）。 */
-  private startAnno(kind?: 'point' | 'through' | 'ref') {
-    const pick = $<HTMLSelectElement>('[data-anno-kind]', this.panel)?.value as 'point' | 'through' | 'ref' | undefined;
-    const start: 'point' | 'through' | 'ref' = kind ?? pick ?? 'point';
-    const next: 'off' | 'point' | 'through' | 'ref' = this.annoMode !== 'off' && !kind ? 'off' : start;
+  private startAnno(kind?: 'point' | 'through' | 'ref' | 'lineage') {
+    const pick = $<HTMLSelectElement>('[data-anno-kind]', this.panel)?.value as 'point' | 'through' | 'ref' | 'lineage' | undefined;
+    const start: 'point' | 'through' | 'ref' | 'lineage' = kind ?? pick ?? 'point';
+    const next: 'off' | 'point' | 'through' | 'ref' | 'lineage' = this.annoMode !== 'off' && !kind ? 'off' : start;
     this.annoMode = next;
     const btn = $<HTMLElement>('[data-anno-start]', this.panel);
     if (btn) {
@@ -636,8 +637,8 @@ export class Explorer {
       btn.dataset.t = key;
       btn.textContent = t()[key];
     }
-    const annotating = next === 'point' || next === 'ref' || next === 'through';
-    this.v.canvas.classList.toggle('anno-mode', next === 'point' || next === 'ref');
+    const annotating = next === 'point' || next === 'ref' || next === 'through' || next === 'lineage';
+    this.v.canvas.classList.toggle('anno-mode', next === 'point' || next === 'ref' || next === 'lineage');
     if (next === 'off') this.annoSel = null;
     if (annotating) {
       const wasSel = this.sel;
@@ -646,11 +647,11 @@ export class Explorer {
       if (this.partSel) this.v.focusPart(this.partSel.id, this.partSel.side, this.partFace);
       else if (wasSel) this.v.focusPoint(wasSel, 520);
     }
-    if (next === 'point') this.v.canvas.focus?.();
+    if (next === 'point' || next === 'lineage') this.v.canvas.focus?.();
     this.renderAnnos();
   }
 
-  private addAnnoPoint(pos: THREE.Vector3, tag?: 'ref') {
+  private addAnnoPoint(pos: THREE.Vector3, tag?: 'ref', lineageMode = false) {
     const now = Date.now();
     const side: AnnoSide = pos.x >= 0 ? 'L' : 'R';
     const base: AnnoPoint = {
@@ -659,13 +660,16 @@ export class Explorer {
       ...(tag ? { tag } : {}),
       name: tag === 'ref'
         ? `${t().annoModeRef} ${this.annoDoc.points.filter((x) => x.tag === 'ref').length + 1}`
-        : `${t().annoUnnamed} ${this.annoDoc.points.length + 1}`,
+        : lineageMode
+          ? `${t().annoLineagePoint} ${this.annoDoc.points.length + 1}`
+          : `${t().annoUnnamed} ${this.annoDoc.points.length + 1}`,
       side,
       pos: [pos.x, pos.y, pos.z],
       refs: [],
       note: '',
       source: '',
       hidden: false,
+      origin: 'personal',
       createdAt: now,
       updatedAt: now,
     };
@@ -773,7 +777,7 @@ export class Explorer {
     if (!body) return;
     const s = t();
     const hint = $<HTMLElement>('[data-anno-hint]', this.panel);
-    if (hint) hint.textContent = this.annoMode === 'ref' ? s.annoHintRef : this.annoMode === 'point' ? s.annoHintPoint : this.annoMode === 'through' ? s.annoHintThrough : s.annoHint;
+    if (hint) hint.textContent = this.annoMode === 'ref' ? s.annoHintRef : this.annoMode === 'point' ? s.annoHintPoint : this.annoMode === 'through' ? s.annoHintThrough : this.annoMode === 'lineage' ? s.annoHintLineage : s.annoHint;
     const esc = (x: string) => x.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
     if (!this.atlasDlCache) {
       this.atlasDlCache = this.atlas.codes.map((c) => `<option value="${c.code}">${esc(c.zh)}</option>`).join('');
@@ -801,8 +805,17 @@ export class Explorer {
           `<button type="button" class="anno-del" data-anno-ref-rm="${i}" aria-label="${esc(s.annoDelete)}">×</button></div>`;
       }).join('') : `<div class="anno-empty">${esc(s.annoRefPick)}</div>`;
       const sides: AnnoSide[] = ['L', 'R', 'M'];
+      const showLineage = this.annoMode === 'lineage' || !!sel.lineage || !!sel.code;
+      const lineageRow = showLineage
+        ? `<label><span>${esc(s.annoLineage)}</span><select data-anno-field="lineage">` +
+          `<option value=""${sel.lineage ? '' : ' selected'}>${esc(s.annoLineageNone)}</option>` +
+          this.annoDoc.lineages.map((l) => `<option value="${esc(l.id)}"${sel.lineage === l.id ? ' selected' : ''}>${esc(l.name)}</option>`).join('') +
+          `</select></label>` +
+          `<label><span>${esc(s.annoCode)}</span><input type="text" data-anno-field="code" value="${esc(sel.code ?? '')}" placeholder="WX1" autocomplete="off"></label>`
+        : '';
       card = `<div class="anno-card">` +
         `<label><span>${esc(s.annoName)}</span><input type="text" data-anno-field="name" value="${esc(sel.name)}" autocomplete="off"></label>` +
+        lineageRow +
         `<label><span>${esc(s.annoSide)}</span><select data-anno-field="side">` +
         sides.map((v) => `<option value="${v}"${sel.side === v ? ' selected' : ''}>${v}</option>`).join('') + `</select></label>` +
         `<div class="anno-refs"><span class="anno-lbl">${esc(s.annoRef)}</span>${refs}` +
@@ -866,6 +879,7 @@ export class Explorer {
       if (el.matches('[data-anno-field="name"]')) this.patchPoint({ name: el.value }, true);
       else if (el.matches('[data-anno-field="note"]')) this.patchPoint({ note: el.value }, true);
       else if (el.matches('[data-anno-field="source"]')) this.patchPoint({ source: el.value }, true);
+      else if (el.matches('[data-anno-field="code"]')) this.patchPoint({ code: el.value.trim() }, true);
       else if (el.matches('[data-anno-from]')) this.annoFromText = el.value;
       else if (el.matches('[data-anno-to]')) this.annoToText = el.value;
     });
@@ -874,15 +888,19 @@ export class Explorer {
       if (el.matches('[data-anno-file]')) this.readAnnoFile(el as unknown as HTMLInputElement);
       else if (el.matches('[data-anno-bilateral]')) this.annoBilateral = (el as unknown as HTMLInputElement).checked;
       else if (el.matches('[data-anno-field="side"]')) this.patchPoint({ side: el.value as AnnoSide }, false);
-      else if (el.matches('[data-anno-kind]') && this.annoMode !== 'off') this.startAnno(el.value as 'point' | 'through');
+      else if (el.matches('[data-anno-field="lineage"]')) this.patchPoint({ lineage: el.value }, false);
+      else if (el.matches('[data-anno-kind]') && this.annoMode !== 'off') this.startAnno(el.value as 'point' | 'through' | 'ref' | 'lineage');
     });
   }
 
   /** 就地更新被選單穴；typing=true 時不重繪面板（保留游標與輸入焦點）。 */
-  private patchPoint(patch: Partial<Pick<AnnoPoint, 'name' | 'note' | 'source' | 'side'>>, typing: boolean) {
+  private patchPoint(patch: Partial<Pick<AnnoPoint, 'name' | 'note' | 'source' | 'side' | 'lineage' | 'code'>>, typing: boolean) {
     const sel = this.annoDoc.points.find((p) => p.id === this.annoSel);
     if (!sel) return;
     Object.assign(sel, patch);
+    // 空字串代表清除，不要留 undefined 之外的殘值
+    if (patch.lineage === '') delete sel.lineage;
+    if (patch.code === '') delete sel.code;
     sel.updatedAt = Date.now();
     if (sel.pairId) {
       const mate = this.annoDoc.points.find((q) => q.id !== sel.id && q.pairId === sel.pairId);
@@ -890,6 +908,8 @@ export class Explorer {
         if (patch.name !== undefined) mate.name = patch.name;
         if (patch.note !== undefined) mate.note = patch.note;
         if (patch.source !== undefined) mate.source = patch.source;
+        if (patch.lineage !== undefined) { if (patch.lineage === '') delete mate.lineage; else mate.lineage = patch.lineage; }
+        if (patch.code !== undefined) { if (patch.code === '') delete mate.code; else mate.code = patch.code; }
         mate.updatedAt = Date.now();
       }
     }
@@ -1375,9 +1395,9 @@ export class Explorer {
       const r = cv.getBoundingClientRect();
       const px = e.clientX - r.left, py = e.clientY - r.top;
       // 標註模式：點人體表面落一個標記，不與穴位選取爭用
-      if (this.annoMode === 'point' || this.annoMode === 'ref') {
+      if (this.annoMode === 'point' || this.annoMode === 'ref' || this.annoMode === 'lineage') {
         const hit = this.v.hitSurface(px, py);
-        if (hit) this.addAnnoPoint(hit.pos, this.annoMode === 'ref' ? 'ref' : undefined);
+        if (hit) this.addAnnoPoint(hit.pos, this.annoMode === 'ref' ? 'ref' : undefined, this.annoMode === 'lineage');
         return;
       }
       const id = this.v.pick(px, py, type === 'touch' ? 16 : 7);
@@ -1387,7 +1407,7 @@ export class Explorer {
     cv.addEventListener('pointermove', (e) => {
       if (down || e.pointerType === 'touch') return;
       // 表面落點／參考點模式：不跟隨穴位浮現提示框，避免遮住新標記
-      if (this.annoMode === 'point' || this.annoMode === 'ref') { if (this.hover >= 0) this.setHover(-1); return; }
+      if (this.annoMode === 'point' || this.annoMode === 'ref' || this.annoMode === 'lineage') { if (this.hover >= 0) this.setHover(-1); return; }
       const r = cv.getBoundingClientRect();
       const first = !pending;
       pending = { x: e.clientX - r.left, y: e.clientY - r.top };
