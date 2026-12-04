@@ -160,10 +160,11 @@ The meridian lines were computed from the points. Between consecutive points a l
 | V3           | Textbook prescriptions           | Extend the current 9 prescriptions, grouped by disease and category          |
 | V4           | Ni Haixia prescriptions          | Tagged by lineage, each checked against its source                           |
 | V5           | Tung's extra points              | Common extra points as single annotations, then point groups (e.g. Wan Shun 1/2/3) |
-| V6+          | Flashcard export                 | Specific points first, then all 361; exportable as Anki decks                |
+| V6           | Tung-style prescription import   | The site can import Tung-style prescriptions once the points exist; it ships the format and the annotation, **not** the prescription contents |
+| V7+          | Flashcard export                 | Specific points first, then all 361; exportable as Anki decks                |
 | V10+         | Quiz and daily review            | In-site review queue; cards and questions link back to the 3D location       |
 
-Prescriptions drawn from course material or lineage notes are deliberately not on this public roadmap: they live in a local-only layer (`prescriptions.local.json`, git-ignored) and are never part of the build.
+The dividing line is content, not platform. Point locations and group names are facts and can be public; a teacher's wording of indications, case notes, handouts, screenshots and video are expression and cannot be copied. Any prescription set that belongs to a lineage stays in a local-only layer (`prescriptions.local.json`, git-ignored) and never enters the build or the deployment. Whether to include a specific lineage's prescriptions is a separate decision, to be discussed when the source and permission are clear.
 
 ## Citation
 
