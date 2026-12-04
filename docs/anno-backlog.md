@@ -107,3 +107,9 @@ V1 已交付：單穴、透針、匯出／匯入（附加或覆寫）、除錯�
 - 收錄規則：只取方名／穴位組成／主治分類；不轉載原文、病案、圖片；在世作者標「公開教學資料整理，未經作者審閱」。
 - 成本：900–1500 點、2–3 工作日；主要消耗在董氏穴 → 十四經穴對照與逐方查源。
 - 貢獻入口：V2 一併做 issue 模板「流派資料建議」，兩獨立公開來源或一手出版品為門檻。
+
+### 5.15 資料分層（public / local）
+
+- `prescriptions.public.json`：教科書常見病方與倪海廈方；只放方名、穴碼、自寫主治、source_type、reviewed。進 repo 與部署。
+- `prescriptions.local.json`：林正泰、劉紅雲、課程與門派自建方；寫進 .gitignore，不進 repo、不進 dist，靠 JSON 匯出匯入搬。
+- 公開層每方必填 source_type（textbook／public-video／book／paper）；教科書另記書名、版次、頁碼；倪海廈標「依公開講稿整理，非官方發行」。
