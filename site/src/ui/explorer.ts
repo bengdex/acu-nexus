@@ -15,7 +15,7 @@ import { PRESCRIPTIONS, RX_CATEGORIES, rxPoints } from './prescriptions';
 import { loadCustomRx, persistCustomRx, mergeCodes, newCustomId, type CustomRx } from './custom-rx';
 import { loadDoc, persistDoc, distMm, newAnnoId, exportJSON, importJSON, appendDoc, mirrorSide, emptyDoc, ANNO_BACKUP_KEY, type AnnoDoc, type AnnoPoint, type AnnoSide, type AnnoEndpoint } from './annotate';
 import {
-  createLineage, renameLineage, setLineageColor, deleteLineage, isLineageReadOnly,
+  createLineage, renameLineage, setLineageColor, deleteLineage, isLineageReadOnly, isPointReadOnly,
   countPointsInLineage, lineageById, LINEAGE_FALLBACK_COLOR, LINEAGE_COLORS, pointLineageColor,
   filterPoints, normalizeFilter, pointMatchesFilter, type LineageFilter,
 } from './lineages';
@@ -115,6 +115,8 @@ export class Explorer {
   private annoSel: string | null = null; // 正在編輯的單穴 id
   /** 刪除門派需二次確認：記錄已按下第一次 × 的門派 id。 */
   private linArmedFor: string | null = null;
+  /** 刪除單穴需二次確認：記錄已按下第一次刪除的穴 id。 */
+  private annoDelArmed: string | null = null;
   /** 單穴列表的門派篩選；門派被刪後由 normalizeFilter 回退到 all。 */
   private annoFilter: LineageFilter = 'all';
   private annoFromText = '';
@@ -838,26 +840,35 @@ export class Explorer {
           `<button type="button" class="anno-del" data-anno-ref-rm="${i}" aria-label="${esc(s.annoDelete)}">×</button></div>`;
       }).join('') : `<div class="anno-empty">${esc(s.annoRefPick)}</div>`;
       const sides: AnnoSide[] = ['L', 'R', 'M'];
+      // 範本穴唯讀：欄位全部 disabled，刪除位置換成說明，避免看起來像壞掉。
+      const ro = isPointReadOnly(sel);
+      const dis = ro ? ' disabled' : '';
       const showLineage = this.annoMode === 'lineage' || !!sel.lineage || !!sel.code;
       const lineageRow = showLineage
-        ? `<label><span>${esc(s.annoLineage)}</span><select data-anno-field="lineage">` +
+        ? `<label><span>${esc(s.annoLineage)}</span><select data-anno-field="lineage"${dis}>` +
           `<option value=""${sel.lineage ? '' : ' selected'}>${esc(s.annoLineageNone)}</option>` +
           this.annoDoc.lineages.map((l) => `<option value="${esc(l.id)}"${sel.lineage === l.id ? ' selected' : ''}>${esc(l.name)}</option>`).join('') +
           `</select></label>` +
-          `<label><span>${esc(s.annoCode)}</span><input type="text" data-anno-field="code" value="${esc(sel.code ?? '')}" placeholder="WX1" autocomplete="off"></label>`
+          `<label><span>${esc(s.annoCode)}</span><input type="text" data-anno-field="code" value="${esc(sel.code ?? '')}" placeholder="WX1" autocomplete="off"${dis}></label>`
         : '';
-      card = `<div class="anno-card">` +
-        `<label><span>${esc(s.annoName)}</span><input type="text" data-anno-field="name" value="${esc(sel.name)}" autocomplete="off"></label>` +
+      const doomed = this.annoDelArmed === sel.id;
+      const delRow = ro
+        ? `<div class="anno-ro"><span class="lin-ro">${esc(s.annoReadonly)}</span>` +
+          `<p class="anno-dist-note">${esc(s.annoReadonlyWhy)}</p></div>`
+        : `<div class="b-row"><button type="button" class="btn anno-danger${doomed ? ' is-armed' : ''}" data-anno-del="${sel.id}">` +
+          `${esc(doomed ? s.annoDelConfirm : s.annoDelete)}</button></div>`;
+      card = `<div class="anno-card${ro ? ' is-ro' : ''}">` +
+        `<label><span>${esc(s.annoName)}</span><input type="text" data-anno-field="name" value="${esc(sel.name)}" autocomplete="off"${dis}></label>` +
         lineageRow +
-        `<label><span>${esc(s.annoSide)}</span><select data-anno-field="side">` +
+        `<label><span>${esc(s.annoSide)}</span><select data-anno-field="side"${dis}>` +
         sides.map((v) => `<option value="${v}"${sel.side === v ? ' selected' : ''}>${v}</option>`).join('') + `</select></label>` +
         `<div class="anno-refs"><span class="anno-lbl">${esc(s.annoRef)}</span>${refs}` +
         `<span class="anno-dist-note">${esc(s.annoDistNote)}</span></div>` +
-        `<div class="b-row"><input type="text" data-anno-ref-input list="anno-ep-dl" placeholder="${esc(s.annoRefPick)}" autocomplete="off">` +
-        `<button type="button" class="btn" data-anno-ref-add>${esc(s.annoAddRef)}</button></div>` +
-        `<label><span>${esc(s.annoNote)}</span><input type="text" data-anno-field="note" value="${esc(sel.note)}" autocomplete="off"></label>` +
-        `<label><span>${esc(s.annoSource)}</span><input type="text" data-anno-field="source" value="${esc(sel.source)}" autocomplete="off"></label>` +
-        `<div class="b-row"><button type="button" class="btn anno-danger" data-anno-del="${sel.id}">${esc(s.annoDelete)}</button></div>` +
+        `<div class="b-row"><input type="text" data-anno-ref-input list="anno-ep-dl" placeholder="${esc(s.annoRefPick)}" autocomplete="off"${dis}>` +
+        `<button type="button" class="btn" data-anno-ref-add${dis}>${esc(s.annoAddRef)}</button></div>` +
+        `<label><span>${esc(s.annoNote)}</span><input type="text" data-anno-field="note" value="${esc(sel.note)}" autocomplete="off"${dis}></label>` +
+        `<label><span>${esc(s.annoSource)}</span><input type="text" data-anno-field="source" value="${esc(sel.source)}" autocomplete="off"${dis}></label>` +
+        delRow +
         `</div>`;
     }
 
@@ -965,6 +976,11 @@ export class Explorer {
   private patchPoint(patch: Partial<Pick<AnnoPoint, 'name' | 'note' | 'source' | 'side' | 'lineage' | 'code'>>, typing: boolean) {
     const sel = this.annoDoc.points.find((p) => p.id === this.annoSel);
     if (!sel) return;
+    if (isPointReadOnly(sel)) {
+      this.showAnnoMsg(t().annoReadonly);
+      if (!typing) this.renderAnnos();
+      return;
+    }
     Object.assign(sel, patch);
     // 空字串代表清除，不要留 undefined 之外的殘值
     if (patch.lineage === '') delete sel.lineage;
@@ -1131,6 +1147,13 @@ export class Explorer {
 
   private deleteAnno(id: string) {
     const target = this.annoDoc.points.find((p) => p.id === id);
+    if (isPointReadOnly(target)) { this.showAnnoMsg(t().annoReadonly); return; }
+    if (this.annoDelArmed !== id) {
+      this.annoDelArmed = id;
+      this.showAnnoMsg(t().annoDelConfirm);
+      this.renderAnnos();
+      return;
+    }
     const ids = target?.pairId
       ? this.annoDoc.points.filter((p) => p.pairId === target.pairId).map((p) => p.id)
       : [id];
@@ -1140,6 +1163,7 @@ export class Explorer {
     this.annoDoc.throughs = this.annoDoc.throughs.filter((x) => !ids.includes(x.from.annoId ?? '') && !ids.includes(x.to.annoId ?? ''));
     for (const p of this.annoDoc.points) p.refs = p.refs.filter((r) => !ids.includes(r.annoId ?? ''));
     if (this.annoSel && ids.includes(this.annoSel)) this.annoSel = null;
+    this.annoDelArmed = null;
     persistDoc(this.annoDoc);
     this.renderAnnos();
   }
@@ -1147,6 +1171,7 @@ export class Explorer {
   private removeRef(i: number) {
     const sel = this.annoDoc.points.find((p) => p.id === this.annoSel);
     if (!sel) return;
+    if (isPointReadOnly(sel)) { this.showAnnoMsg(t().annoReadonly); return; }
     sel.refs = sel.refs.filter((_, k) => k !== i);
     sel.updatedAt = Date.now();
     persistDoc(this.annoDoc);
@@ -1157,6 +1182,7 @@ export class Explorer {
     const sel = this.annoDoc.points.find((p) => p.id === this.annoSel);
     const inp = $<HTMLInputElement>('[data-anno-ref-input]', this.panel);
     if (!sel || !inp) return;
+    if (isPointReadOnly(sel)) { this.showAnnoMsg(t().annoReadonly); return; }
     const ep = this.parseEp(inp.value);
     if (!ep) { inp.setAttribute('aria-invalid', 'true'); return; }
     inp.removeAttribute('aria-invalid');
