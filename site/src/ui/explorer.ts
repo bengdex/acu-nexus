@@ -872,7 +872,7 @@ export class Explorer {
             `${ro ? ' readonly' : ''} aria-label="${esc(s.annoLineage)}" autocomplete="off">` +
             `<span class="lin-use" title="${esc(s.annoModeLineage)}">${used}</span>` +
             (ro
-              ? `<span class="lin-ro">${esc(s.annoLineageReadonly)}</span>`
+              ? `<span class="lin-ro" title="${esc(s.annoLineageReadonly)}">${esc(s.annoLineageROBadge)}</span>`
               : `<input class="lin-color" type="color" data-lin-color="${esc(l.id)}" value="${esc(color)}" aria-label="${esc(s.annoLineageColor)}">` +
                 `<button type="button" class="anno-del${this.linArmedFor === l.id ? ' is-armed' : ''}" data-lin-del="${esc(l.id)}"` +
                 ` aria-label="${esc(s.annoLineageDelete)}" title="${esc(this.linArmedFor === l.id ? s.annoLineageConfirm : s.annoLineageDelete)}">×</button>`) +
