@@ -899,6 +899,8 @@ export class Explorer {
     body.innerHTML = `<datalist id="anno-ep-dl">${dl}</datalist>` +
       linBlock +
       filterSel +
+      `<p class="anno-legend"><span class="lg-disc"></span>${esc(s.annoLegendDisc)}` +
+      `<span class="lg-ring"></span>${esc(s.annoLegendRing)}</p>` +
       `<div class="anno-lbl">${esc(s.annoModePoint)}</div><ul class="anno-list">${ptRows}</ul>${card}` +
       `<div class="anno-lbl">${esc(s.annoModeThrough)}</div><ul class="anno-list">${thrRows}</ul>${form}` +
       `<div class="b-row anno-purge"><input type="text" data-anno-purge placeholder="${esc(s.annoPurge)}" autocomplete="off">` +

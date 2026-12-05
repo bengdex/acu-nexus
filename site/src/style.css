@@ -570,6 +570,13 @@ html[data-figure] .topbar, html[data-figure] .skip, html[data-figure] .page, htm
 }
 .lin-new .btn { flex: none; }
 .anno-del.is-armed { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+/* 形制图例：實心＝一般標註、空心環＝門派穴，與 3D 標記一致 */
+.anno-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 0; font-size: 11px; color: var(--muted); }
+.anno-legend span.lg-disc, .anno-legend span.lg-ring {
+  flex: none; width: 9px; height: 9px; border-radius: 50%; margin-right: -7px;
+  border: 1px solid var(--ink-2, #4a443d); background: var(--ink-2, #4a443d);
+}
+.anno-legend span.lg-ring { background: transparent; }
 
 /* debug grid overlay: ?grid=N (2..8), ?cell=r,c to outline one cell */
 .dbg-grid {
