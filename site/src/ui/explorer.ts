@@ -17,6 +17,7 @@ import { loadDoc, persistDoc, distMm, newAnnoId, exportJSON, importJSON, appendD
 import {
   createLineage, renameLineage, setLineageColor, deleteLineage, isLineageReadOnly,
   countPointsInLineage, lineageById, LINEAGE_FALLBACK_COLOR, LINEAGE_COLORS,
+  filterPoints, normalizeFilter, type LineageFilter,
 } from './lineages';
 import type { RingSpec } from '../viewer/group-rings';
 
@@ -114,6 +115,8 @@ export class Explorer {
   private annoSel: string | null = null; // 正在編輯的單穴 id
   /** 刪除門派需二次確認：記錄已按下第一次 × 的門派 id。 */
   private linArmedFor: string | null = null;
+  /** 單穴列表的門派篩選；門派被刪後由 normalizeFilter 回退到 all。 */
+  private annoFilter: LineageFilter = 'all';
   private annoFromText = '';
   private annoToText = '';
   /** 既有 361 穴的 datalist 選項固定不變，快取字串避免每次重繪標註面板時重組。 */
@@ -695,6 +698,7 @@ export class Explorer {
       this.annoDoc.points.push(base);
     }
     this.annoSel = base.id; // 落點後直接開編輯卡，逼使用者命名
+    this.annoFilter = 'all'; // 新點尚未歸派，篩選先放回全部，否則剛落的點看不到
     persistDoc(this.annoDoc);
     this.renderAnnos();
   }
@@ -795,9 +799,22 @@ export class Explorer {
       `<li class="anno-row"><button type="button" class="anno-name" data-anno-pick="${id}" aria-pressed="${this.annoSel === id}">` +
       `<span>${esc(label)}</span>${sub ? `<span class="anno-side">${esc(sub)}</span>` : ''}</button>${del(id)}</li>`;
 
-    const ptRows = this.annoDoc.points.length
-      ? this.annoDoc.points.map((p) => row(p.id, p.tag === 'ref' ? `${s.annoModeRef}-${p.name}` : p.name, p.pairId ? `${p.side}+${mirrorSide(p.side)}` : p.side)).join('')
-      : `<li class="anno-empty">${esc(s.annoEmpty)}</li>`;
+    // 門派篩選：只影響單穴列表；3D 顯隱留給下一段。門派被刪後自動回退到全部。
+    this.annoFilter = normalizeFilter(this.annoDoc, this.annoFilter);
+    const noneCount = this.annoDoc.points.filter((p) => !p.lineage).length;
+    const opt = (v: string, label: string, n: number) =>
+      `<option value="${esc(v)}"${this.annoFilter === v ? ' selected' : ''}>${esc(label)} (${n})</option>`;
+    const filterSel = `<div class="anno-lbl">${esc(s.annoLineageFilter)}</div>` +
+      `<select class="anno-filter" data-lin-filter aria-label="${esc(s.annoLineageFilter)}">` +
+      opt('all', s.annoFilterAll, this.annoDoc.points.length) +
+      opt('none', s.annoLineageNone, noneCount) +
+      this.annoDoc.lineages.map((l) => opt(l.id, l.name, countPointsInLineage(this.annoDoc.points, l.id))).join('') +
+      `</select>`;
+
+    const visible = filterPoints(this.annoDoc, this.annoFilter);
+    const ptRows = visible.length
+      ? visible.map((p) => row(p.id, p.tag === 'ref' ? `${s.annoModeRef}-${p.name}` : p.name, p.pairId ? `${p.side}+${mirrorSide(p.side)}` : p.side)).join('')
+      : `<li class="anno-empty">${esc(this.annoDoc.points.length ? s.annoFilterEmpty : s.annoEmpty)}</li>`;
 
     const sel = this.annoDoc.points.find((p) => p.id === this.annoSel);
     let card = '';
@@ -871,6 +888,7 @@ export class Explorer {
 
     body.innerHTML = `<datalist id="anno-ep-dl">${dl}</datalist>` +
       linBlock +
+      filterSel +
       `<div class="anno-lbl">${esc(s.annoModePoint)}</div><ul class="anno-list">${ptRows}</ul>${card}` +
       `<div class="anno-lbl">${esc(s.annoModeThrough)}</div><ul class="anno-list">${thrRows}</ul>${form}` +
       `<div class="b-row anno-purge"><input type="text" data-anno-purge placeholder="${esc(s.annoPurge)}" autocomplete="off">` +
@@ -926,6 +944,7 @@ export class Explorer {
       else if (el.matches('[data-anno-field="lineage"]')) this.patchPoint({ lineage: el.value }, false);
       else if (el.matches('[data-lin-name]')) this.renameLineageById(el.dataset.linName ?? '', el.value);
       else if (el.matches('[data-lin-color]')) this.recolorLineage(el.dataset.linColor ?? '', el.value);
+      else if (el.matches('[data-lin-filter]')) { this.annoFilter = el.value as LineageFilter; this.renderAnnos(); }
       else if (el.matches('[data-anno-kind]') && this.annoMode !== 'off') this.startAnno(el.value as 'point' | 'through' | 'ref' | 'lineage');
     });
   }

@@ -564,6 +564,11 @@ html[data-figure] .topbar, html[data-figure] .skip, html[data-figure] .page, htm
   border: 1px solid var(--line); border-radius: 5px; padding: 1px 4px;
 }
 .lin-new input[type="text"] { flex: 1; min-width: 0; }
+.anno-filter {
+  width: 100%; font: inherit; font-size: 12.5px; padding: 5px 8px;
+  border: 1px solid var(--line-2); border-radius: 8px; background: var(--surface); color: var(--ink);
+}
+.lin-new .btn { flex: none; }
 .anno-del.is-armed { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
 
 /* debug grid overlay: ?grid=N (2..8), ?cell=r,c to outline one cell */
