@@ -765,7 +765,7 @@ export class Explorer {
     this.v.annoMarkers.set(this.annoDoc.points.filter((p) => !p.hidden).map((p) => {
       // 已歸門派者用該門派色（雙側兩點同色）；未歸派沿用 V1 的配對配色。
       const linHex = pointLineageColor(this.annoDoc, p);
-      if (linHex) return { pos: p.pos, color: new THREE.Color(linHex) };
+      if (linHex) return { pos: p.pos, color: new THREE.Color(linHex), ring: true, size: 1.12 };
       const key = p.pairId ?? p.id;
       let color = colorByKey.get(key);
       if (!color) { color = new THREE.Color(ANNO_COLORS[slot++ % ANNO_COLORS.length]); colorByKey.set(key, color); }

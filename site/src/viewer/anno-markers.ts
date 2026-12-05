@@ -1,4 +1,5 @@
-// 人工標註點的 3D 圖層：與 361 穴點雲分開，畫成實心彩色圓盤＋細深色描邊，避免與既有穴位混淆。
+// 人工標註點的 3D 圖層：與 361 穴點雲分開，實心彩色圓盤＋細深色描邊。
+// 已歸門派的穴改畫成環形（中心留空），形制上與未歸派的實心圓盤區分，不必靠記顏色。
 // 每幀僅更新投影換算；標記尺寸以世界 10 mm 為基準並夾在像素範圍內，縮放時保持可讀。
 
 import * as THREE from 'three';
@@ -9,6 +10,7 @@ const VERT = /* glsl */ `
 attribute vec3 iPos;
 attribute vec3 iColor;
 attribute float iSize;
+attribute float iRing;
 uniform float uWorld;
 uniform float uMinPx;
 uniform float uMaxPx;
@@ -18,7 +20,9 @@ uniform float uLift;
 varying vec2 vUv;
 varying vec3 vColor;
 varying float vPx;
+varying float vRing;
 void main() {
+  vRing = iRing;
   vec4 mv = modelViewMatrix * vec4(iPos, 1.0);
   bool ortho = projectionMatrix[2][3] == 0.0;
   vec3 toCam = ortho ? vec3(0.0, 0.0, 1.0) : normalize(-mv.xyz);
@@ -39,20 +43,23 @@ uniform vec3 uPaper;
 varying vec2 vUv;
 varying vec3 vColor;
 varying float vPx;
+varying float vRing;
 void main() {
   float d = length(vUv);
   float aa = 2.0 / max(vPx, 1.0);
-  // 實心彩色圓盤，外圈一圈細深色描邊增加對比
+  // 實心圓盤；iRing=1 時挖掉中心，成為等寬圓環
   float disc = 1.0 - smoothstep(0.80 - aa, 0.80 + aa, d);
+  float hole = 1.0 - smoothstep(0.42 - aa, 0.42 + aa, d);
+  float body = mix(disc, max(disc - hole, 0.0), vRing);
   float outline = smoothstep(0.80 - aa, 0.80, d) * (1.0 - smoothstep(0.95 - aa, 0.95, d));
   vec3 col = mix(vColor, uInk, outline);
-  float alpha = max(disc, outline);
+  float alpha = max(body, outline);
   if (alpha < 0.02) discard;
   gl_FragColor = vec4(mix(uPaper, col, alpha), alpha);
   #include <colorspace_fragment>
 }`;
 
-export interface MarkerItem { pos: [number, number, number]; color: THREE.Color; size?: number }
+export interface MarkerItem { pos: [number, number, number]; color: THREE.Color; size?: number; ring?: boolean }
 
 export class AnnoMarkers {
   readonly mesh: THREE.Mesh;
@@ -61,6 +68,7 @@ export class AnnoMarkers {
   private pos: THREE.InstancedBufferAttribute;
   private col: THREE.InstancedBufferAttribute;
   private size: THREE.InstancedBufferAttribute;
+  private ring: THREE.InstancedBufferAttribute;
   private shown = true;
 
   constructor() {
@@ -70,9 +78,11 @@ export class AnnoMarkers {
     this.pos = new THREE.InstancedBufferAttribute(new Float32Array(CAP * 3), 3);
     this.col = new THREE.InstancedBufferAttribute(new Float32Array(CAP * 3), 3);
     this.size = new THREE.InstancedBufferAttribute(new Float32Array(CAP).fill(1), 1);
+    this.ring = new THREE.InstancedBufferAttribute(new Float32Array(CAP), 1);
     geo.setAttribute('iPos', this.pos);
     geo.setAttribute('iColor', this.col);
     geo.setAttribute('iSize', this.size);
+    geo.setAttribute('iRing', this.ring);
     geo.instanceCount = 0;
     geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 860, 0), 1400);
     this.geo = geo;
@@ -98,8 +108,9 @@ export class AnnoMarkers {
       this.pos.setXYZ(i, it.pos[0], it.pos[1], it.pos[2]);
       this.col.setXYZ(i, it.color.r, it.color.g, it.color.b);
       this.size.setX(i, it.size ?? 1);
+      this.ring.setX(i, it.ring ? 1 : 0);
     }
-    this.pos.needsUpdate = true; this.col.needsUpdate = true; this.size.needsUpdate = true;
+    this.pos.needsUpdate = true; this.col.needsUpdate = true; this.size.needsUpdate = true; this.ring.needsUpdate = true;
     this.geo.instanceCount = n;
   }
 
