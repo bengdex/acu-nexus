@@ -309,6 +309,10 @@ export class Explorer {
       this.select(this.atlas.byId.get(id)!, true);
     }, (rxId) => this.openRx(rxId), () => this.customRx.map((r) => ({ id: r.id, name: r.name })),
       () => this.annoDoc.points.filter((p) => p.tag === 'ref').map((p) => ({ id: p.id, name: p.name })),
+      (id) => this.pickAnno(id),
+      () => this.annoDoc.points
+        .filter((p) => p.tag !== 'ref')
+        .map((p) => ({ id: p.id, name: p.name, ...(p.code ? { code: p.code } : {}), ...(p.lineage ? { lineageName: lineageById(this.annoDoc, p.lineage)?.name } : {}) })),
       (id) => this.pickAnno(id));
     $('#search-slot').append(this.search.el);
 

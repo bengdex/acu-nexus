@@ -280,11 +280,18 @@ html[data-lang="zh"] .psec h3 { letter-spacing: 0.04em; }
 .anno-bi input:checked ~ .knob { background: var(--accent); }
 .anno-mode-btn[aria-pressed="true"] { background: var(--ink, #2a2622); border-color: var(--ink, #2a2622); color: #fbf8f2; }
 canvas.anno-mode { cursor: crosshair; }
-.rx-result { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.results li.rx-result { display: flex; align-items: center; gap: 8px; cursor: pointer; }
 .rx-badge {
   font-size: 10px; font-family: var(--mono, monospace); font-weight: 700; padding: 1px 5px;
   border-radius: 6px; background: var(--ink, #2a2622); color: #fbf8f2;
 }
+/* 自訂穴在搜尋結果中的徽章與附註（代號、門派） */
+.rx-badge.pt-badge { background: var(--accent-soft); color: var(--accent); }
+.rx-result .rx-badge { flex: none; white-space: nowrap; }
+.rx-result .nm { flex: 1 1 auto; min-width: 0; }
+.pt-code, .pt-line { font-style: normal; font-size: 11px; color: var(--muted); margin-left: 6px; flex: none; }
+.pt-code { font-family: var(--mono, monospace); }
+
 /* 自訂組合編輯器 */
 .builder { padding: 4px 12px 8px; display: flex; flex-direction: column; gap: 7px; }
 .b-row { display: flex; align-items: center; gap: 6px; }

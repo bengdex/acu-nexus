@@ -53,7 +53,9 @@ export class SearchBox {
   constructor(private atlas: Atlas, private onPick: (code: Code) => void, private onPickRx: (id: string) => void,
     private extraRx: () => { id: string; name: string }[] = () => [],
     private extraRef: () => { id: string; name: string }[] = () => [],
-    private onPickRef: (id: string) => void = () => {}) {
+    private onPickRef: (id: string) => void = () => {},
+    private extraPt: () => { id: string; name: string; code?: string; lineageName?: string }[] = () => [],
+    private onPickPt: (id: string) => void = () => {}) {
     this.el = document.createElement('div');
     this.el.className = 'search';
     this.el.innerHTML = `<label class="search-box"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5 5"/></svg>
@@ -69,6 +71,8 @@ export class SearchBox {
     this.input.addEventListener('blur', () => setTimeout(() => this.close(), 120));
     this.list.addEventListener('mousedown', (e) => e.preventDefault());
     this.list.addEventListener('click', (e) => {
+      const ptli = (e.target as HTMLElement).closest('li[data-pt]') as HTMLElement | null;
+      if (ptli) { this.onPickPt(ptli.dataset.pt!); return; }
       const refli = (e.target as HTMLElement).closest('li[data-ref]') as HTMLElement | null;
       if (refli) { this.onPickRef(refli.dataset.ref!); return; }
       const rxli = (e.target as HTMLElement).closest('li[data-rx]') as HTMLElement | null;
@@ -102,11 +106,21 @@ export class SearchBox {
     const refQ = foldZh(q).trim();
     // 「参考点」在繁中輸入下折疊後可能是「参考點」（考、點不在針灸字表），兩種都認
     const refAll = /^(参考点|參考點|参考點|ref|referencepoint)$/.test(refQ);
+    // 自訂穴（含門派穴）：名稱、代號、門派名任一命中即列出
+    const needle = fold(foldZh(q));
+    const ptHits = needle
+      ? this.extraPt().filter((x) => fold(foldZh(`${x.name} ${x.code ?? ''} ${x.lineageName ?? ''}`)).includes(needle))
+      : [];
     const refHits = this.extraRef()
       .filter((x) => refAll || fold(foldZh(x.name)).includes(foldZh(q)))
       .map((x) => ({ id: x.id, name: x.name }));
-    this.list.innerHTML = this.items.length || rxHits.length || refHits.length
-      ? refHits.map((r) =>
+    this.list.innerHTML = this.items.length || rxHits.length || refHits.length || ptHits.length
+      ? ptHits.map((x) =>
+        `<li class="rx-result pt-result" role="option" data-pt="${x.id}"><span class="rx-badge pt-badge">${esc(t().annoLineageBadge)}</span>` +
+        `<span class="nm">${esc(lang === 'en' ? x.name : zhDisplay(x.name, lang))}` +
+        `${x.code ? `<i class="pt-code">${esc(x.code)}</i>` : ''}` +
+        `${x.lineageName ? `<i class="pt-line">${esc(lang === 'en' ? x.lineageName : zhDisplay(x.lineageName, lang))}</i>` : ''}</span></li>`).join('')
+      + refHits.map((r) =>
         `<li class="rx-result ref-result" role="option" data-ref="${r.id}"><span class="rx-badge ref-badge">Ref</span>` +
         `<span class="nm">${esc(`${t().annoModeRef}-${lang === 'en' ? r.name : zhDisplay(r.name, lang)}`)}</span></li>`).join('')
       + rxHits.map((rx) =>
