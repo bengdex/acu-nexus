@@ -134,6 +134,13 @@ export function filterPoints(doc: AnnoDoc, filter: LineageFilter): AnnoPoint[] {
   return doc.points.filter((p) => p.lineage === filter);
 }
 
+/** 單點是否符合當前篩選（供 3D 顯隱與透針端點判定共用）。 */
+export function pointMatchesFilter(p: AnnoPoint, filter: LineageFilter): boolean {
+  if (filter === 'all') return true;
+  if (filter === 'none') return !p.lineage;
+  return p.lineage === filter;
+}
+
 /** 篩選條件是否仍有效（門派被刪後回退到 all，避免列表一片空白）。 */
 export function normalizeFilter(doc: AnnoDoc, filter: LineageFilter): LineageFilter {
   if (filter === 'all' || filter === 'none') return filter;

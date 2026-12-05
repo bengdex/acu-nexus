@@ -17,7 +17,7 @@ import { loadDoc, persistDoc, distMm, newAnnoId, exportJSON, importJSON, appendD
 import {
   createLineage, renameLineage, setLineageColor, deleteLineage, isLineageReadOnly,
   countPointsInLineage, lineageById, LINEAGE_FALLBACK_COLOR, LINEAGE_COLORS, pointLineageColor,
-  filterPoints, normalizeFilter, type LineageFilter,
+  filterPoints, normalizeFilter, pointMatchesFilter, type LineageFilter,
 } from './lineages';
 import type { RingSpec } from '../viewer/group-rings';
 
@@ -762,7 +762,11 @@ export class Explorer {
   private syncAnnoScene() {
     const colorByKey = new Map<string, THREE.Color>();
     let slot = 0;
-    this.v.annoMarkers.set(this.annoDoc.points.filter((p) => !p.hidden).map((p) => {
+    // 面板的門派篩選同時決定 3D 顯隱：不符篩選的點與其透針連線一起收起來。
+    const visible = new Set(
+      this.annoDoc.points.filter((p) => !p.hidden && pointMatchesFilter(p, this.annoFilter)).map((p) => p.id),
+    );
+    this.v.annoMarkers.set(this.annoDoc.points.filter((p) => visible.has(p.id)).map((p) => {
       // 已歸門派者用該門派色（雙側兩點同色）；未歸派沿用 V1 的配對配色。
       const linHex = pointLineageColor(this.annoDoc, p);
       if (linHex) return { pos: p.pos, color: new THREE.Color(linHex), ring: true, size: 1.12 };
@@ -778,6 +782,9 @@ export class Explorer {
     };
     for (const x of this.annoDoc.throughs) {
       if (x.hidden) continue;
+      // 端點是自訂穴時，該穴被篩掉或隱藏就不畫這條線；端點是正經穴則永遠可見。
+      if (x.from.annoId && !visible.has(x.from.annoId)) continue;
+      if (x.to.annoId && !visible.has(x.to.annoId)) continue;
       const a = this.endPos(x.from), b = this.endPos(x.to);
       if (a && b) links.push({ a: off(a), b: off(b) });
     }
