@@ -9,6 +9,9 @@ const CAP = 800;
 const VERT = /* glsl */ `
 attribute vec3 iPos;
 attribute vec3 iColor;
+attribute vec3 iColor2;
+attribute vec3 iColor3;
+attribute float iSeg;
 attribute float iSize;
 attribute float iRing;
 uniform float uWorld;
@@ -19,10 +22,16 @@ uniform vec2 uPxToNdc;
 uniform float uLift;
 varying vec2 vUv;
 varying vec3 vColor;
+varying vec3 vColor2;
+varying vec3 vColor3;
+varying float vSeg;
 varying float vPx;
 varying float vRing;
 void main() {
   vRing = iRing;
+  vSeg = iSeg;
+  vColor2 = iColor2;
+  vColor3 = iColor3;
   vec4 mv = modelViewMatrix * vec4(iPos, 1.0);
   bool ortho = projectionMatrix[2][3] == 0.0;
   vec3 toCam = ortho ? vec3(0.0, 0.0, 1.0) : normalize(-mv.xyz);
@@ -42,6 +51,9 @@ uniform vec3 uInk;
 uniform vec3 uPaper;
 varying vec2 vUv;
 varying vec3 vColor;
+varying vec3 vColor2;
+varying vec3 vColor3;
+varying float vSeg;
 varying float vPx;
 varying float vRing;
 void main() {
@@ -52,14 +64,29 @@ void main() {
   float hole = 1.0 - smoothstep(0.42 - aa, 0.42 + aa, d);
   float body = mix(disc, max(disc - hole, 0.0), vRing);
   float outline = smoothstep(0.80 - aa, 0.80, d) * (1.0 - smoothstep(0.95 - aa, 0.95, d));
-  vec3 col = mix(vColor, uInk, outline);
+  // 一穴多派時把圓盤／圓環按角度切成等份，各段用該門派色（上緣起順時針）
+  vec3 pick = vColor;
+  if (vSeg > 1.5) {
+    float a = atan(vUv.x, -vUv.y);            // 0 = 上緣，順時針為正
+    float t = fract((a / 6.2831853) + 1.0);   // 0..1
+    float k = floor(t * vSeg);
+    pick = k < 0.5 ? vColor : (k < 1.5 ? vColor2 : vColor3);
+  }
+  vec3 col = mix(pick, uInk, outline);
   float alpha = max(body, outline);
   if (alpha < 0.02) discard;
   gl_FragColor = vec4(mix(uPaper, col, alpha), alpha);
   #include <colorspace_fragment>
 }`;
 
-export interface MarkerItem { pos: [number, number, number]; color: THREE.Color; size?: number; ring?: boolean }
+export interface MarkerItem {
+  pos: [number, number, number];
+  color: THREE.Color;
+  /** 多門派時的第 2／3 段顏色（順時針接續），最多三段。 */
+  more?: THREE.Color[];
+  size?: number;
+  ring?: boolean;
+}
 
 export class AnnoMarkers {
   readonly mesh: THREE.Mesh;
@@ -67,6 +94,9 @@ export class AnnoMarkers {
   private geo: THREE.InstancedBufferGeometry;
   private pos: THREE.InstancedBufferAttribute;
   private col: THREE.InstancedBufferAttribute;
+  private col2: THREE.InstancedBufferAttribute;
+  private col3: THREE.InstancedBufferAttribute;
+  private seg: THREE.InstancedBufferAttribute;
   private size: THREE.InstancedBufferAttribute;
   private ring: THREE.InstancedBufferAttribute;
   private shown = true;
@@ -77,10 +107,16 @@ export class AnnoMarkers {
     geo.setIndex([0, 1, 2, 0, 2, 3]);
     this.pos = new THREE.InstancedBufferAttribute(new Float32Array(CAP * 3), 3);
     this.col = new THREE.InstancedBufferAttribute(new Float32Array(CAP * 3), 3);
+    this.col2 = new THREE.InstancedBufferAttribute(new Float32Array(CAP * 3), 3);
+    this.col3 = new THREE.InstancedBufferAttribute(new Float32Array(CAP * 3), 3);
+    this.seg = new THREE.InstancedBufferAttribute(new Float32Array(CAP).fill(1), 1);
     this.size = new THREE.InstancedBufferAttribute(new Float32Array(CAP).fill(1), 1);
     this.ring = new THREE.InstancedBufferAttribute(new Float32Array(CAP), 1);
     geo.setAttribute('iPos', this.pos);
     geo.setAttribute('iColor', this.col);
+    geo.setAttribute('iColor2', this.col2);
+    geo.setAttribute('iColor3', this.col3);
+    geo.setAttribute('iSeg', this.seg);
     geo.setAttribute('iSize', this.size);
     geo.setAttribute('iRing', this.ring);
     geo.instanceCount = 0;
@@ -109,8 +145,13 @@ export class AnnoMarkers {
       this.col.setXYZ(i, it.color.r, it.color.g, it.color.b);
       this.size.setX(i, it.size ?? 1);
       this.ring.setX(i, it.ring ? 1 : 0);
+      const more = it.more ?? [];
+      this.seg.setX(i, Math.min(3, 1 + more.length));
+      this.col2.setXYZ(i, ...(more[0] ? [more[0].r, more[0].g, more[0].b] as [number, number, number] : [it.color.r, it.color.g, it.color.b] as [number, number, number]));
+      this.col3.setXYZ(i, ...(more[1] ? [more[1].r, more[1].g, more[1].b] as [number, number, number] : [it.color.r, it.color.g, it.color.b] as [number, number, number]));
     }
-    this.pos.needsUpdate = true; this.col.needsUpdate = true; this.size.needsUpdate = true; this.ring.needsUpdate = true;
+    this.pos.needsUpdate = true; this.col.needsUpdate = true; this.col2.needsUpdate = true; this.col3.needsUpdate = true;
+    this.seg.needsUpdate = true; this.size.needsUpdate = true; this.ring.needsUpdate = true;
     this.geo.instanceCount = n;
   }
 

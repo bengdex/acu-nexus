@@ -1,5 +1,5 @@
 // 人工標註資料庫（V2）：單穴／透針／穴組三類基礎標註，獨立 ID 互相引用，座標不重複建立。
-// V2 在 V1 之上加門派層：AnnoPoint 可帶 lineage（門派 id）、code（自訂穴代號）、origin（範本或個人）。
+// V2 加門派層（單門派）；V3 把門派改為多值 lineages（一穴可跨派），其餘不變。
 // 只存本機 localStorage 與 JSON 匯入匯出，不寫入正式 361 穴資料檔；未人工核對的定位不作正式定位。
 // 模型直線距離為 mm 幾何距離，不可當一寸；寸數以骨度分寸資料或教材備註為準。
 
@@ -43,8 +43,8 @@ export interface AnnoPoint {
   tag?: 'ref';
   /** 雙側配對：同一穴的左右兩點共用同一 pairId；無此欄位即單側。 */
   pairId?: string;
-  /** V2：門派歸屬，值為 AnnoDoc.lineages 的 id。未標即不屬任何門派。 */
-  lineage?: string;
+  /** V3：門派歸屬可多值（一個穴可同時屬幾個流派），值為 AnnoDoc.lineages 的 id；空即未指定。 */
+  lineages?: string[];
   /** V2：自訂穴代號（非 361 WHO 穴碼，例如 WX1）。正經穴沿用正規穴碼，不填此欄。 */
   code?: string;
   /** V2：來源層。builtin 唯讀，personal 可編輯；未標視為 personal。 */
@@ -89,20 +89,20 @@ export interface AnnoGroup {
 export type AnnoEntity = AnnoPoint | AnnoThrough | AnnoGroup;
 
 export interface AnnoDoc {
-  /** 1＝V1 舊檔（無門派層）；2＝V2。記憶體與匯出一律升到 2。 */
-  version: 1 | 2;
+  /** 1＝V1 舊檔（無門派）；2＝單門派；3＝多門派。記憶體與匯出一律升到 3。 */
+  version: 1 | 2 | 3;
   lineages: LineageDef[];
   points: AnnoPoint[];
   throughs: AnnoThrough[];
   groups: AnnoGroup[];
 }
 
-export const ANNO_SCHEMA_VERSION = 2;
-/** V2 主鍵；V1 舊鍵只讀不刪，搬移後仍保留一份。 */
-export const ANNO_KEY = 'acu-nexus.annotations.v2';
-const LEGACY_KEYS = ['acu361.annotations.v1'] as const;
+export const ANNO_SCHEMA_VERSION = 3;
+/** V3 主鍵；V2／V1 舊鍵只讀不刪，搬移後仍保留一份。 */
+export const ANNO_KEY = 'acu-nexus.annotations.v3';
+const LEGACY_KEYS = ['acu-nexus.annotations.v2', 'acu361.annotations.v1'] as const;
 /** 覆寫匯入前的自動備份鍵。 */
-export const ANNO_BACKUP_KEY = 'acu-nexus.annotations.v2.bak';
+export const ANNO_BACKUP_KEY = 'acu-nexus.annotations.v3.bak';
 
 const isNum = (x: unknown): x is number => typeof x === 'number' && Number.isFinite(x);
 const isSide = (x: unknown): x is AnnoSide => x === 'L' || x === 'R' || x === 'M';
@@ -159,12 +159,20 @@ function sanitizeRef(x: unknown): AnnoRef | null {
   return { kind, ...(ep.code ? { code: ep.code } : {}), ...(ep.annoId ? { annoId: ep.annoId } : {}), note: str(o.note) || undefined };
 }
 
+/** 讀檔時把舊版單值 lineage 與新版陣列統一成陣列，並去重、去掉空值。 */
+function pointLineageIds(o: Record<string, unknown>): string[] | null {
+  const raw = Array.isArray(o.lineages) ? o.lineages : str(o.lineage) ? [str(o.lineage)] : [];
+  const ids = raw.filter((x): x is string => typeof x === 'string' && !!x.trim()).map((x) => x.trim());
+  return [...new Set(ids)].length ? [...new Set(ids)] : null;
+}
+
 function sanitizePoint(x: unknown): AnnoPoint | null {
   if (!x || typeof x !== 'object') return null;
   const o = x as Record<string, unknown>;
   const pos = sanitizePos(o.pos);
   if (!pos || !str(o.name)) return null;
   const now = Date.now();
+  const linIds = pointLineageIds(o) ?? undefined;
   return {
     id: str(o.id) || newAnnoId(),
     kind: 'point',
@@ -174,7 +182,7 @@ function sanitizePoint(x: unknown): AnnoPoint | null {
     refs: Array.isArray(o.refs) ? o.refs.map(sanitizeRef).filter((r): r is AnnoRef => !!r) : [],
     ...(o.tag === 'ref' ? { tag: 'ref' as const } : {}),
     ...(str(o.pairId) ? { pairId: str(o.pairId) } : {}),
-    ...(str(o.lineage) ? { lineage: str(o.lineage) } : {}),
+    ...(linIds ? { lineages: linIds } : {}),
     ...(str(o.code) ? { code: str(o.code) } : {}),
     origin: sanitizeOrigin(o.origin),
     note: str(o.note),
@@ -299,7 +307,7 @@ export function importJSON(text: string): AnnoDoc {
   if (!raw || typeof raw !== 'object') throw new Error('invalid-doc');
   const o = raw as Record<string, unknown>;
   const v = o.version;
-  if (v !== undefined && v !== 1 && v !== 2) throw new Error('version-mismatch');
+  if (v !== undefined && v !== 1 && v !== 2 && v !== 3) throw new Error('version-mismatch');
   const doc: AnnoDoc = {
     version: ANNO_SCHEMA_VERSION,
     lineages: Array.isArray(o.lineages) ? o.lineages.map(sanitizeLineage).filter((l): l is LineageDef => !!l) : [],

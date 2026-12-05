@@ -17,7 +17,8 @@ import { loadDoc, persistDoc, distMm, newAnnoId, exportJSON, importJSON, appendD
 import {
   createLineage, renameLineage, setLineageColor, deleteLineage, isLineageReadOnly, isPointReadOnly,
   countPointsInLineage, lineageById, LINEAGE_FALLBACK_COLOR, LINEAGE_COLORS, pointLineageColor,
-  filterPoints, normalizeFilter, pointMatchesFilter, type LineageFilter,
+  filterPoints, normalizeFilter, pointMatchesFilter, pointLineages, pointInLineage,
+  addLineageToPoint, removeLineageFromPoint, lineageColor, pointLineageColors, type LineageFilter,
 } from './lineages';
 import type { RingSpec } from '../viewer/group-rings';
 
@@ -312,7 +313,10 @@ export class Explorer {
       (id) => this.pickAnno(id),
       () => this.annoDoc.points
         .filter((p) => p.tag !== 'ref')
-        .map((p) => ({ id: p.id, name: p.name, ...(p.code ? { code: p.code } : {}), ...(p.lineage ? { lineageName: lineageById(this.annoDoc, p.lineage)?.name } : {}) })),
+        .map((p) => ({
+          id: p.id, name: p.name, ...(p.code ? { code: p.code } : {}),
+          ...(pointLineages(p).length ? { lineageName: pointLineages(p).map((x) => lineageById(this.annoDoc, x)?.name ?? '').filter(Boolean).join('、') } : {}),
+        })),
       (id) => this.pickAnno(id));
     $('#search-slot').append(this.search.el);
 
@@ -775,7 +779,11 @@ export class Explorer {
     this.v.annoMarkers.set(this.annoDoc.points.filter((p) => visible.has(p.id)).map((p) => {
       // 已歸門派者用該門派色（雙側兩點同色）；未歸派沿用 V1 的配對配色。
       const linHex = pointLineageColor(this.annoDoc, p);
-      if (linHex) return { pos: p.pos, color: new THREE.Color(linHex), ring: true, size: 1.12 };
+      if (linHex) {
+        const colors = pointLineageColors(this.annoDoc, p);
+        const rest = colors.slice(1).map((h) => new THREE.Color(h));
+        return { pos: p.pos, color: new THREE.Color(linHex), ...(rest.length ? { more: rest } : {}), ring: true, size: 1.12 };
+      }
       const key = p.pairId ?? p.id;
       let color = colorByKey.get(key);
       if (!color) { color = new THREE.Color(ANNO_COLORS[slot++ % ANNO_COLORS.length]); colorByKey.set(key, color); }
@@ -817,7 +825,7 @@ export class Explorer {
 
     // 門派篩選：只影響單穴列表；3D 顯隱留給下一段。門派被刪後自動回退到全部。
     this.annoFilter = normalizeFilter(this.annoDoc, this.annoFilter);
-    const noneCount = this.annoDoc.points.filter((p) => !p.lineage).length;
+    const noneCount = this.annoDoc.points.filter((p) => !pointLineages(p).length).length;
     const opt = (v: string, label: string, n: number) =>
       `<option value="${esc(v)}"${this.annoFilter === v ? ' selected' : ''}>${esc(label)} (${n})</option>`;
     const filterSel = `<div class="anno-lbl">${esc(s.annoLineageFilter)}</div>` +
@@ -847,12 +855,25 @@ export class Explorer {
       // 範本穴唯讀：欄位全部 disabled，刪除位置換成說明，避免看起來像壞掉。
       const ro = isPointReadOnly(sel);
       const dis = ro ? ' disabled' : '';
-      const showLineage = this.annoMode === 'lineage' || !!sel.lineage || !!sel.code;
+      const owned = pointLineages(sel);
+      const showLineage = this.annoMode === 'lineage' || owned.length > 0 || !!sel.code;
+      // 多派：已掛的門派做成可移除的小標籤，剩一個「＋ 門派」下拉往上加。
+      const linChips = owned.length
+        ? owned.map((id) => {
+            const l = lineageById(this.annoDoc, id);
+            if (!l) return '';
+            return `<span class="lin-chip"><i class="lin-dot" style="background:${esc(lineageColor(this.annoDoc, id))}"></i>` +
+              `<span>${esc(l.name)}</span>` +
+              `${ro ? '' : `<button type="button" class="lin-chip-x" data-anno-lin-rm="${esc(id)}" aria-label="${esc(s.annoDelete)}">×</button>`}</span>`;
+          }).join('')
+        : `<span class="lin-none">${esc(s.annoLineageNone)}</span>`;
+      const addable = this.annoDoc.lineages.filter((l) => !owned.includes(l.id));
       const lineageRow = showLineage
-        ? `<label><span>${esc(s.annoLineage)}</span><select data-anno-field="lineage"${dis}>` +
-          `<option value=""${sel.lineage ? '' : ' selected'}>${esc(s.annoLineageNone)}</option>` +
-          this.annoDoc.lineages.map((l) => `<option value="${esc(l.id)}"${sel.lineage === l.id ? ' selected' : ''}>${esc(l.name)}</option>`).join('') +
-          `</select></label>` +
+        ? `<div class="anno-lin-row"><span class="anno-lbl">${esc(s.annoLineage)}</span><div class="lin-chips">${linChips}` +
+          `${!ro && addable.length ? `<select class="lin-chip-add" data-anno-lin-add aria-label="${esc(s.annoLineage)}">` +
+            `<option value="">${esc(s.annoLineageTagAdd)}</option>` +
+            addable.map((l) => `<option value="${esc(l.id)}">${esc(l.name)}</option>`).join('') +
+            `</select>` : ''}</div></div>` +
           `<label><span>${esc(s.annoCode)}</span><input type="text" data-anno-field="code" value="${esc(sel.code ?? '')}" placeholder="WX1" autocomplete="off"${dis}></label>`
         : '';
       const doomed = this.annoDelArmed === sel.id;
@@ -933,7 +954,7 @@ export class Explorer {
     const sec = $<HTMLElement>('.anno-sec', this.panel);
     sec.addEventListener('click', (e) => {
       const el = (e.target as HTMLElement).closest<HTMLElement>(
-        '[data-anno-start],[data-anno-pick],[data-anno-del],[data-anno-ref-add],[data-anno-ref-rm],[data-anno-thr-save],[data-anno-purge-go],[data-anno-export],[data-anno-import],[data-anno-imp-append],[data-anno-imp-over],[data-anno-imp-cancel],[data-lin-add],[data-lin-del]');
+        '[data-anno-start],[data-anno-pick],[data-anno-del],[data-anno-lin-rm],[data-anno-ref-add],[data-anno-ref-rm],[data-anno-thr-save],[data-anno-purge-go],[data-anno-export],[data-anno-import],[data-anno-imp-append],[data-anno-imp-over],[data-anno-imp-cancel],[data-lin-add],[data-lin-del]');
       if (!el) return;
       const d = el.dataset;
       if (d.annoStart !== undefined) this.startAnno();
@@ -948,6 +969,7 @@ export class Explorer {
         else this.pickAnno(d.annoPick);
       }
       else if (d.annoDel) this.deleteAnno(d.annoDel);
+      else if (d.annoLinRm) this.removePointLineage(d.annoLinRm);
       else if (d.annoRefRm) this.removeRef(+d.annoRefRm);
       else if (d.annoRefAdd !== undefined) this.addRef();
       else if (d.annoThrSave !== undefined) this.addThrough();
@@ -968,7 +990,8 @@ export class Explorer {
       if (el.matches('[data-anno-file]')) this.readAnnoFile(el as unknown as HTMLInputElement);
       else if (el.matches('[data-anno-bilateral]')) this.annoBilateral = (el as unknown as HTMLInputElement).checked;
       else if (el.matches('[data-anno-field="side"]')) this.patchPoint({ side: el.value as AnnoSide }, false);
-      else if (el.matches('[data-anno-field="lineage"]')) this.patchPoint({ lineage: el.value }, false);
+      else if (el.matches('[data-anno-field="name"]')) this.applyNameLineage();
+      else if (el.matches('[data-anno-lin-add]')) { const id = el.value; el.value = ''; if (id) this.addPointLineage(id); }
       else if (el.matches('[data-lin-name]')) this.renameLineageById(el.dataset.linName ?? '', el.value);
       else if (el.matches('[data-lin-color]')) this.recolorLineage(el.dataset.linColor ?? '', el.value);
       else if (el.matches('[data-lin-filter]')) { this.annoFilter = el.value as LineageFilter; this.renderAnnos(); }
@@ -977,7 +1000,7 @@ export class Explorer {
   }
 
   /** 就地更新被選單穴；typing=true 時不重繪面板（保留游標與輸入焦點）。 */
-  private patchPoint(patch: Partial<Pick<AnnoPoint, 'name' | 'note' | 'source' | 'side' | 'lineage' | 'code'>>, typing: boolean) {
+  private patchPoint(patch: Partial<Pick<AnnoPoint, 'name' | 'note' | 'source' | 'side' | 'code'>>, typing: boolean) {
     const sel = this.annoDoc.points.find((p) => p.id === this.annoSel);
     if (!sel) return;
     if (isPointReadOnly(sel)) {
@@ -987,7 +1010,6 @@ export class Explorer {
     }
     Object.assign(sel, patch);
     // 空字串代表清除，不要留 undefined 之外的殘值
-    if (patch.lineage === '') delete sel.lineage;
     if (patch.code === '') delete sel.code;
     sel.updatedAt = Date.now();
     if (sel.pairId) {
@@ -996,7 +1018,6 @@ export class Explorer {
         if (patch.name !== undefined) mate.name = patch.name;
         if (patch.note !== undefined) mate.note = patch.note;
         if (patch.source !== undefined) mate.source = patch.source;
-        if (patch.lineage !== undefined) { if (patch.lineage === '') delete mate.lineage; else mate.lineage = patch.lineage; }
         if (patch.code !== undefined) { if (patch.code === '') delete mate.code; else mate.code = patch.code; }
         mate.updatedAt = Date.now();
       }
@@ -1008,6 +1029,54 @@ export class Explorer {
       this.v.requestRender();
     } else {
       this.renderAnnos();
+    }
+  }
+
+  /** 把目前選中的穴加入指定門派；雙側配對同步。 */
+  private addPointLineage(id: string) {
+    const sel = this.annoDoc.points.find((p) => p.id === this.annoSel);
+    if (!sel) return;
+    if (isPointReadOnly(sel)) { this.showAnnoMsg(t().annoReadonly); this.renderAnnos(); return; }
+    if (!lineageById(this.annoDoc, id)) return;
+    let doc = addLineageToPoint(this.annoDoc, sel.id, id);
+    if (sel.pairId) {
+      const mate = doc.points.find((q) => q.id !== sel.id && q.pairId === sel.pairId);
+      if (mate) doc = addLineageToPoint(doc, mate.id, id);
+    }
+    this.annoDoc = doc;
+    persistDoc(this.annoDoc);
+    this.renderAnnos();
+  }
+
+  /** 解除目前選中穴的某個門派；不影響其他門派，也不刪穴。 */
+  private removePointLineage(id: string) {
+    const sel = this.annoDoc.points.find((p) => p.id === this.annoSel);
+    if (!sel) return;
+    if (isPointReadOnly(sel)) { this.showAnnoMsg(t().annoReadonly); this.renderAnnos(); return; }
+    let doc = removeLineageFromPoint(this.annoDoc, sel.id, id);
+    if (sel.pairId) {
+      const mate = doc.points.find((q) => q.id !== sel.id && q.pairId === sel.pairId);
+      if (mate) doc = removeLineageFromPoint(doc, mate.id, id);
+    }
+    this.annoDoc = doc;
+    persistDoc(this.annoDoc);
+    this.renderAnnos();
+  }
+
+  /** 命名即分類的輔助：名稱以某門派名開頭時，切掉前綴並把該派補進歸屬（不是唯一真相，改派隨時可改）。 */
+  private applyNameLineage() {
+    const sel = this.annoDoc.points.find((p) => p.id === this.annoSel);
+    if (!sel || isPointReadOnly(sel)) return;
+    for (const l of this.annoDoc.lineages) {
+      const nm = l.name.trim();
+      if (!nm || !sel.name.startsWith(nm) || sel.name.length <= nm.length) continue;
+      const rest = sel.name.slice(nm.length).replace(/^[\s·・\-—_]+/, '').trim();
+      if (!rest) continue;
+      // 已在該派也要切掉前綴（前綴只是輸入習慣），未在才補掛派
+      if (pointInLineage(sel, l.id)) { this.patchPoint({ name: rest }, false); return; }
+      this.patchPoint({ name: rest }, false);
+      this.addPointLineage(l.id);
+      return;
     }
   }
 

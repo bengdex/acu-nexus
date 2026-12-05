@@ -106,9 +106,19 @@ export function setLineageColor(doc: AnnoDoc, id: string, color: string | null):
   return { doc: { ...doc, lineages }, id };
 }
 
+/** 該穴的門派清單（容錯：舊資料可能只有單值，統一由 point's lineages 提供）。 */
+export function pointLineages(p: AnnoPoint): string[] {
+  return p.lineages ?? [];
+}
+
+/** 該穴是否屬於指定門派。 */
+export function pointInLineage(p: AnnoPoint, id: string): boolean {
+  return pointLineages(p).includes(id);
+}
+
 /** 該門派下的自訂穴數量。 */
 export function countPointsInLineage(points: AnnoPoint[], id: string): number {
-  return points.filter((p) => p.lineage === id).length;
+  return points.filter((p) => pointInLineage(p, id)).length;
 }
 
 /** 刪除門派並解除其穴的歸屬（穴本身保留，不連帶刪穴）。 */
@@ -119,10 +129,12 @@ export function deleteLineage(doc: AnnoDoc, id: string): LineageWriteResult & { 
   const now = Date.now();
   let cleared = 0;
   const points = doc.points.map((p) => {
-    if (p.lineage !== id) return p;
+    if (!pointInLineage(p, id)) return p;
     cleared++;
-    const { lineage: _drop, ...rest } = p;
-    return { ...rest, updatedAt: now } as AnnoPoint;
+    const rest = pointLineages(p).filter((x) => x !== id);
+    const next: AnnoPoint = { ...p, updatedAt: now };
+    if (rest.length) next.lineages = rest; else delete next.lineages;
+    return next;
   });
   return { doc: { ...doc, lineages: doc.lineages.filter((l) => l.id !== id), points }, id, cleared };
 }
@@ -130,15 +142,15 @@ export function deleteLineage(doc: AnnoDoc, id: string): LineageWriteResult & { 
 /** 依門派篩選自訂穴；hidden 的點仍保留在結果中，由 3D 層自行決定是否顯示。 */
 export function filterPoints(doc: AnnoDoc, filter: LineageFilter): AnnoPoint[] {
   if (filter === 'all') return doc.points;
-  if (filter === 'none') return doc.points.filter((p) => !p.lineage);
-  return doc.points.filter((p) => p.lineage === filter);
+  if (filter === 'none') return doc.points.filter((p) => !pointLineages(p).length);
+  return doc.points.filter((p) => pointInLineage(p, filter));
 }
 
 /** 單點是否符合當前篩選（供 3D 顯隱與透針端點判定共用）。 */
 export function pointMatchesFilter(p: AnnoPoint, filter: LineageFilter): boolean {
   if (filter === 'all') return true;
-  if (filter === 'none') return !p.lineage;
-  return p.lineage === filter;
+  if (filter === 'none') return !pointLineages(p).length;
+  return pointInLineage(p, filter);
 }
 
 /** 篩選條件是否仍有效（門派被刪後回退到 all，避免列表一片空白）。 */
@@ -157,6 +169,37 @@ export function lineageColor(doc: AnnoDoc, id: string | null | undefined): strin
 /** 該穴所屬門派的自訂色；未歸派或門派沒設色時回 null，由呼叫端退回預設配色。
  *  3D 標記與面板色點共用同一判定，避免兩處顏色不一致。 */
 export function pointLineageColor(doc: AnnoDoc, p: AnnoPoint): string | null {
-  const l = lineageById(doc, p.lineage);
-  return l?.color ?? null;
+  const ids = pointLineages(p);
+  for (const id of ids) {
+    const c = lineageById(doc, id)?.color;
+    if (c) return c;
+  }
+  return null;
+}
+
+/** 該穴各門派的顏色（依掛載順序，最多三段），供 3D 環分色使用。 */
+export function pointLineageColors(doc: AnnoDoc, p: AnnoPoint): string[] {
+  return pointLineages(p).slice(0, 3).map((id) => lineageColor(doc, id));
+}
+
+/** 把穴加入門派（已在其中則原樣返回）。 */
+export function addLineageToPoint(doc: AnnoDoc, pointId: string, id: string): AnnoDoc {
+  const points = doc.points.map((p) => {
+    if (p.id !== pointId || pointInLineage(p, id)) return p;
+    return { ...p, lineages: [...pointLineages(p), id], updatedAt: Date.now() };
+  });
+  return { ...doc, points };
+}
+
+/** 把穴從門派移除（只解除該項，其餘門派與穴本身不受影響）。 */
+export function removeLineageFromPoint(doc: AnnoDoc, pointId: string, id: string): AnnoDoc {
+  const now = Date.now();
+  const points = doc.points.map((p) => {
+    if (p.id !== pointId) return p;
+    const rest = pointLineages(p).filter((x) => x !== id);
+    const next: AnnoPoint = { ...p, updatedAt: now };
+    if (rest.length) next.lineages = rest; else delete next.lineages;
+    return next;
+  });
+  return { ...doc, points };
 }
