@@ -16,7 +16,7 @@ import { loadCustomRx, persistCustomRx, mergeCodes, newCustomId, type CustomRx }
 import { loadDoc, persistDoc, distMm, newAnnoId, exportJSON, importJSON, appendDoc, mirrorSide, emptyDoc, ANNO_BACKUP_KEY, type AnnoDoc, type AnnoPoint, type AnnoSide, type AnnoEndpoint } from './annotate';
 import {
   createLineage, renameLineage, setLineageColor, deleteLineage, isLineageReadOnly,
-  countPointsInLineage, lineageById, LINEAGE_FALLBACK_COLOR, LINEAGE_COLORS,
+  countPointsInLineage, lineageById, LINEAGE_FALLBACK_COLOR, LINEAGE_COLORS, pointLineageColor,
   filterPoints, normalizeFilter, type LineageFilter,
 } from './lineages';
 import type { RingSpec } from '../viewer/group-rings';
@@ -763,6 +763,9 @@ export class Explorer {
     const colorByKey = new Map<string, THREE.Color>();
     let slot = 0;
     this.v.annoMarkers.set(this.annoDoc.points.filter((p) => !p.hidden).map((p) => {
+      // 已歸門派者用該門派色（雙側兩點同色）；未歸派沿用 V1 的配對配色。
+      const linHex = pointLineageColor(this.annoDoc, p);
+      if (linHex) return { pos: p.pos, color: new THREE.Color(linHex) };
       const key = p.pairId ?? p.id;
       let color = colorByKey.get(key);
       if (!color) { color = new THREE.Color(ANNO_COLORS[slot++ % ANNO_COLORS.length]); colorByKey.set(key, color); }

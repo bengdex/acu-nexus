@@ -146,3 +146,10 @@ export const LINEAGE_FALLBACK_COLOR = '#9aa3ad';
 export function lineageColor(doc: AnnoDoc, id: string | null | undefined): string {
   return lineageById(doc, id)?.color ?? LINEAGE_FALLBACK_COLOR;
 }
+
+/** 該穴所屬門派的自訂色；未歸派或門派沒設色時回 null，由呼叫端退回預設配色。
+ *  3D 標記與面板色點共用同一判定，避免兩處顏色不一致。 */
+export function pointLineageColor(doc: AnnoDoc, p: AnnoPoint): string | null {
+  const l = lineageById(doc, p.lineage);
+  return l?.color ?? null;
+}
