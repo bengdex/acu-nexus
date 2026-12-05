@@ -14,6 +14,10 @@ import { SHU_SUBS, SIMPLE_GROUPS, ENDPOINT_GROUP, FIRST_POINTS, LAST_POINTS, cod
 import { PRESCRIPTIONS, RX_CATEGORIES, rxPoints } from './prescriptions';
 import { loadCustomRx, persistCustomRx, mergeCodes, newCustomId, type CustomRx } from './custom-rx';
 import { loadDoc, persistDoc, distMm, newAnnoId, exportJSON, importJSON, appendDoc, mirrorSide, emptyDoc, ANNO_BACKUP_KEY, type AnnoDoc, type AnnoPoint, type AnnoSide, type AnnoEndpoint } from './annotate';
+import {
+  createLineage, renameLineage, setLineageColor, deleteLineage, isLineageReadOnly,
+  countPointsInLineage, lineageById, LINEAGE_FALLBACK_COLOR, LINEAGE_COLORS,
+} from './lineages';
 import type { RingSpec } from '../viewer/group-rings';
 
 const $ = <T extends HTMLElement>(sel: string, root: ParentNode = document) => root.querySelector(sel) as T;
@@ -108,6 +112,8 @@ export class Explorer {
   /** 雙側：落一個點時自動在鏡像側補一點；正中線與參考點不適用。 */
   private annoBilateral = true;
   private annoSel: string | null = null; // 正在編輯的單穴 id
+  /** 刪除門派需二次確認：記錄已按下第一次 × 的門派 id。 */
+  private linArmedFor: string | null = null;
   private annoFromText = '';
   private annoToText = '';
   /** 既有 361 穴的 datalist 選項固定不變，快取字串避免每次重繪標註面板時重組。 */
@@ -837,7 +843,34 @@ export class Explorer {
       `<label><span>${esc(s.annoTo)}</span><input type="text" data-anno-to list="anno-ep-dl" value="${esc(this.annoToText)}" autocomplete="off"></label>` +
       `<div class="b-row"><button type="button" class="btn primary" data-anno-thr-save>${esc(s.annoSaveThrough)}</button></div></div>` : '';
 
+    // 門派管理：名稱行內改名、色點、使用計數；內建範本唯讀，不給改色與刪除。
+    const linRows = this.annoDoc.lineages.length
+      ? this.annoDoc.lineages.map((l) => {
+          const ro = isLineageReadOnly(l);
+          const used = countPointsInLineage(this.annoDoc.points, l.id);
+          const color = l.color ?? LINEAGE_FALLBACK_COLOR;
+          return `<li class="anno-lin-row${ro ? ' is-ro' : ''}">` +
+            `<span class="lin-dot" style="background:${esc(color)}"></span>` +
+            `<input class="lin-name" type="text" data-lin-name="${esc(l.id)}" value="${esc(l.name)}"` +
+            `${ro ? ' readonly' : ''} aria-label="${esc(s.annoLineage)}" autocomplete="off">` +
+            `<span class="lin-use" title="${esc(s.annoModeLineage)}">${used}</span>` +
+            (ro
+              ? `<span class="lin-ro">${esc(s.annoLineageReadonly)}</span>`
+              : `<input class="lin-color" type="color" data-lin-color="${esc(l.id)}" value="${esc(color)}" aria-label="${esc(s.annoLineageColor)}">` +
+                `<button type="button" class="anno-del${this.linArmedFor === l.id ? ' is-armed' : ''}" data-lin-del="${esc(l.id)}"` +
+                ` aria-label="${esc(s.annoLineageDelete)}" title="${esc(this.linArmedFor === l.id ? s.annoLineageConfirm : s.annoLineageDelete)}">×</button>`) +
+            `</li>`;
+        }).join('')
+      : `<li class="anno-empty">${esc(s.annoLineageEmpty)}</li>`;
+    const freeColor = LINEAGE_COLORS.find((c) => !this.annoDoc.lineages.some((l) => l.color === c)) ?? LINEAGE_COLORS[0];
+    const linBlock = `<div class="anno-lin" data-anno-lin><div class="anno-lbl">${esc(s.annoLineageManage)}</div>` +
+      `<ul class="anno-list">${linRows}</ul>` +
+      `<div class="b-row lin-new"><input type="text" data-lin-new placeholder="${esc(s.annoLineageNewPh)}" autocomplete="off">` +
+      `<input class="lin-color" type="color" data-lin-new-color value="${esc(freeColor)}" aria-label="${esc(s.annoLineageColor)}">` +
+      `<button type="button" class="btn" data-lin-add>${esc(s.annoLineageAdd)}</button></div></div>`;
+
     body.innerHTML = `<datalist id="anno-ep-dl">${dl}</datalist>` +
+      linBlock +
       `<div class="anno-lbl">${esc(s.annoModePoint)}</div><ul class="anno-list">${ptRows}</ul>${card}` +
       `<div class="anno-lbl">${esc(s.annoModeThrough)}</div><ul class="anno-list">${thrRows}</ul>${form}` +
       `<div class="b-row anno-purge"><input type="text" data-anno-purge placeholder="${esc(s.annoPurge)}" autocomplete="off">` +
@@ -855,7 +888,7 @@ export class Explorer {
     const sec = $<HTMLElement>('.anno-sec', this.panel);
     sec.addEventListener('click', (e) => {
       const el = (e.target as HTMLElement).closest<HTMLElement>(
-        '[data-anno-start],[data-anno-pick],[data-anno-del],[data-anno-ref-add],[data-anno-ref-rm],[data-anno-thr-save],[data-anno-purge-go],[data-anno-export],[data-anno-import],[data-anno-imp-append],[data-anno-imp-over],[data-anno-imp-cancel]');
+        '[data-anno-start],[data-anno-pick],[data-anno-del],[data-anno-ref-add],[data-anno-ref-rm],[data-anno-thr-save],[data-anno-purge-go],[data-anno-export],[data-anno-import],[data-anno-imp-append],[data-anno-imp-over],[data-anno-imp-cancel],[data-lin-add],[data-lin-del]');
       if (!el) return;
       const d = el.dataset;
       if (d.annoStart !== undefined) this.startAnno();
@@ -873,6 +906,8 @@ export class Explorer {
       else if (d.annoRefRm) this.removeRef(+d.annoRefRm);
       else if (d.annoRefAdd !== undefined) this.addRef();
       else if (d.annoThrSave !== undefined) this.addThrough();
+      else if (d.linAdd !== undefined) this.addLineage();
+      else if (d.linDel) this.removeLineage(d.linDel);
     });
     sec.addEventListener('input', (e) => {
       const el = e.target as HTMLInputElement;
@@ -889,6 +924,8 @@ export class Explorer {
       else if (el.matches('[data-anno-bilateral]')) this.annoBilateral = (el as unknown as HTMLInputElement).checked;
       else if (el.matches('[data-anno-field="side"]')) this.patchPoint({ side: el.value as AnnoSide }, false);
       else if (el.matches('[data-anno-field="lineage"]')) this.patchPoint({ lineage: el.value }, false);
+      else if (el.matches('[data-lin-name]')) this.renameLineageById(el.dataset.linName ?? '', el.value);
+      else if (el.matches('[data-lin-color]')) this.recolorLineage(el.dataset.linColor ?? '', el.value);
       else if (el.matches('[data-anno-kind]') && this.annoMode !== 'off') this.startAnno(el.value as 'point' | 'through' | 'ref' | 'lineage');
     });
   }
@@ -1003,6 +1040,62 @@ export class Explorer {
     if (!e) return;
     e.textContent = text;
     e.hidden = !text;
+  }
+
+  /** 新增門派：名稱必填，顏色取目前選的色塊；重名只提示，不擋。 */
+  private addLineage() {
+    const s = t();
+    const input = $<HTMLInputElement>('[data-lin-new]', this.panel);
+    const color = $<HTMLInputElement>('[data-lin-new-color]', this.panel);
+    const r = createLineage(this.annoDoc, input?.value ?? '', { color: color?.value });
+    if (r.error) { this.showAnnoMsg(s.annoLineageNeedName); return; }
+    this.annoDoc = r.doc;
+    this.linArmedFor = null;
+    persistDoc(this.annoDoc);
+    this.showAnnoMsg(r.warning ? s.annoLineageDup : '');
+    this.renderAnnos();
+  }
+
+  /** 行內改名（失焦或 Enter 觸發，不需逐字重繪）。 */
+  private renameLineageById(id: string, name: string) {
+    const s = t();
+    const r = renameLineage(this.annoDoc, id, name);
+    if (r.error === 'readonly') { this.showAnnoMsg(s.annoLineageReadonly); this.renderAnnos(); return; }
+    if (r.error === 'empty-name') { this.showAnnoMsg(s.annoLineageNeedName); this.renderAnnos(); return; }
+    if (!r.id) return;
+    this.annoDoc = r.doc;
+    persistDoc(this.annoDoc);
+    this.showAnnoMsg(r.warning ? s.annoLineageDup : '');
+    this.renderAnnos();
+  }
+
+  private recolorLineage(id: string, color: string) {
+    const r = setLineageColor(this.annoDoc, id, color || null);
+    if (r.error) { this.showAnnoMsg(t().annoLineageReadonly); this.renderAnnos(); return; }
+    this.annoDoc = r.doc;
+    persistDoc(this.annoDoc);
+    this.renderAnnos();
+  }
+
+  /** 刪除門派需二次點擊；只解除穴的歸屬，不刪穴。 */
+  private removeLineage(id: string) {
+    const s = t();
+    const target = lineageById(this.annoDoc, id);
+    if (!target) return;
+    if (isLineageReadOnly(target)) { this.showAnnoMsg(s.annoLineageReadonly); return; }
+    if (this.linArmedFor !== id) {
+      this.linArmedFor = id;
+      this.showAnnoMsg(s.annoLineageConfirm);
+      this.renderAnnos();
+      return;
+    }
+    const r = deleteLineage(this.annoDoc, id);
+    if (r.error) { this.showAnnoMsg(s.annoLineageReadonly); return; }
+    this.annoDoc = r.doc;
+    this.linArmedFor = null;
+    persistDoc(this.annoDoc);
+    this.renderAnnos();
+    this.showAnnoMsg(`${s.annoLineageDeleted} ${r.cleared}`);
   }
 
   private deleteAnno(id: string) {
