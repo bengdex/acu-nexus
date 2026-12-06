@@ -156,12 +156,13 @@ The meridian lines were computed from the points. Between consecutive points a l
 | **Priority** | **Item**                         | **What it adds**                                                            |
 |--------------|----------------------------------|-----------------------------------------------------------------------------|
 | V2           | Lineage points                   | Add your own non-meridian points and tag them to one or more lineages; table-based batch import (lineage, group, code, indications, placed by body region), one-side-first mirroring and point repositioning; built-in templates read-only, personal ones editable |
-| V3           | Textbook prescriptions           | Extend the current 9 prescriptions, grouped by disease and category          |
-| V4           | Ni Haixia prescriptions          | Tagged by lineage, each checked against its source                           |
-| V5           | Tung's extra points              | Common extra points as single annotations, then point groups (e.g. Wan Shun 1/2/3) |
-| V6           | Tung-style prescription import   | The site can import Tung-style prescriptions once the points exist; it ships the format and the annotation, **not** the prescription contents |
-| V7+          | Flashcard export                 | Specific points first, then all 361; exportable as Anki decks                |
-| V10+         | Quiz and daily review            | In-site review queue; cards and questions link back to the 3D location       |
+| V3           | Extra (non-standard) points      | About 48 textbook extra points (Yintang, Taiyang, Sishencong, Dingchuan, Jiaji, Baxie, Shixuan, Xiyan ...) as single annotations, searchable and jumpable; shown apart from the 361 meridian points and copyable to a personal layer for editing |
+| V4           | Textbook prescriptions           | Extend the current 9 prescriptions, grouped by disease and category          |
+| V5           | Ni Haixia prescriptions          | Tagged by lineage, each checked against its source                           |
+| V6           | Tung's extra points              | Common extra points as single annotations, then point groups (e.g. Wan Shun 1/2/3) |
+| V7           | Tung-style prescription import   | The site can import Tung-style prescriptions once the points exist; it ships the format and the annotation, **not** the prescription contents |
+| V9+          | Flashcard export                 | Specific points first, then all 361; exportable as Anki decks                |
+| V12+         | Quiz and daily review            | In-site review queue; cards and questions link back to the 3D location       |
 
 The dividing line is content, not platform. Point locations and group names are facts and can be public; a teacher's wording of indications, case notes, handouts, screenshots and video are expression and cannot be copied. Any prescription set that belongs to a lineage stays in a local-only layer (`prescriptions.local.json`, git-ignored) and never enters the build or the deployment. Whether to include a specific lineage's prescriptions is a separate decision, to be discussed when the source and permission are clear.
 

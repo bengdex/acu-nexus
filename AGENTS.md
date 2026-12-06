@@ -66,7 +66,7 @@ curl -H "Authorization: token $TOKEN" -H "Accept: application/vnd.github.raw" \
 ## 四、既有決策（不要重新推翻）
 
 - 公開層 `prescriptions.public.json` 進 repo；私人層 `prescriptions.local.json` 進 `.gitignore`，永不進構建與部署。
-- 董氏針方只做「匯入支援」，不隨附內容（V6）。
+- 董氏針方只做「匯入支援」，不隨附內容（V7）。
 - 站點公開、`robots.txt` 允許抓取；是否加 `noindex` 未定。
 - 內建範本唯讀由資料層判定（`origin: 'builtin'`），UI 灰化只是提示，不是保護本身。
 - 標註文件版本 3（鍵 `acu-nexus.annotations.v3`）；v2／v1 舊鍵只讀保留，升級時不刪。
