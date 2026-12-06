@@ -285,6 +285,15 @@ canvas.anno-mode { cursor: crosshair; }
   font-size: 10px; font-family: var(--mono, monospace); font-weight: 700; padding: 1px 5px;
   border-radius: 6px; background: var(--ink, #2a2622); color: #fbf8f2;
 }
+/* 批量表格匯入 */
+.anno-batch { display: flex; flex-direction: column; gap: 6px; padding-top: 4px; }
+.anno-batch textarea {
+  width: 100%; min-height: 62px; resize: vertical; font: 12px/1.5 var(--mono, monospace);
+  padding: 6px 8px; border: 1px solid var(--line-2); border-radius: 8px; background: var(--surface); color: var(--ink);
+}
+.anno-tools { flex-wrap: wrap; gap: 6px; }
+canvas.anno-move { cursor: cell; }
+
 /* 自訂穴在搜尋結果中的徽章與附註（代號、門派） */
 .rx-badge.pt-badge { background: var(--accent-soft); color: var(--accent); }
 .rx-result .rx-badge { flex: none; white-space: nowrap; }

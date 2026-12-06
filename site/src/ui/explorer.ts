@@ -36,6 +36,22 @@ const PART_SHORT_EN: Record<string, string> = {
   hand: 'Palm', thigh: 'Thigh', knee: 'Knee', lowerLeg: 'Calf', foot: 'Foot',
 };
 
+/** 董氏十二部位 → 站點部位與段內範圍。回傳 null 表示分區未知。 */
+const FEN_BLOCKS: Record<string, { part: string; ok?: (v: [number, number, number]) => boolean }> = {
+  一一: { part: 'hand', ok: (v) => v[1] < 700 },
+  二二: { part: 'hand', ok: (v) => v[1] >= 700 },
+  三三: { part: 'forearm' },
+  四四: { part: 'upperArm' },
+  五五: { part: 'foot', ok: (v) => v[1] < 30 },
+  六六: { part: 'foot', ok: (v) => v[1] >= 30 },
+  七七: { part: 'lowerLeg' },
+  八八: { part: 'thigh' },
+  九九: { part: 'head', ok: (v) => Math.abs(v[0]) > 55 },
+  十十: { part: 'head', ok: (v) => v[2] >= 0 },
+  十一: { part: 'backWaist' },
+  十二: { part: 'chestAbdomen' },
+};
+
 const ANNO_COLORS = ['#d2453b', '#3d8fd6', '#3e9a5e', '#e57a2e', '#6e4bb3', '#1e9aa0', '#b5880f', '#a63c8c'];
 
 // 最小包圍圓（Ritter 近似）：從最遠點對開始，再迭代把超出的點納入，回傳圓心與 mm 半徑
@@ -120,6 +136,10 @@ export class Explorer {
   private annoDelArmed: string | null = null;
   /** 單穴列表的門派篩選；門派被刪後由 normalizeFilter 回退到 all。 */
   private annoFilter: LineageFilter = 'all';
+  /** 重新定位中：值為正在移動的單穴 id；非 null 時畫布點擊改成移動而非落新點。 */
+  private annoMoveId: string | null = null;
+  /** 批量表格貼上的原文，重繪時保留，避免面板一刷新就清空。 */
+  private batchText = '';
   private annoFromText = '';
   private annoToText = '';
   /** 既有 361 穴的 datalist 選項固定不變，快取字串避免每次重繪標註面板時重組。 */
@@ -876,6 +896,12 @@ export class Explorer {
             `</select>` : ''}</div></div>` +
           `<label><span>${esc(s.annoCode)}</span><input type="text" data-anno-field="code" value="${esc(sel.code ?? '')}" placeholder="WX1" autocomplete="off"${dis}></label>`
         : '';
+      const grpRow = `<label><span>${esc(s.annoGroup)}</span><input type="text" data-anno-field="grp" value="${esc(sel.grp ?? '')}" autocomplete="off"${dis}></label>` +
+        `<label><span>${esc(s.annoInd)}</span><input type="text" data-anno-field="ind" value="${esc(sel.ind ?? '')}" autocomplete="off"${dis}></label>`;
+      const tools = ro ? '' : `<div class="b-row anno-tools">` +
+        `<button type="button" class="btn" data-anno-move="${sel.id}">${esc(this.annoMoveId === sel.id ? s.annoMoveCancel : s.annoMove)}</button>` +
+        `${sel.side !== 'M' && !sel.pairId ? `<button type="button" class="btn" data-anno-mirror="${sel.id}">${esc(s.annoMirror)}</button>` : ''}` +
+        `</div>`;
       const doomed = this.annoDelArmed === sel.id;
       const delRow = ro
         ? `<div class="anno-ro"><span class="lin-ro">${esc(s.annoReadonly)}</span>` +
@@ -884,9 +910,10 @@ export class Explorer {
           `${esc(doomed ? s.annoDelConfirm : s.annoDelete)}</button></div>`;
       card = `<div class="anno-card${ro ? ' is-ro' : ''}">` +
         `<label><span>${esc(s.annoName)}</span><input type="text" data-anno-field="name" value="${esc(sel.name)}" autocomplete="off"${dis}></label>` +
-        lineageRow +
+        lineageRow + grpRow +
         `<label><span>${esc(s.annoSide)}</span><select data-anno-field="side"${dis}>` +
         sides.map((v) => `<option value="${v}"${sel.side === v ? ' selected' : ''}>${v}</option>`).join('') + `</select></label>` +
+        tools +
         `<div class="anno-refs"><span class="anno-lbl">${esc(s.annoRef)}</span>${refs}` +
         `<span class="anno-dist-note">${esc(s.annoDistNote)}</span></div>` +
         `<div class="b-row"><input type="text" data-anno-ref-input list="anno-ep-dl" placeholder="${esc(s.annoRefPick)}" autocomplete="off"${dis}>` +
@@ -944,6 +971,11 @@ export class Explorer {
       `<div class="b-row anno-xfer"><button type="button" class="btn" data-anno-export>${esc(s.annoExport)}</button>` +
       `<button type="button" class="btn" data-anno-import>${esc(s.annoImport)}</button>` +
       `<input type="file" accept="application/json,.json" data-anno-file hidden></div>` +
+      `<div class="anno-batch"><div class="anno-lbl">${esc(s.annoBatch)}</div>` +
+      `<textarea data-anno-batch rows="3" placeholder="${esc(s.annoBatchPh)}" spellcheck="false">${esc(this.batchText)}</textarea>` +
+      `<div class="b-row"><button type="button" class="btn primary" data-anno-batch-go>${esc(s.annoBatchGo)}</button>` +
+      `<button type="button" class="btn" data-anno-mirror-all>${esc(s.annoMirrorAll)}</button></div>` +
+      `<p class="anno-dist-note">${esc(s.annoBatchHint)}</p></div>` +
       (this.pendingImport ? `<div class="anno-imp"><span class="anno-imp-ask">${esc(s.annoImportAsk)}</span>` +
         `<div class="b-row"><button type="button" class="btn primary" data-anno-imp-append>${esc(s.annoImportAppend)}</button>` +
         `<button type="button" class="btn" data-anno-imp-over>${esc(s.annoImportOverwrite)}</button>` +
@@ -954,7 +986,7 @@ export class Explorer {
     const sec = $<HTMLElement>('.anno-sec', this.panel);
     sec.addEventListener('click', (e) => {
       const el = (e.target as HTMLElement).closest<HTMLElement>(
-        '[data-anno-start],[data-anno-pick],[data-anno-del],[data-anno-lin-rm],[data-anno-ref-add],[data-anno-ref-rm],[data-anno-thr-save],[data-anno-purge-go],[data-anno-export],[data-anno-import],[data-anno-imp-append],[data-anno-imp-over],[data-anno-imp-cancel],[data-lin-add],[data-lin-del]');
+        '[data-anno-start],[data-anno-pick],[data-anno-del],[data-anno-lin-rm],[data-anno-ref-add],[data-anno-ref-rm],[data-anno-thr-save],[data-anno-purge-go],[data-anno-export],[data-anno-import],[data-anno-imp-append],[data-anno-imp-over],[data-anno-imp-cancel],[data-lin-add],[data-lin-del],[data-anno-batch-go],[data-anno-move],[data-anno-mirror],[data-anno-mirror-all]');
       if (!el) return;
       const d = el.dataset;
       if (d.annoStart !== undefined) this.startAnno();
@@ -973,6 +1005,10 @@ export class Explorer {
       else if (d.annoRefRm) this.removeRef(+d.annoRefRm);
       else if (d.annoRefAdd !== undefined) this.addRef();
       else if (d.annoThrSave !== undefined) this.addThrough();
+      else if (d.annoBatchGo !== undefined) this.importBatch();
+      else if (d.annoMove) this.toggleMove(d.annoMove);
+      else if (d.annoMirror) this.makeMate(d.annoMirror);
+      else if (d.annoMirrorAll !== undefined) this.mirrorAll();
       else if (d.linAdd !== undefined) this.addLineage();
       else if (d.linDel) this.removeLineage(d.linDel);
     });
@@ -982,6 +1018,9 @@ export class Explorer {
       else if (el.matches('[data-anno-field="note"]')) this.patchPoint({ note: el.value }, true);
       else if (el.matches('[data-anno-field="source"]')) this.patchPoint({ source: el.value }, true);
       else if (el.matches('[data-anno-field="code"]')) this.patchPoint({ code: el.value.trim() }, true);
+      else if (el.matches('[data-anno-field="grp"]')) this.patchPoint({ grp: el.value.trim() }, true);
+      else if (el.matches('[data-anno-field="ind"]')) this.patchPoint({ ind: el.value.trim() }, true);
+      else if (el.matches('[data-anno-batch]')) this.batchText = el.value;
       else if (el.matches('[data-anno-from]')) this.annoFromText = el.value;
       else if (el.matches('[data-anno-to]')) this.annoToText = el.value;
     });
@@ -1000,7 +1039,7 @@ export class Explorer {
   }
 
   /** 就地更新被選單穴；typing=true 時不重繪面板（保留游標與輸入焦點）。 */
-  private patchPoint(patch: Partial<Pick<AnnoPoint, 'name' | 'note' | 'source' | 'side' | 'code'>>, typing: boolean) {
+  private patchPoint(patch: Partial<Pick<AnnoPoint, 'name' | 'note' | 'source' | 'side' | 'code' | 'grp' | 'ind'>>, typing: boolean) {
     const sel = this.annoDoc.points.find((p) => p.id === this.annoSel);
     if (!sel) return;
     if (isPointReadOnly(sel)) {
@@ -1011,6 +1050,8 @@ export class Explorer {
     Object.assign(sel, patch);
     // 空字串代表清除，不要留 undefined 之外的殘值
     if (patch.code === '') delete sel.code;
+    if (patch.grp === '') delete sel.grp;
+    if (patch.ind === '') delete sel.ind;
     sel.updatedAt = Date.now();
     if (sel.pairId) {
       const mate = this.annoDoc.points.find((q) => q.id !== sel.id && q.pairId === sel.pairId);
@@ -1019,6 +1060,8 @@ export class Explorer {
         if (patch.note !== undefined) mate.note = patch.note;
         if (patch.source !== undefined) mate.source = patch.source;
         if (patch.code !== undefined) { if (patch.code === '') delete mate.code; else mate.code = patch.code; }
+        if (patch.grp !== undefined) { if (patch.grp === '') delete mate.grp; else mate.grp = patch.grp; }
+        if (patch.ind !== undefined) { if (patch.ind === '') delete mate.ind; else mate.ind = patch.ind; }
         mate.updatedAt = Date.now();
       }
     }
@@ -1078,6 +1121,152 @@ export class Explorer {
       this.addPointLineage(l.id);
       return;
     }
+  }
+
+  /** 進出「重新定位」：進入後下一次體表點擊改成移動這個穴。 */
+  private toggleMove(id: string) {
+    const sel = this.annoDoc.points.find((p) => p.id === id);
+    if (!sel || isPointReadOnly(sel)) return;
+    this.annoMoveId = this.annoMoveId === id ? null : id;
+    this.renderAnnos();
+    this.showAnnoMsg(this.annoMoveId ? t().annoMoveHint : '');
+    this.v.canvas.classList.toggle('anno-move', !!this.annoMoveId);
+  }
+
+  /** 把指定穴移到體表新位置；成對的穴同步鏡像移動。 */
+  private moveAnnoPoint(id: string, pos: { x: number; y: number; z: number }) {
+    const sel = this.annoDoc.points.find((p) => p.id === id);
+    if (!sel || isPointReadOnly(sel)) return;
+    sel.pos = [pos.x, pos.y, pos.z];
+    sel.updatedAt = Date.now();
+    if (sel.pairId) {
+      const mate = this.annoDoc.points.find((q) => q.id !== sel.id && q.pairId === sel.pairId);
+      if (mate) { mate.pos = [-pos.x, pos.y, pos.z]; mate.updatedAt = Date.now(); }
+    }
+    this.annoMoveId = null;
+    this.v.canvas.classList.remove('anno-move');
+    persistDoc(this.annoDoc);
+    this.annoSel = sel.id;
+    this.v.focusAt(new THREE.Vector3(sel.pos[0], sel.pos[1], sel.pos[2]), 460);
+    this.renderAnnos();
+    this.showAnnoMsg(t().annoMoveDone);
+  }
+
+  /** 依鏡像補出對側一穴；已成對或正中線的穴不處理。 */
+  private makeMate(id: string) {
+    const p = this.annoDoc.points.find((q) => q.id === id);
+    if (!p || p.side === 'M' || isPointReadOnly(p)) return;
+    if (p.pairId) { this.showAnnoMsg(t().annoMirrorExists); return; }
+    const now = Date.now();
+    const pairId = newAnnoId();
+    p.pairId = pairId;
+    p.updatedAt = now;
+    const mate: AnnoPoint = {
+      ...p,
+      id: newAnnoId(),
+      pairId,
+      side: mirrorSide(p.side),
+      pos: [-p.pos[0], p.pos[1], p.pos[2]],
+      createdAt: now,
+      updatedAt: now,
+    };
+    this.annoDoc.points.push(mate);
+    persistDoc(this.annoDoc);
+    this.renderAnnos();
+    this.showAnnoMsg(t().annoMirrorDone);
+  }
+
+  /** 一次補齊所有尚未成對的單側穴（校正完一側後再按）。 */
+  private mirrorAll() {
+    const targets = this.annoDoc.points.filter((p) => p.side !== 'M' && !p.pairId && !isPointReadOnly(p));
+    if (!targets.length) { this.showAnnoMsg(t().annoMirrorNone); return; }
+    const now = Date.now();
+    for (const p of targets) {
+      const pairId = newAnnoId();
+      p.pairId = pairId;
+      p.updatedAt = now;
+      this.annoDoc.points.push({
+        ...p, id: newAnnoId(), pairId, side: mirrorSide(p.side),
+        pos: [-p.pos[0], p.pos[1], p.pos[2]], createdAt: now, updatedAt: now,
+      });
+    }
+    persistDoc(this.annoDoc);
+    this.renderAnnos();
+    this.showAnnoMsg(`${t().annoMirrorDone} ${targets.length}`);
+  }
+
+  /** 在指定部位挑一個離既有點最遠的體表取樣點，讓同批點自然散開。 */
+  private pickPos(part: string, side: PartSide, ok: ((v: [number, number, number]) => boolean) | undefined, taken: [number, number, number][]) {
+    const def = PART_BY_ID.get(part);
+    if (!def) return null;
+    const useSide: PartSide = def.sides.includes('B') ? 'B' : side;
+    const cands = samplePoints(this.atlas, part, useSide, 16).map((p) => p.pos);
+    const pool = ok ? (cands.filter(ok).length ? cands.filter(ok) : cands) : cands;
+    if (!pool.length) return null;
+    let best: [number, number, number] = pool[0], bestScore = -1;
+    for (const v of pool) {
+      const d = taken.length
+        ? Math.min(...taken.map((q) => Math.hypot(v[0] - q[0], v[1] - q[1], v[2] - q[2])))
+        : 1e6;
+      if (d > bestScore) { bestScore = d; best = [v[0], v[1], v[2]]; }
+    }
+    taken.push(best);
+    return best;
+  }
+
+  /** 批量匯入：解析貼上的表格，建門派、建穴、按分區落點。只建一側，對側之後再補。 */
+  private importBatch() {
+    const text = this.batchText.trim();
+    if (!text) { this.showAnnoMsg(t().annoBatchNoText); return; }
+    const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+    // 三種常見貼法都吃：Tab 分隔（表格複製）、逗號 CSV、Markdown 管線表格
+    const usePipe = lines.some((l) => l.startsWith('|'));
+    const useTab = !usePipe && lines.some((l) => l.includes('\t'));
+    const rows = lines
+      .filter((l) => !(usePipe && /^\|[\s|:-]+\|$/.test(l)))
+      .map((l) => (usePipe ? l.replace(/^\|/, '').replace(/\|$/, '').split('|') : l.split(useTab ? '\t' : ',')).map((c) => c.trim()));
+    const headerIdx = rows.findIndex((r) => r.some((c) => c === '穴名' || c.includes('穴名')));
+    if (headerIdx >= 0) rows.splice(0, headerIdx + 1);
+    const taken: [number, number, number][] = this.annoDoc.points.map((p) => [p.pos[0], p.pos[1], p.pos[2]]);
+    const names = new Set(this.annoDoc.points.map((p) => p.name));
+    let added = 0;
+    const bad: string[] = [];
+    for (const r of rows) {
+      const [linName, grp, name, code, fen, sideRaw, ind] = [r[0], r[1], r[2], r[3], r[4], r[5], r[6]];
+      if (!name || !fen) { bad.push(name || '(缺穴名)'); continue; }
+      const block = FEN_BLOCKS[fen];
+      if (!block) { bad.push(`${name}:分區「${fen}」`); continue; }
+      if (names.has(name)) { bad.push(`${name}:重名`); continue; }
+      const sideKey = (sideRaw || 'B').toUpperCase();
+      const side: AnnoSide = sideKey === 'L' ? 'L' : sideKey === 'R' ? 'R' : sideKey === 'M' ? 'M' : 'L';
+      const partSides = PART_BY_ID.get(block.part)?.sides ?? ['L', 'R'];
+      const wantSide: PartSide = side === 'M' ? 'B' : side;
+      const pos = this.pickPos(block.part, partSides.includes('B') ? 'B' : wantSide, block.ok, taken);
+      if (!pos) { bad.push(`${name}:部位無取樣點`); continue; }
+      // 門派：同名視為同一派，沒有就新建
+      let linId: string | undefined = this.annoDoc.lineages.find((l) => l.name === (linName || '董氏'))?.id;
+      if (!linId) {
+        const res = createLineage(this.annoDoc, linName || '董氏');
+        this.annoDoc = res.doc;
+        linId = res.id ?? undefined;
+      }
+      const now = Date.now();
+      this.annoDoc.points.push({
+        id: newAnnoId(), kind: 'point', name, side: side === 'M' ? 'M' : side,
+        pos, refs: [], note: '', source: '', hidden: false, origin: 'personal',
+        lineages: linId ? [linId] : [], ...(code ? { code } : {}), ...(grp ? { grp } : {}), ...(ind ? { ind } : {}),
+        createdAt: now, updatedAt: now,
+      });
+      names.add(name);
+      added++;
+    }
+    this.annoFilter = 'all';
+    persistDoc(this.annoDoc);
+    this.renderAnnos();
+    const msg = bad.length
+      ? `${t().annoBatchOK} ${added}｜${t().annoBatchSkip} ${bad.length}: ${bad.slice(0, 4).join('、')}`
+      : `${t().annoBatchOK} ${added}`;
+    this.showAnnoMsg(msg);
   }
 
   /** 測試收尾用：刪掉名稱以此前綴開頭的所有單穴（連帶其透針與引用）。 */
@@ -1617,6 +1806,12 @@ export class Explorer {
       if (e.target !== cv || moved > 6 || dt > 600) return;
       const r = cv.getBoundingClientRect();
       const px = e.clientX - r.left, py = e.clientY - r.top;
+      // 重新定位優先於落新點
+      if (this.annoMoveId) {
+        const hit = this.v.hitSurface(px, py);
+        if (hit) this.moveAnnoPoint(this.annoMoveId, hit.pos);
+        return;
+      }
       // 標註模式：點人體表面落一個標記，不與穴位選取爭用
       if (this.annoMode === 'point' || this.annoMode === 'ref' || this.annoMode === 'lineage') {
         const hit = this.v.hitSurface(px, py);

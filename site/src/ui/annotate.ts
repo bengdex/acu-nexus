@@ -45,6 +45,10 @@ export interface AnnoPoint {
   pairId?: string;
   /** V3：門派歸屬可多值（一個穴可同時屬幾個流派），值為 AnnoDoc.lineages 的 id；空即未指定。 */
   lineages?: string[];
+  /** 穴組名（如「腕順」）；批量匯入時帶入，供分組瀏覽，不參與 3D 呈現。 */
+  grp?: string;
+  /** 主治：自訂穴的常見主治，多條以「；」分隔；正經穴不填，沿用資料集。 */
+  ind?: string;
   /** V2：自訂穴代號（非 361 WHO 穴碼，例如 WX1）。正經穴沿用正規穴碼，不填此欄。 */
   code?: string;
   /** V2：來源層。builtin 唯讀，personal 可編輯；未標視為 personal。 */
@@ -183,6 +187,8 @@ function sanitizePoint(x: unknown): AnnoPoint | null {
     ...(o.tag === 'ref' ? { tag: 'ref' as const } : {}),
     ...(str(o.pairId) ? { pairId: str(o.pairId) } : {}),
     ...(linIds ? { lineages: linIds } : {}),
+    ...(str(o.grp) ? { grp: str(o.grp) } : {}),
+    ...(str(o.ind) ? { ind: str(o.ind) } : {}),
     ...(str(o.code) ? { code: str(o.code) } : {}),
     origin: sanitizeOrigin(o.origin),
     note: str(o.note),
