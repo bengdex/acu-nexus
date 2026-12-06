@@ -68,4 +68,18 @@ curl -H "Authorization: token $TOKEN" -H "Accept: application/vnd.github.raw" \
 - 公開層 `prescriptions.public.json` 進 repo；私人層 `prescriptions.local.json` 進 `.gitignore`，永不進構建與部署。
 - 董氏針方只做「匯入支援」，不隨附內容（V6）。
 - 站點公開、`robots.txt` 允許抓取；是否加 `noindex` 未定。
+- 內建範本唯讀由資料層判定（`origin: 'builtin'`），UI 灰化只是提示，不是保護本身。
+- 標註文件版本 3（鍵 `acu-nexus.annotations.v3`）；v2／v1 舊鍵只讀保留，升級時不刪。
+- 批量匯入只建一側（側別 B → 左側），對側由「生成對側」或「補齊全部對側」補；正中線與 M 側不鏡像。
 - 部署走 GitHub Pages（Actions workflow），暫不引入 Cloudflare。
+
+## 五、測試
+
+```bash
+cd site && npx tsc --noEmit && npm run build       # 型別與建置
+cd .. && node tests/run.mjs                        # 單元測試（repo 內 tests/test_*.ts）
+cd site && node node_modules/vite/bin/vite.js preview --port 4173 --host 127.0.0.1 &
+cd .. && node tests/e2e/v2-lineage.mjs             # 無頭 E2E：匯入→鏡像→匯出→覆寫→還原
+```
+
+無頭 E2E 需 `chromium`（`/usr/local/bin/chromium`）與 `site/node_modules/playwright-core`；以 `E2E_BASE` 指定其他位址。

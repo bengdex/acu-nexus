@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- V2 lineage layer: personal points can carry one or more lineages; the 3D view draws a segmented hollow ring per lineage and the panel filters by lineage.
+- Table-based batch import: paste a table (tab, CSV or Markdown pipe) to create a lineage, point groups, points, codes and indications in one go; points are placed on the body by division and spread out automatically.
+- One side first: build the left points, correct them, then mirror a single point or fill every opposite side; points can be repositioned by clicking another place on the surface.
+- Storage schema v3 (`acu-nexus.annotations.v3`); v2 and v1 keys stay readable and are kept, nothing is deleted on upgrade.
+- Repeatable tests: `node tests/run.mjs` runs the unit suites in the repository, `node tests/e2e/v2-lineage.mjs` runs the headless import → mirror → export → overwrite → restore flow.
+
 ## 1.0.1 (2026-11-24)
 
 - Documentation: states how the points were located (point-by-point consensus of a panel of seven acupuncturists) and retitles the dataset accordingly.

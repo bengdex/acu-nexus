@@ -8,7 +8,7 @@
   新中医团队 (New TCM) · 2026
 </p>
 
-> **Note** — ACU Nexus is a derivative front end of the Acu361 project (<https://github.com/elwyn921/acu361>), which supplies the dataset and anatomical model unchanged; the dataset keeps its original name, Acu361. On top of it ACU Nexus adds a three-language interface (English, Simplified and Traditional Chinese) with search, region-based navigation (pick a body part, jump to five random points in it, front/back views, one-click re-centre), the eleven specific-point groupings, prescriptions, nearby points and the 27 proportional bone measurements, plus manual annotation (single point, through-needle, reference point, bilateral mirroring) with JSON export and import (append or overwrite).
+> **Note** — ACU Nexus is a derivative front end of the Acu361 project (<https://github.com/elwyn921/acu361>), which supplies the dataset and anatomical model unchanged; the dataset keeps its original name, Acu361. On top of it ACU Nexus adds a three-language interface (English, Simplified and Traditional Chinese) with search, region-based navigation (pick a body part, jump to five random points in it, front/back views, one-click re-centre), the eleven specific-point groupings, prescriptions, nearby points and the 27 proportional bone measurements, plus manual annotation (single point, through-needle, reference point, bilateral mirroring) with JSON export and import (append or overwrite), lineage tagging and filtering, and table-based batch import that creates a lineage, its point groups and points in one paste.
 
 <p align="center">
   <a href="https://bengdex.github.io/acu-nexus/"><b>Explore in 3D</b></a> ·
@@ -155,7 +155,7 @@ The meridian lines were computed from the points. Between consecutive points a l
 
 | **Priority** | **Item**                         | **What it adds**                                                            |
 |--------------|----------------------------------|-----------------------------------------------------------------------------|
-| V2           | Lineage points                   | Add your own non-meridian points, tag them to a lineage; built-in templates read-only, personal ones editable |
+| V2           | Lineage points                   | Add your own non-meridian points and tag them to one or more lineages; table-based batch import (lineage, group, code, indications, placed by body region), one-side-first mirroring and point repositioning; built-in templates read-only, personal ones editable |
 | V3           | Textbook prescriptions           | Extend the current 9 prescriptions, grouped by disease and category          |
 | V4           | Ni Haixia prescriptions          | Tagged by lineage, each checked against its source                           |
 | V5           | Tung's extra points              | Common extra points as single annotations, then point groups (e.g. Wan Shun 1/2/3) |
