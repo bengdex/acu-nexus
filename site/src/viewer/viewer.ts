@@ -259,6 +259,14 @@ export class Viewer {
   }
 
   // fly to a point: look at it along its skin normal, blended with the current direction
+  // 把表面法線收斂到四個標準朝向（正/背/左/右）：z 分量夠強就定正背，否則看左右。
+  // 邊緣骨突（指縫、掌骨邊）的局部法線常偏向側面，直接照它看會變成側邊剪影；臨床看點習慣正對該穴所在的一面。
+  private snapAxis(n: THREE.Vector3): THREE.Vector3 {
+    if (Math.abs(n.z) >= 0.35) return new THREE.Vector3(0, 0, n.z > 0 ? 1 : -1);
+    if (Math.abs(n.x) >= Math.abs(n.y)) return new THREE.Vector3(n.x > 0 ? 1 : -1, 0, 0);
+    return new THREE.Vector3(0, n.y > 0 ? 1 : -1, 0);
+  }
+
   focusPoint(p: Point, distance = 880, animate = true, raisePx = 0) {
     const i = this.atlas.points.indexOf(p);
     // at least ~320 mm across in narrow (portrait) views
@@ -267,9 +275,7 @@ export class Viewer {
     const pos = new THREE.Vector3().fromArray(this.liftOn ? this.liftPos : this.rawPos, i * 3);
     const n = this.body.normalAt(new THREE.Vector3(...p.pos)) || new THREE.Vector3(Math.sign(p.pos[0]) * 0.5, 0, p.pos[2] >= 0 ? 1 : -1).normalize();
     // 朝向以該穴的表面法線為準：從哪一面看，由穴自己在哪一面決定，不讓當前視角把它拉回正面
-    const dir = n.clone();
-    dir.y = THREE.MathUtils.clamp(dir.y * 0.9 + 0.08, -0.5, 0.55);
-    dir.normalize();
+    const dir = this.snapAxis(n);
     if (raisePx) {
       // aim below the point so that it sits raisePx above the centre of the view
       const right = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), dir).normalize();
@@ -343,17 +349,32 @@ export class Viewer {
   // 飛到一組穴位：用點位位置算包圍盒，沿用目前視角方向把該組框滿（分組隔離用）
   focusIndices(indices: number[], animate = true) {
     if (!indices.length) return;
+    // 雙側都有的組（例如針方同時列左右穴）只取同一側：取靠近目前視角中心的那一側，預設左側
+    const base0 = this.controls?.target || BODY_CENTER;
+    const keepLeft = base0.x >= 0;
+    const same = indices.filter((i) => {
+      const x = this.pointPosition(i).x;
+      return keepLeft ? x > -5 : x < 5;
+    });
+    const list = same.length ? same : indices;
     const box = new THREE.Box3();
-    for (const i of indices) box.expandByPoint(this.pointPosition(i));
+    for (const i of list) box.expandByPoint(this.pointPosition(i));
     const center = box.getCenter(new THREE.Vector3());
     const size = box.getSize(new THREE.Vector3());
     const vfov = THREE.MathUtils.degToRad(this.camera.fov);
     const margin = 1.4;
     const fitH = size.y * margin / 2 / Math.tan(vfov / 2);
     const fitW = size.x * margin / 2 / (Math.tan(vfov / 2) * Math.max(this.camera.aspect, 0.2));
-    const dist = Math.max(fitH, fitW, 220);
+    const dist = Math.max(fitH, fitW, 520);
+    let nsum = new THREE.Vector3();
+    let nk = 0;
+    for (const i of list) {
+      const no = this.body.normalAt(this.pointPosition(i));
+      if (no) { nsum.add(no); nk++; }
+    }
     const base = this.controls?.target || BODY_CENTER;
-    const dir = this.camera.position.clone().sub(base).normalize();
+    const cur = this.camera.position.clone().sub(base).normalize();
+    const dir = nk ? this.snapAxis(nsum.normalize()) : cur;
     this.flyTo(center, center.clone().addScaledVector(dir, dist), animate);
   }
 

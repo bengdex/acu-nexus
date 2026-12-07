@@ -414,6 +414,7 @@ export class Explorer {
         const codes = new Set(this.selectionCodes(this.groupSel));
         const idx = this.atlas.points.map((p, i) => (codes.has(p.code) ? i : -1)).filter((i) => i >= 0);
         this.v.focusIndices(idx);
+        this.syncFaceFromCodes([...codes]);
       }
     };
     this.panel.querySelectorAll<HTMLElement>('.grp-list').forEach((l) => l.addEventListener('click', onGroupClick));
@@ -614,6 +615,7 @@ export class Explorer {
     const codes = new Set(this.selectionCodes(this.groupSel));
     const idx = this.atlas.points.map((p, i) => (codes.has(p.code) ? i : -1)).filter((i) => i >= 0);
     this.v.focusIndices(idx);
+    this.syncFaceFromCodes([...codes]);
   }
 
   // ---- 自訂組合編輯器 ----
@@ -1633,9 +1635,25 @@ export class Explorer {
   }
   /** 點選的穴若在明顯的背面/正面，就把「部位導航」的正面/背面鈕同步到那一面，避免按鈕說正面、畫面看背面 */
   private syncFaceFromPoint(p: Point) {
-    if (!this.partSel) return;
     const n = this.v.body.normalAt(new THREE.Vector3(...p.pos));
-    if (!n || Math.abs(n.z) < 0.3) return;
+    this.syncFaceFromNormal(n);
+  }
+
+  /** 一組穴（針方/分組）：多數穴在哪一面，就把正面/背面鈕切到那一面 */
+  private syncFaceFromCodes(codes: string[]) {
+    let z = 0, n = 0;
+    for (const c of codes) {
+      const pt = this.atlas.byId.get(`${c}_L`) || this.atlas.byId.get(`${c}_M`) || this.atlas.byId.get(`${c}_R`);
+      if (!pt) continue;
+      const no = this.v.body.normalAt(new THREE.Vector3(...pt.pos));
+      if (no) { z += no.z; n++; }
+    }
+    if (!n) return;
+    this.syncFaceFromNormal(new THREE.Vector3(0, 0, z / n));
+  }
+
+  private syncFaceFromNormal(n: THREE.Vector3 | null) {
+    if (!this.partSel || !n || Math.abs(n.z) < 0.3) return;
     const face: Face = n.z < 0 ? 'back' : 'front';
     if (face === this.partFace) return;
     this.partFace = face;
