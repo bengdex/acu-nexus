@@ -180,13 +180,18 @@ export class Body {
   }
 
   // nearest skin vertex normal (world)
-  normalAt(p: THREE.Vector3): THREE.Vector3 | null {
+  normalAt(p: THREE.Vector3, radiusMm = 12): THREE.Vector3 | null {
     const V = this.skinV, N = this.skinN; if (!V || !N) return null;
+    // 取鄰域頂點法線的距離加權平均：單一最近頂點常落在指縫、骨突邊緣，方向會偏，平均後才穩
+    const r2 = radiusMm * radiusMm;
+    let sx = 0, sy = 0, sz = 0, wsum = 0;
     let best = Infinity, bi = -1;
     for (let i = 0; i < V.length; i += 3) {
       const dx = V[i] - p.x, dy = V[i + 1] - p.y, dz = V[i + 2] - p.z; const d = dx * dx + dy * dy + dz * dz;
       if (d < best) { best = d; bi = i; }
+      if (d <= r2) { const w = 1 / (1 + d); sx += N[i] * w; sy += N[i + 1] * w; sz += N[i + 2] * w; wsum += w; }
     }
+    if (wsum > 0) return new THREE.Vector3(sx, sy, sz).normalize();
     if (bi < 0 || best > 900) return null;
     return new THREE.Vector3(N[bi], N[bi + 1], N[bi + 2]).normalize();
   }

@@ -266,9 +266,9 @@ export class Viewer {
     distance = Math.max(distance, 160 / Math.tan(hfov / 2));
     const pos = new THREE.Vector3().fromArray(this.liftOn ? this.liftPos : this.rawPos, i * 3);
     const n = this.body.normalAt(new THREE.Vector3(...p.pos)) || new THREE.Vector3(Math.sign(p.pos[0]) * 0.5, 0, p.pos[2] >= 0 ? 1 : -1).normalize();
-    const cur = this.camera.position.clone().sub(this.controls?.target || BODY_CENTER).normalize();
-    const dir = n.clone().multiplyScalar(0.8).add(cur.multiplyScalar(0.2));
-    dir.y = THREE.MathUtils.clamp(dir.y, -0.35, 0.6);
+    // 朝向以該穴的表面法線為準：從哪一面看，由穴自己在哪一面決定，不讓當前視角把它拉回正面
+    const dir = n.clone();
+    dir.y = THREE.MathUtils.clamp(dir.y * 0.9 + 0.08, -0.5, 0.55);
     dir.normalize();
     if (raisePx) {
       // aim below the point so that it sits raisePx above the centre of the view

@@ -223,7 +223,9 @@ export class Explorer {
       const pointLis = hasThrough ? '' : rx.points.map((c) =>
         `<li><button type="button" class="grp-jump" data-code="${c}"><span data-pname="${c}"></span><span class="mk">${c}</span></button></li>`).join('');
       const extraLis = (rx.extra ?? []).map((e) =>
-        `<li><span class="rx-extra">${esc(e.name)}</span><span class="rx-na" data-t="rxNotInModel"></span></li>`).join('');
+        `<li class="rx-extra-row"><button type="button" class="rx-extra-name" data-rx-extra>${esc(e.name)}</button>` +
+        `<span class="rx-na" data-t="rxNotInModel"></span>` +
+        `<span class="rx-extra-why" hidden data-t="rxExtraWhy"></span></li>`).join('');
       const endBtn = (code: string) =>
         `<button type="button" class="grp-jump" data-code="${code}"><span data-pname="${code}"></span><span class="mk">${code}</span></button>`;
       const throughLis = (rx.through ?? []).map((th) =>
@@ -378,6 +380,12 @@ export class Explorer {
         const code = jb.dataset.code!;
         const p = this.atlas.byId.get(`${code}_L`) || this.atlas.byId.get(`${code}_M`) || this.atlas.byId.get(`${code}_R`);
         if (p) this.select(p, true);
+        return;
+      }
+      const miss = (e.target as HTMLElement).closest('[data-rx-extra]') as HTMLElement | null;
+      if (miss) {
+        const why = miss.parentElement?.querySelector('.rx-extra-why') as HTMLElement | null;
+        if (why) why.hidden = !why.hidden;
         return;
       }
       const exp = (e.target as HTMLElement).closest('[data-exp]') as HTMLElement | null;
@@ -1614,12 +1622,27 @@ export class Explorer {
     if (p) {
       this.renderCard();
       history.replaceState(null, '', `${location.pathname}${location.search}#${p.id}`);
-      if (fly) this.v.focusPoint(p, undefined, animate, mobile() ? this.card.offsetHeight / 2 : 0);
+      if (fly) {
+        this.v.focusPoint(p, undefined, animate, mobile() ? this.card.offsetHeight / 2 : 0);
+        this.syncFaceFromPoint(p);
+      }
       this.ping(p);
     } else if (/^#[A-Z]{2}\d+_[LRM]$/.test(location.hash)) {
       history.replaceState(null, '', `${location.pathname}${location.search}`);
     }
   }
+  /** 點選的穴若在明顯的背面/正面，就把「部位導航」的正面/背面鈕同步到那一面，避免按鈕說正面、畫面看背面 */
+  private syncFaceFromPoint(p: Point) {
+    if (!this.partSel) return;
+    const n = this.v.body.normalAt(new THREE.Vector3(...p.pos));
+    if (!n || Math.abs(n.z) < 0.3) return;
+    const face: Face = n.z < 0 ? 'back' : 'front';
+    if (face === this.partFace) return;
+    this.partFace = face;
+    this.renderPartFig();
+    this.renderPartList();
+  }
+
   private ping(p: Point) {
     // short expanding ring at the selected point
     if (this.v.reducedMotion.matches) return;
