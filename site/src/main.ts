@@ -1,6 +1,6 @@
 import './style.css';
 import { mountGrid } from './dev/grid';
-import { initLang } from './i18n';
+import { initLang, auditHant } from './i18n';
 import { loadAtlas, url } from './data';
 import { Viewer } from './viewer/viewer';
 import { Explorer, bindChrome } from './ui/explorer';
@@ -45,7 +45,7 @@ async function explorer() {
   document.getElementById('loading')!.classList.add('done');
   v.requestRender();
   ex.applyHash(!new URLSearchParams(location.search).has('still'));
-  (window as unknown as { acu361: unknown }).acu361 = { viewer: v, explorer: ex, ready: true };
+  (window as unknown as { acu361: unknown }).acu361 = { viewer: v, explorer: ex, ready: true, auditHant };
 }
 
 initLang();

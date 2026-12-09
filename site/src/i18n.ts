@@ -1,7 +1,7 @@
 // Interface strings of the explorer. The static page text lives in index.html in both languages
 // (elements marked data-l="en" / data-l="zh"; CSS shows one set).
 // 第三語言 zh-Hant（繁）由 zh 簡體表經反向字表自動轉換，不另維護一份翻譯。
-import { toHant } from './ui/zh';
+import { toHant, S2T } from './ui/zh';
 
 export type Lang = 'en' | 'zh' | 'zh-Hant';
 
@@ -356,6 +356,8 @@ const zhHant = Object.fromEntries(
   Object.entries(S.zh).map(([k, v]) => [k, typeof v === 'function' ? v : toHant(String(v))]),
 ) as Strings;
 const STR: Record<Lang, Strings> = { en: S.en, zh: S.zh, 'zh-Hant': zhHant };
+/** 給自檢與測試用的繁中字串表。 */
+export const hantStrings = zhHant;
 
 let lang: Lang = 'en';
 const listeners = new Set<(l: Lang) => void>();
@@ -377,13 +379,23 @@ export function setLang(l: Lang, persist = true) {
   document.documentElement.dataset.lang = l;
   if (persist) { try { localStorage.setItem('acu361.lang', l); } catch { /* storage unavailable */ } }
   for (const f of listeners) f(l);
+  // 切到繁中時自動自檢一次：新按鈕/新功能若漏了轉繁，主控台會直接列出漏字，
+  // 不必等人肉走查才發現。不影響介面，只在 console 出聲。
+  if (l === 'zh-Hant') setTimeout(() => { const r = auditHant(); if (r.leaks.length) console.warn('[zh-Hant] 殘留簡體', r); }, 60);
 }
 export const getLang = () => lang;
 export const t = (): Strings => STR[lang];
 export const onLang = (f: (l: Lang) => void) => { listeners.add(f); };
 
-/** 遞迴把元素內文字節點轉繁，保留 <code>/<a> 等巢狀標籤與屬性。 */
+// 這些屬性的值會出現在介面上，也要一起轉繁（title 氣泡、placeholder、aria-label、alt）。
+const TEXT_ATTRS = ['title', 'placeholder', 'aria-label', 'alt'] as const;
+
+/** 遞迴把元素內文字節點與可見屬性轉繁，保留 <code>/<a> 等巢狀標籤結構。 */
 function convertTree(node: HTMLElement) {
+  for (const a of TEXT_ATTRS) {
+    const v = node.getAttribute?.(a);
+    if (v) node.setAttribute(a, toHant(v));
+  }
   node.childNodes.forEach((child) => {
     if (child.nodeType === Node.TEXT_NODE) {
       if (child.textContent) child.textContent = toHant(child.textContent);
@@ -393,7 +405,7 @@ function convertTree(node: HTMLElement) {
   });
 }
 
-/** 為 HTML 中每一對 [data-l="zh"] 補一個 [data-l="zh-Hant"] 節點，文本由簡體轉繁。 */
+/** 為 HTML 中每一對 [data-l="zh"] 補一個 [data-l="zh-Hant"] 節點，文本與屬性由簡體轉繁。 */
 export function injectHantStatic() {
   document.querySelectorAll<HTMLElement>('[data-l="zh"]').forEach((el) => {
     const parent = el.parentElement; if (!parent) return;
@@ -403,4 +415,61 @@ export function injectHantStatic() {
     convertTree(h);
     el.after(h);
   });
+}
+
+export interface HantLeak { text: string; simp: string[] }
+
+/**
+ * 單字串自檢（第一種方式）：新功能的文案在開發時就丟進來檢查，
+ * 回傳「是否全繁」與仍可轉換的簡體字；寫新字串時可當 assert 用。
+ */
+export function checkHantText(s: string): { ok: boolean; simp: string[] } {
+  const simp = [...new Set([...s].filter((ch) => S2T.has(ch)))];
+  return { ok: simp.length === 0, simp };
+}
+
+/**
+ * 繁中自檢（第二種方式）：掃描畫面上看得見的文字與可見屬性，找出仍帶簡體字（S2T 表有對應）的字串。
+ * 傳入 root（選擇器或元素）就只掃那一塊版面，對應「新功能落在哪幾格就掃那幾格」。
+ * 使用者自己輸入的內容（input/textarea 的值、標註列表的穴名）不算漏字，直接略過。
+ */
+export function auditHant(root?: string | HTMLElement): { leaks: HantLeak[]; checked: number; region: string } {
+  const leaks: HantLeak[] = [];
+  const seen = new Set<string>();
+  const visible = (el: HTMLElement) => {
+    const r = el.getBoundingClientRect();
+    const cs = getComputedStyle(el);
+    return (r.width > 0 || r.height > 0) && cs.display !== 'none' && cs.visibility !== 'hidden' && cs.opacity !== '0';
+  };
+  const skip = (el: HTMLElement | null) =>
+    !el || ['SCRIPT', 'STYLE', 'INPUT', 'TEXTAREA'].includes(el.tagName) || !!el.closest('.anno-row');
+  const add = (raw: string, where: string) => {
+    const s = raw.trim();
+    if (!s || seen.has(s)) return;
+    const simp = [...new Set([...s].filter((ch) => S2T.has(ch)))];
+    if (!simp.length) return;
+    seen.add(s);
+    leaks.push({ text: `${where}｜${s.slice(0, 60)}`, simp });
+  };
+  const scope = typeof root === 'string'
+    ? document.querySelector<HTMLElement>(root)
+    : root ?? document.body;
+  if (!scope) return { leaks: [], checked: 0, region: String(root) };
+  scope.querySelectorAll<HTMLElement>('*').forEach((el) => {
+    if (skip(el) || !visible(el)) return;
+    for (const a of TEXT_ATTRS) {
+      const v = el.getAttribute(a);
+      if (v) add(v, `${el.tagName.toLowerCase()}@${a}`);
+    }
+  });
+  const walker = document.createTreeWalker(scope, NodeFilter.SHOW_TEXT);
+  let n: Node | null;
+  let checked = 0;
+  while ((n = walker.nextNode())) {
+    const pe = n.parentElement;
+    if (skip(pe) || !visible(pe!)) continue;
+    checked++;
+    if (n.nodeValue) add(n.nodeValue, 'text');
+  }
+  return { leaks, checked, region: typeof root === 'string' ? root : 'body' };
 }

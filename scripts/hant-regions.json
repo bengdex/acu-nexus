@@ -1,0 +1,55 @@
+{
+  "_note": "新功能完成後，把它出現在畫面的那幾格登記進來；hant_audit.mjs --regions 會逐格裁圖並檢查繁中。",
+  "regions": [
+    {
+      "id": "topbar",
+      "feature": "頂欄與語言鍵",
+      "selector": "#topbar"
+    },
+    {
+      "id": "search",
+      "feature": "搜索框與結果",
+      "selector": "#ui .search, #search-slot"
+    },
+    {
+      "id": "panel-nav",
+      "feature": "部位導航",
+      "selector": "#panel .nav-sec"
+    },
+    {
+      "id": "panel-groups",
+      "feature": "特定穴分組",
+      "selector": "#panel .grp-sec"
+    },
+    {
+      "id": "panel-rx",
+      "feature": "針方",
+      "selector": "#panel .rx-sec"
+    },
+    {
+      "id": "panel-rx-custom",
+      "feature": "自訂組合",
+      "selector": "#panel .rx-custom"
+    },
+    {
+      "id": "panel-anno",
+      "feature": "人工標註（含門派、批次匯入）",
+      "selector": "#panel .anno-sec"
+    },
+    {
+      "id": "view-buttons",
+      "feature": "正背面與左右鍵",
+      "selector": "#ui nav.views"
+    },
+    {
+      "id": "about",
+      "feature": "資料集說明頁",
+      "selector": "#about"
+    },
+    {
+      "id": "result-card",
+      "feature": "穴位卡（選穴後）",
+      "selector": "#ui #card"
+    }
+  ]
+}
