@@ -373,6 +373,9 @@ canvas.anno-move { cursor: cell; }
 .views button:hover { color: var(--ink); background: var(--surface-2); }
 .views .sep { width: 1px; height: 18px; background: var(--line-2); margin: 0 3px; }
 .views svg { width: 15px; height: 15px; }
+/* 桌面用中文全稱；手機（760px 以下）改單字母。這條必須寫在 media query 之前，
+   否則後面的同權重規則會把「顯示單字母」蓋掉，變成兩者都隱藏、按鈕空白。 */
+.views .short { display: none; }
 .hint { position: absolute; z-index: 9; left: 18px; bottom: 22px; font-size: 11.5px; color: var(--muted); pointer-events: none; }
 .credit { position: absolute; z-index: 9; right: 18px; bottom: 22px; font-size: 11px; color: var(--muted); }
 .credit a { color: inherit; }
@@ -487,7 +490,9 @@ p code, li code, td code { background: var(--surface-2); padding: 1px 5px; borde
   .card::before { content: ""; display: block; width: 36px; height: 4px; border-radius: 4px; background: var(--line-2); margin: 0 auto 8px; }
   .card-name { font-size: 17px; }
   .views { bottom: calc(14px + env(safe-area-inset-bottom)); left: auto; right: 12px; transform: none; }
-  .views button { padding: 6px 8px; }
+  /* 手機只留 F/B/L/R 單字母，按鈕必須給足寬度，否則文字被 padding 吃掉變空白 */
+  .views button { padding: 6px 10px; min-width: 36px; justify-content: center; }
+  .views .short { letter-spacing: 0.02em; }
   .views .lbl { display: none; }
   .views .short { display: inline; }
   .fab { display: inline-flex; position: absolute; z-index: 10; left: 12px; bottom: calc(14px + env(safe-area-inset-bottom)); align-items: center; gap: 7px; padding: 8px 13px; font-size: 13px; color: var(--ink); cursor: pointer; }
@@ -505,7 +510,6 @@ p code, li code, td code { background: var(--surface-2); padding: 1px 5px; borde
   .facts li { grid-template-columns: 90px 1fr; }
   .lang-seg button { padding: 4px 7px; }
 }
-.views .short { display: none; }
 @media (max-width: 400px) { .brand-name { display: none; } }
 
 /* ---------------------------------------------------------------- figure mode (scripts/make_figures.mjs) */
