@@ -129,8 +129,11 @@ svg .i-fill, svg.i-fill { fill: currentColor; stroke: none; }
 mark { background: var(--accent-soft); color: inherit; border-radius: 3px; padding: 0 1px; }
 
 /* ---------------------------------------------------------------- explorer */
+/* 桌機太矮會擠壞版面，故給下限；但手機（含橫向 390 高）不能套這個下限，
+   否則 .explorer 被撐到 560 高，底部視角鍵與面板會落到畫面外。 */
+@media (min-width: 761px) and (min-height: 561px) { .explorer { min-height: 560px; } }
 .explorer {
-  position: relative; height: 100vh; height: 100svh; min-height: 560px; overflow: hidden;
+  position: relative; height: 100vh; height: 100svh; overflow: hidden;
   background: radial-gradient(120% 90% at 55% 42%, var(--stage-1) 0%, var(--stage-1) 28%, var(--stage-2) 100%);
 }
 .explorer::after { /* paper grain */
