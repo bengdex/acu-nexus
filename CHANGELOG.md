@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.1.0 (2026-12-16)
 
 - V2 lineage layer: personal points can carry one or more lineages; the 3D view draws a segmented hollow ring per lineage and the panel filters by lineage.
 - Table-based batch import: paste a table (tab, CSV or Markdown pipe) to create a lineage, point groups, points, codes and indications in one go; points are placed on the body by division and spread out automatically.
