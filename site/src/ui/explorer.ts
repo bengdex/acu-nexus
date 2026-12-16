@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { Atlas, Point } from '../data';
-import { boneName } from '../data';
+import { boneName, url } from '../data';
 import { MERIDIANS, MERIDIAN, LAYERS, meridianName, type LayerId } from '../palette';
 import { getLang, onLang, setLang, t, type Lang } from '../i18n';
 import { SITE_URL } from '../config';
@@ -13,7 +13,7 @@ import { PARTS, PART_BY_ID, partBox, samplePoints, type Face, type PartSide, typ
 import { SHU_SUBS, SIMPLE_GROUPS, ENDPOINT_GROUP, FIRST_POINTS, LAST_POINTS, codesOfSelection, MER_ZH_SHORT } from './groups';
 import { PRESCRIPTIONS, RX_CATEGORIES, rxPoints } from './prescriptions';
 import { loadCustomRx, persistCustomRx, mergeCodes, newCustomId, type CustomRx } from './custom-rx';
-import { loadDoc, persistDoc, distMm, newAnnoId, exportJSON, importJSON, appendDoc, mirrorSide, emptyDoc, ANNO_BACKUP_KEY, type AnnoDoc, type AnnoPoint, type AnnoSide, type AnnoEndpoint } from './annotate';
+import { loadDoc, persistDoc, distMm, newAnnoId, exportJSON, importJSON, appendDoc, mirrorSide, emptyDoc, ANNO_BACKUP_KEY, type AnnoDoc, type AnnoPoint, type AnnoSide, type AnnoEndpoint, type Vec3 } from './annotate';
 import {
   createLineage, renameLineage, setLineageColor, deleteLineage, isLineageReadOnly, isPointReadOnly,
   countPointsInLineage, lineageById, LINEAGE_FALLBACK_COLOR, LINEAGE_COLORS, pointLineageColor,
@@ -169,7 +169,75 @@ export class Explorer {
     onLang(() => this.relang());
     this.relang();
     this.renderAnnos();
+    void this.loadBuiltinExtra();
     this.v.afterRender.add(() => this.afterRender());
+  }
+
+  /** 內建經外奇穴（教材奇穴）：唯一來源是 data/extra-points.json，origin=builtin 唯讀。
+   *  已存在的同名同代號點不重複注入；每次載入以檔案為準，本機被刪也會補回。 */
+  private async loadBuiltinExtra() {
+    try {
+      const r = await fetch(url('data/extra-points.json'));
+      if (!r.ok) return;
+      const data = await r.json() as {
+        dataset?: string; source?: string; note?: string;
+        items?: {
+          num: number; name: string; code: string; kind: 'one' | 'group'; part: string;
+          fen: string; ind: string; page: string;
+          members: { label: string; side: 'L' | 'R' | 'M'; pos: [number, number, number] }[];
+          area?: { shape: 'polygon' | 'band'; pts: [number, number, number][]; width?: number; color?: string };
+        }[];
+      };
+      const items = data.items ?? [];
+      if (!items.length) return;
+      const src = `《針灸學》第十四五版·常用經外奇穴｜${data.source ?? ''}`;
+      let lin = this.annoDoc.lineages.find((l) => l.name === '奇穴');
+      if (!lin) {
+        lin = { id: 'L-ex', name: '奇穴', color: '#8e3fbf', origin: 'builtin', createdAt: Date.now(), updatedAt: Date.now() };
+        this.annoDoc.lineages.push(lin);
+      }
+      const now = Date.now();
+      let added = 0;
+      for (const it of items) {
+        for (const m of it.members) {
+          const id = `ep-${it.num}-${m.side}-${m.label}`;
+          // 成員名一律帶組名（八邪·第1蹼、夾脊·T5左），搜組名時整組成員一起列出
+          const label = m.label.startsWith(it.name) ? m.label : `${it.name}·${m.label}`;
+          if (this.annoDoc.points.some((p) => p.id === id)) continue;
+          this.annoDoc.points.push({
+            id, kind: 'point', name: label, side: m.side, pos: m.pos,
+            refs: [], note: it.ind, source: `${src}，第 ${it.page} 頁`,
+            hidden: false, origin: 'builtin', grp: it.name,
+            ...(it.code && it.code !== '教材未列' ? { code: it.code } : {}),
+            ind: it.ind, lineages: lin ? [lin.id] : [], createdAt: now, updatedAt: now,
+          });
+          added++;
+        }
+        if (it.area) {
+          const aid = `ep-area-${it.num}`;
+          if (!this.annoDoc.areas.some((a) => a.id === aid)) {
+            this.annoDoc.areas.push({
+              id: aid, kind: 'area', name: it.name, shape: it.area.shape, pts: it.area.pts,
+              ...(it.area.width ? { width: it.area.width } : {}),
+              ...(it.area.color ? { color: it.area.color } : {}),
+              note: it.ind, source: `${src}，第 ${it.page} 頁`, hidden: false,
+              origin: 'builtin', createdAt: now, updatedAt: now,
+            });
+            added++;
+          }
+        }
+      }
+      // 舊版注入過的成員名若未帶組名，就地補正（只動內建層）
+      for (const it of items) {
+        for (const p of this.annoDoc.points) {
+          if (p.origin !== 'builtin' || !p.id.startsWith(`ep-${it.num}-`)) continue;
+          if (!p.name.startsWith(it.name) && p.grp === it.name) p.name = `${it.name}·${p.name}`;
+        }
+      }
+      if (added) { persistDoc(this.annoDoc); this.renderAnnos(); }
+    } catch {
+      /* 檔案缺失或離線時靜默略過，不影響 361 穴主功能 */
+    }
   }
 
   // ------------------------------------------------------------------ DOM
@@ -833,6 +901,17 @@ export class Explorer {
       if (a && b) links.push({ a: off(a), b: off(b) });
     }
     this.v.annoLinks.set(links);
+    // 區域標註：貼上皮膚再沿法線抬起 2.5 mm，避免與體表 z-fighting
+    const lift = (p: Vec3): [number, number, number] => {
+      const n = this.v.body.normalAt(new THREE.Vector3(p[0], p[1], p[2]));
+      return n ? [p[0] + n.x * 2.5, p[1] + n.y * 2.5, p[2] + n.z * 2.5] : [p[0], p[1], p[2]];
+    };
+    this.v.annoAreas.set((this.annoDoc.areas ?? []).filter((a) => !a.hidden).map((a) => ({
+      shape: a.shape,
+      pts: a.pts.map(lift),
+      ...(a.width ? { width: a.width } : {}),
+      ...(a.color ? { color: a.color } : {}),
+    })));
     this.v.requestRender();
   }
 

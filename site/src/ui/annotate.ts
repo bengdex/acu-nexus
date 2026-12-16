@@ -90,7 +90,31 @@ export interface AnnoGroup {
   updatedAt: number;
 }
 
-export type AnnoEntity = AnnoPoint | AnnoThrough | AnnoGroup;
+/** 區域標註的形狀：多邊形（四神聰的方形圍界、三角灸的三角）、縱帶（夾脊沿脊旁的一條帶）。 */
+export type AnnoAreaShape = 'polygon' | 'band';
+
+/** 區域標註：用一片貼皮的範圍表示「這一塊」，不是離散的點。 */
+export interface AnnoArea {
+  id: string;
+  kind: 'area';
+  name: string;
+  shape: AnnoAreaShape;
+  /** polygon＝輪廓頂點（依序）；band＝中心線折點。世界座標，單位 mm。 */
+  pts: Vec3[];
+  /** band 的帶寬（mm）；polygon 不用。 */
+  width?: number;
+  color?: string;
+  note: string;
+  source: string;
+  hidden: boolean;
+  origin?: AnnoOrigin;
+  /** 屬於此區域的成員點 id，供面板展開與搜尋。 */
+  items?: string[];
+  createdAt: number;
+  updatedAt: number;
+}
+
+export type AnnoEntity = AnnoPoint | AnnoThrough | AnnoGroup | AnnoArea;
 
 export interface AnnoDoc {
   /** 1＝V1 舊檔（無門派）；2＝單門派；3＝多門派。記憶體與匯出一律升到 3。 */
@@ -99,6 +123,8 @@ export interface AnnoDoc {
   points: AnnoPoint[];
   throughs: AnnoThrough[];
   groups: AnnoGroup[];
+  /** 區域標註（貼皮的一片範圍）。舊檔讀入時補空陣列，不影響 v3 相容。 */
+  areas: AnnoArea[];
 }
 
 export const ANNO_SCHEMA_VERSION = 3;
@@ -118,7 +144,7 @@ export function newAnnoId(): string {
 }
 
 export function emptyDoc(): AnnoDoc {
-  return { version: ANNO_SCHEMA_VERSION, lineages: [], points: [], throughs: [], groups: [] };
+  return { version: ANNO_SCHEMA_VERSION, lineages: [], points: [], throughs: [], groups: [], areas: [] };
 }
 
 function sanitizeOrigin(x: unknown): AnnoOrigin {
@@ -244,6 +270,33 @@ function sanitizeGroup(x: unknown): AnnoGroup | null {
   };
 }
 
+function sanitizeArea(x: unknown): AnnoArea | null {
+  if (!x || typeof x !== 'object') return null;
+  const o = x as Record<string, unknown>;
+  if (!str(o.name)) return null;
+  const pts = Array.isArray(o.pts)
+    ? o.pts.map(sanitizePos).filter((p): p is Vec3 => !!p)
+    : [];
+  if (pts.length < (o.shape === 'band' ? 2 : 3)) return null;
+  const now = Date.now();
+  return {
+    id: str(o.id) || newAnnoId(),
+    kind: 'area',
+    name: str(o.name),
+    shape: o.shape === 'band' ? 'band' : 'polygon',
+    pts,
+    ...(isNum(o.width) && o.width > 0 ? { width: o.width } : {}),
+    ...(str(o.color) ? { color: str(o.color) } : {}),
+    note: str(o.note),
+    source: str(o.source),
+    hidden: o.hidden === true,
+    origin: sanitizeOrigin(o.origin),
+    ...(Array.isArray(o.items) ? { items: o.items.filter((i): i is string => typeof i === 'string' && !!i) } : {}),
+    createdAt: isNum(o.createdAt) ? o.createdAt : now,
+    updatedAt: isNum(o.updatedAt) ? o.updatedAt : now,
+  };
+}
+
 /** 讀取本機標註；storage 可注入便於測試。畸形條目過濾，舊版/空值回預設文件。 */
 function readSafely(st: Storage, key: string): string | null {
   try { return st.getItem(key); } catch { return null; }
@@ -267,6 +320,9 @@ function parseDoc(raw: string | null): AnnoDoc | null {
         : [],
       groups: Array.isArray((v as Record<string, unknown>).groups)
         ? ((v as Record<string, unknown>).groups as unknown[]).map(sanitizeGroup).filter((p): p is AnnoGroup => !!p)
+        : [],
+      areas: Array.isArray((v as Record<string, unknown>).areas)
+        ? ((v as Record<string, unknown>).areas as unknown[]).map(sanitizeArea).filter((p): p is AnnoArea => !!p)
         : [],
     };
   } catch {
@@ -320,6 +376,7 @@ export function importJSON(text: string): AnnoDoc {
     points: Array.isArray(o.points) ? o.points.map(sanitizePoint).filter((p): p is AnnoPoint => !!p) : [],
     throughs: Array.isArray(o.throughs) ? o.throughs.map(sanitizeThrough).filter((p): p is AnnoThrough => !!p) : [],
     groups: Array.isArray(o.groups) ? o.groups.map(sanitizeGroup).filter((p): p is AnnoGroup => !!p) : [],
+    areas: Array.isArray(o.areas) ? o.areas.map(sanitizeArea).filter((p): p is AnnoArea => !!p) : [],
   };
   if (!doc.points.length && !doc.throughs.length && !doc.groups.length && Array.isArray(o.points) === false) throw new Error('invalid-doc');
   return doc;
@@ -333,6 +390,7 @@ export function appendDoc(base: AnnoDoc, incoming: AnnoDoc): { doc: AnnoDoc; add
   incoming.points.forEach((p) => reg(p.id));
   incoming.throughs.forEach((t) => reg(t.id));
   incoming.groups.forEach((g) => reg(g.id));
+  for (const a of incoming.areas ?? []) reg(a.id);
 
   const mapEp = (e: AnnoEndpoint): AnnoEndpoint => {
     const id = e.annoId && idMap.get(e.annoId);
@@ -360,6 +418,12 @@ export function appendDoc(base: AnnoDoc, incoming: AnnoDoc): { doc: AnnoDoc; add
     items: g.items.map((it) => (idMap.has(it.ref) ? { ...it, ref: idMap.get(it.ref)! } : { ...it })),
   }));
 
+  const areas = (incoming.areas ?? []).map((a) => ({
+    ...a,
+    id: idMap.get(a.id)!,
+    ...(a.items ? { items: a.items.map((r) => idMap.get(r) ?? r) } : {}),
+  }));
+
   const lineages: LineageDef[] = [...(base.lineages ?? [])];
   for (const l of incoming.lineages ?? []) {
     if (!lineages.some((x) => x.id === l.id)) lineages.push({ ...l });
@@ -371,8 +435,9 @@ export function appendDoc(base: AnnoDoc, incoming: AnnoDoc): { doc: AnnoDoc; add
     points: [...base.points, ...points],
     throughs: [...base.throughs, ...throughs],
     groups: [...base.groups, ...groups],
+    areas: [...(base.areas ?? []), ...areas],
   };
-  return { doc, added: points.length + throughs.length + groups.length };
+  return { doc, added: points.length + throughs.length + groups.length + areas.length };
 }
 
 /** 依 ID 查實體（單穴/透針/穴組）。 */

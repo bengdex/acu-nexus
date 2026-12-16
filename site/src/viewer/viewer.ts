@@ -11,6 +11,7 @@ import { NearbyRing } from './nearby-ring';
 import { GroupRings, type RingSpec } from './group-rings';
 import { AnnoMarkers } from './anno-markers';
 import { AnnoLinks } from './anno-links';
+import { AnnoAreas } from './anno-areas';
 import { partBox, type Face, type PartSide } from '../parts';
 
 export const BODY_CENTER = new THREE.Vector3(0, 865, 0);
@@ -40,6 +41,7 @@ export class Viewer {
   readonly groupRings: GroupRings;
   readonly annoMarkers: AnnoMarkers;
   readonly annoLinks: AnnoLinks;
+  readonly annoAreas: AnnoAreas;
   readonly floor: THREE.Group;
   readonly backdrop: THREE.Mesh;
   readonly atlas: Atlas;
@@ -127,6 +129,8 @@ export class Viewer {
     this.scene.add(this.annoMarkers.mesh);
     this.annoLinks = new AnnoLinks();
     this.scene.add(this.annoLinks.group);
+    this.annoAreas = new AnnoAreas();
+    this.scene.add(this.annoAreas.group);
 
     if (opts.interactive !== false) {
       const c = new OrbitControls(this.camera, canvas);
