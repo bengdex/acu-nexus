@@ -42,9 +42,9 @@ def snap(p, maxd=45.0):
 # members: (label, approx, snap?)
 DEFS = []
 
-def add(num, name, code, kind, part, fen, side, ind, page, members):
+def add(num, name, code, kind, part, fen, side, ind, page, members, explicit=False):
     DEFS.append(dict(num=num, name=name, code=code, kind=kind, part=part, fen=fen,
-                     side=side, ind=ind, page=page, members=members))
+                     side=side, ind=ind, page=page, members=members, explicit=explicit))
 
 HV = anchor('百会', 'M')
 TEMPLES = anchor('瞳子髎')
@@ -130,7 +130,6 @@ add(14, '子宮', 'EX-CA1', 'one', 'chestAbdomen', '十二', 'B', '陰挺、月�
 mouth = 2 * abs(anchor('地仓')[0])
 add(15, '三角灸', '教材未列', 'one', 'chestAbdomen', '十二', 'B', '疝氣、腹痛。', '117／142', [
     ('左', [mouth / 2, shenque[1] - mouth * 0.87, shenque[2] + 2], True),
-    ('右', [-mouth / 2, shenque[1] - mouth * 0.87, shenque[2] + 2], True),
 ])
 
 # 17 夾脊：頸 C2–C7 加胸 T1–L5；y/z 取督脈實測與內插
@@ -172,10 +171,132 @@ add(22, '腰奇', 'EX-B9', 'one', 'backWaist', '十一', 'M', '癲癇、頭痛�
     ('腰奇', [0, 822, -118], True),
 ])
 
+# ================= 上肢部（教材 119–121／144–146） =================
+LI15 = anchor('肩髃')
+HT1 = anchor('极泉')
+TE10 = anchor('天井')
+LI11 = anchor('曲池')
+LU9 = anchor('太渊')
+PC6 = anchor('内关')
+LI4 = anchor('合谷')
+TE3 = anchor('中渚')
+SI3 = anchor('后溪')
+LU11 = anchor('少商')
+LI1 = anchor('商阳')
+PC9 = anchor('中冲')
+TE1 = anchor('关冲')
+SI1 = anchor('少泽')
+TE4 = anchor('阳池')
+
+
+def both(lab, base):
+    """左右成對的成員，名帶左／右。"""
+    return [(lab + '左', base, True), (lab + '右', [-base[0], base[1], base[2]], True)]
+
+
+# 23 肩前：腋前皺襞頂端到肩髃的連線中點
+axilla_front = [HT1[0] - 9, HT1[1] + 39, HT1[2] + 24]
+sp = mid(axilla_front, LI15)
+add(23, '肩前', '教材未列', 'one', 'upperArm', '四四', 'B', '肩臂痛、手臂不能上舉。', '119／144',
+    both('肩前', sp), explicit=True)
+# 24 肘尖：尺骨鷹嘴尖端
+add(24, '肘尖', 'EX-UE1', 'one', 'upperArm', '四四', 'B', '瘰癧、癰疽、腸癰。', '119／144',
+    both('肘尖', [TE10[0] - 2, TE10[1] - 14, TE10[2] - 10]), explicit=True)
+# 25 二白：腕上 4 寸，橈側腕屈肌腱兩旁，每臂兩點
+fcr_x = (LU9[0] + PC6[0]) / 2           # 橈側腕屈肌腱
+erbai_y = LU9[1] + 85                   # 腕上 4 寸
+add(25, '二白', 'EX-UE2', 'group', 'forearm', '三三', 'B', '痔疾、脫肛、前臂痛、胸脅痛。', '119／144',
+    both('二白·橈側', [fcr_x + 4, erbai_y, LU9[2] - 1]) +
+    both('二白·尺側', [fcr_x - 7, erbai_y, LU9[2] + 4]), explicit=True)
+# 26 中魁：中指近側指間關節背側中央
+add(26, '中魁', 'EX-UE4', 'one', 'hand', '二二', 'B', '脘脹、嘔吐、食慾不振、呃逆等脾胃病證。', '119–120／144–145',
+    both('中魁', [PC9[0] + 1, PC9[1] + 24, PC9[2] - 58]), explicit=True)
+# 27 大骨空：拇指指間關節背側中央
+add(27, '大骨空', 'EX-UE5', 'one', 'hand', '二二', 'B', '眼痛、迎風流淚、目翳；吐瀉；衄血。', '120／145',
+    both('大骨空', [LU11[0] - 2, LU11[1] + 21, LU11[2] - 18]), explicit=True)
+# 28 小骨空：小指近側指間關節背側中央
+add(28, '小骨空', 'EX-UE6', 'one', 'hand', '二二', 'B', '眼痛、迎風流淚、目翳；指關節痛。', '120／145',
+    both('小骨空', [SI1[0] + 2, SI1[1] + 14, SI1[2] - 34]), explicit=True)
+# 29 腰痛點：第 2、3 掌骨間與第 4、5 掌骨間，腕背與掌指關節之間中段
+add(29, '腰痛點', 'EX-UE7', 'group', 'hand', '二二', 'B', '急性腰扭傷。', '120／145',
+    both('腰痛點·2-3掌骨', [LI4[0] - 7, LI4[1] - 6, LI4[2] - 4]) +
+    both('腰痛點·4-5掌骨', [TE3[0] + 4, TE3[1] + 27, TE3[2] - 3]), explicit=True)
+# 30 外勞宮：第 2、3 掌骨間，掌指關節往腕側的凹陷
+add(30, '外勞宮', 'EX-UE8', 'one', 'hand', '二二', 'B', '落枕；手臂腫痛；臍風。', '120／145',
+    both('外勞宮', [LI4[0] - 8, LI4[1] - 16, LI4[2] - 2]), explicit=True)
+# 31 八邪：五指間四個指蹼，近紅白肉際背側；雙手八點
+add(31, '八邪', 'EX-UE9', 'group', 'hand', '二二', 'B', '手背腫痛、手指麻木；煩熱、眼痛、毒蛇咬傷。', '120／145',
+    both('八邪·第1蹼', [322, 760, 44]) + both('八邪·第2蹼', [300, 746, 38]) +
+    both('八邪·第3蹼', [270, 750, 38]) + both('八邪·第4蹼', [240, 760, 40]), explicit=True)
+# 32 四縫：食、中、無名、小指近側指間關節掌側橫紋中央；一手四點
+add(32, '四縫', 'EX-UE10', 'group', 'hand', '二二', 'B', '小兒疳積、百日咳。', '120／145',
+    both('四縫·食指', [LI1[0] - 4, LI1[1] + 16, LI1[2] - 18]) +
+    both('四縫·中指', [PC9[0] + 1, PC9[1] + 23, PC9[2] - 30]) +
+    both('四縫·無名', [TE1[0] + 2, TE1[1] + 20, TE1[2] - 30]) +
+    both('四縫·小指', [SI1[0] + 2, SI1[1] + 13, SI1[2] - 16]), explicit=True)
+# 33 十宣：十指尖，接近指甲游離緣
+add(33, '十宣', 'EX-UE11', 'group', 'hand', '二二', 'B', '昏迷、癲癇、高熱、咽喉腫痛、手指麻木。', '121／146',
+    both('十宣·拇指', [LU11[0] + 2, LU11[1] + 12, LU11[2] - 6]) +
+    both('十宣·食指', [LI1[0] + 1, LI1[1] - 8, LI1[2] - 2]) +
+    both('十宣·中指', [PC9[0] - 1, PC9[1] - 6, PC9[2] - 2]) +
+    both('十宣·無名', [TE1[0] + 1, TE1[1] - 7, TE1[2] - 2]) +
+    both('十宣·小指', [SI1[0] + 1, SI1[1] - 6, SI1[2] + 2]), explicit=True)
+
+# ================= 下肢部（教材 121–122／146–147） =================
+ST35 = anchor('犊鼻')
+SP10 = anchor('血海')
+SP9 = anchor('阴陵泉')
+GB34 = anchor('阳陵泉')
+ST36 = anchor('足三里')
+ST44 = anchor('内庭')
+LR2 = anchor('行间')
+GB43 = anchor('侠溪')
+
+# 34 鶴頂：髕骨上緣中點上方的凹陷
+add(34, '鶴頂', 'EX-LE2', 'one', 'knee', '十三', 'B', '膝痛、足脛無力、下肢癱瘓。', '121／146',
+    both('鶴頂', [ST35[0] - 9, ST35[1] + 54, ST35[2] + 12]), explicit=True)
+# 35 百蟲窩：髕底內側端上方（血海上 1 寸）
+add(35, '百蟲窩', 'EX-LE3', 'one', 'thigh', '八八', 'B', '蟲積、風濕癢疹、下部生瘡。', '121／146',
+    both('百蟲窩', [SP10[0] - 3, SP10[1] + 21, SP10[2] + 1]), explicit=True)
+# 36 內膝眼：髕韌帶內側凹陷中央
+add(36, '內膝眼', 'EX-LE4', 'one', 'knee', '十三', 'B', '膝痛、腿痛、腳氣。', '121／146',
+    both('內膝眼', [ST35[0] - 27, ST35[1] - 4, ST35[2] + 3]), explicit=True)
+# 37 膽囊：腓骨小頭的正下方
+add(37, '膽囊', 'EX-LE6', 'one', 'lowerLeg', '七七', 'B', '膽囊炎、膽石症、膽道蛔蟲症、膽絞痛；下肢痿痺。', '121／146',
+    both('膽囊', [GB34[0] + 2, GB34[1] - 19, GB34[2] + 3]), explicit=True)
+# 38 闌尾：足三里下 2 寸，靠脛骨前嵴外側
+add(38, '闌尾', 'EX-LE7', 'one', 'lowerLeg', '七七', 'B', '闌尾炎、消化不良；下肢痿痺。', '122／147',
+    both('闌尾', [ST36[0] + 1, ST36[1] - 42, ST36[2] - 3]), explicit=True)
+# 39 八風：五趾間四個趾蹼，近紅白肉際背側；雙足八點
+add(39, '八風', 'EX-LE10', 'group', 'foot', '五五', 'B', '足跗腫痛、趾痛、毒蛇咬傷、腳氣。', '122／147',
+    both('八風·第1蹼', [LR2[0] + 2, LR2[1] - 9, LR2[2] - 3]) +
+    both('八風·第2蹼', [ST44[0] + 1, ST44[1] - 9, ST44[2] - 3]) +
+    both('八風·第3蹼', [GB43[0] - 12, GB43[1] - 7, GB43[2] + 8]) +
+    both('八風·第4蹼', [GB43[0] + 1, GB43[1] - 9, GB43[2] - 2]), explicit=True)
+# 40 獨陰：第二趾底面，遠側趾間關節中點
+add(40, '獨陰', 'EX-LE11', 'one', 'foot', '五五', 'B', '胞衣不下、月經不調、疝氣；胸脅痛、卒心痛、嘔吐。', '122／147',
+    both('獨陰', [ST44[0] - 1, ST44[1] - 12, ST44[2] - 22]), explicit=True)
+
 # ---------- 展開成員並投射 ----------
 rows = []
 warn = []
 for d in DEFS:
+    if d.get('explicit'):
+        # 四肢穴組：成員自帶側別與座標，不鏡像
+        for label, approx, do_snap in d['members']:
+            if do_snap:
+                pos, dist, ok = snap(approx)
+                if not ok:
+                    warn.append(f"{d['name']}/{label} 未收斂 {dist:.1f}mm 原始 {approx}")
+            else:
+                pos, dist = [round(v, 1) for v in approx], 0.0
+            side = 'M' if abs(approx[0]) < 3 else ('L' if approx[0] > 0 else 'R')
+            rows.append(dict(
+                num=d['num'], group=d['name'], code=d['code'], kind=d['kind'], part=d['part'],
+                fen=d['fen'], side=side, member=label, x=pos[0], y=pos[1], z=pos[2],
+                snap_dist=round(dist, 1), ind=d['ind'], page=d['page'],
+            ))
+        continue
     for label, approx, do_snap in d['members']:
         sides = [1, -1] if (d['side'] == 'B' and '-x' not in label) else [1]
         # 左右成對：與門派批量匯入同構，B＝雙側

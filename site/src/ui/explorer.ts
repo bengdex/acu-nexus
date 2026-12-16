@@ -50,6 +50,7 @@ const FEN_BLOCKS: Record<string, { part: string; ok?: (v: [number, number, numbe
   十十: { part: 'head', ok: (v) => v[2] >= 0 },
   十一: { part: 'backWaist' },
   十二: { part: 'chestAbdomen' },
+  十三: { part: 'knee' },
 };
 
 const ANNO_COLORS = ['#d2453b', '#3d8fd6', '#3e9a5e', '#e57a2e', '#6e4bb3', '#1e9aa0', '#b5880f', '#a63c8c'];
