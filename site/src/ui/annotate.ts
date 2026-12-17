@@ -357,9 +357,17 @@ export function persistDoc(doc: AnnoDoc, storage: Storage | null = null): void {
   }
 }
 
-/** 匯出 JSON 字串（含 schema 版本）。 */
-export function exportJSON(doc: AnnoDoc): string {
-  return JSON.stringify({ ...doc, version: ANNO_SCHEMA_VERSION }, null, 2);
+/** 匯出 JSON 字串（含 schema 版本）。
+ *  預設剔除內建層實體（origin==='builtin'：教材奇穴、內建範本），因為它每次載入都會從資料檔重建，
+ *  寫進個人檔只會造成重複；需要完整快照時傳 { includeBuiltin: true }。
+ *  引用（點的 refs、穴組成員、透針端點）一律保留：內建點 id 穩定且會重建，指向它的組合在匯入後照樣成立。 */
+export function exportJSON(doc: AnnoDoc, opts: { includeBuiltin?: boolean } = {}): string {
+  const keep = opts.includeBuiltin ? doc : {
+    ...doc,
+    points: (doc.points ?? []).filter((p) => p.origin !== 'builtin'),
+    areas: (doc.areas ?? []).filter((a) => a.origin !== 'builtin'),
+  };
+  return JSON.stringify({ ...keep, version: ANNO_SCHEMA_VERSION }, null, 2);
 }
 
 /** 匯入 JSON：格式不符時拋錯，訊息供 UI 提示。 */
