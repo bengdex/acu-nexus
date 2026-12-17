@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.2.0 (2026-12-16)
+
+- V3 extra points: all 40 entries of the textbook's extra-point section are built in — 153 points, read-only, in their own lineage (`奇穴`, violet hollow rings). Head and neck 27, chest and abdomen 4, back 57 (including 46 Jiaji points, C2–L5), upper limb 46, lower limb 20.
+- Point groups: members are named after the group (`八邪·第1蹼`, `夾脊·T5左`), so searching a group name lists every member — the same rule used for the Tung lineage's 腕順一/二/三.
+- Area annotations: a new annotation type with two shapes — `polygon` (三角灸's triangle) and `band` (a 24 mm strip beside the spine for 夾脊). Areas are lifted 2.5 mm along the surface normal so they sit on the skin.
+- A 13th division (膝) for points on the knee, so imported points no longer have to be filed under thigh or calf.
+- Positioning statement: extra points are approximate reading and region-navigation aids, not clinical needling locations.
+- Export now leaves the built-in layer out by default, so re-importing a personal file cannot duplicate built-in points; references to built-in points are kept, since those points are rebuilt on load.
+
 ## 1.1.0 (2026-12-16)
 
 - V2 lineage layer: personal points can carry one or more lineages; the 3D view draws a segmented hollow ring per lineage and the panel filters by lineage.

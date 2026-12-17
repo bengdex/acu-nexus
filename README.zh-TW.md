@@ -4,7 +4,7 @@
 
 繁體中文／簡體中文／English 三態　|　MIT（程式）＋ CC BY-SA 4.0（資料）
 
-作者：新中醫團隊　·　2026　·　v1.1.0　|　線上版：<https://bengdex.github.io/acu-nexus/>
+作者：新中醫團隊　·　2026　·　v1.2.0　|　線上版：<https://bengdex.github.io/acu-nexus/>
 
 ## 一、這是什麼
 
@@ -168,8 +168,8 @@ Linux 或 macOS 也可直接跑 repo 根目錄的 install_acu_nexus.sh：
 
 | **優先** | **項目**         | **說明**                                                                 |
 |----------|------------------|--------------------------------------------------------------------------|
-| V2       | 門派功能         | 可新增非傳統經穴的自家穴道，並標記門派歸屬（可掛多派）；支援表格批量匯入、對側補齊與重新定位；內建範本唯讀、個人自建可編輯。已於 1.1.0 發布。 |
-| V3       | 常見非標準經穴標註 | 內建經外奇穴約 48 穴（印堂、太陽、四神聰、定喘、夾脊、八邪、十宣、膝眼等），單點標註、可搜尋、可跳轉；與 361 經穴分開顯示，可另存個人副本修改 |
+| V2       | 門派功能         | 可新增非傳統經穴的自家穴道，並標記門派歸屬（可掛多派）；支援表格批量匯入、對側補齊與重新定位；內建範本唯讀、個人自建可編輯。V2 版已發布。 |
+| V3       | 常見非標準經穴標註 | 教材奇穴全量 40 條、153 點（含夾脊 C2–L5 46 點、八邪、十宣、四縫、八風各組），加區域標註（夾脊縱帶、三角灸三角）與組名搜尋。已於 1.2.0 發布。 |
 | V4       | 教科書常見病針方 | 擴充現有 9 方，依病名與類別分組                                          |
 | V5       | 倪海廈針方       | 掛門派標籤，逐方核對來源                                                 |
 | V6       | 董氏奇穴         | 常用奇穴單點標註，再做穴組（如腕順一／二／三）                           |
@@ -256,7 +256,7 @@ Linux 或 macOS 也可直接跑 repo 根目錄的 install_acu_nexus.sh：
 
 ### 15.5 本項目
 
-- ACU Nexus（acu-nexus），新中醫團隊，2026，v1.1.0。https://github.com/bengdex/acu-nexus 。程式 MIT、本站新增內容 CC BY-SA 4.0。引用格式見第十四節。
+- ACU Nexus（acu-nexus），新中醫團隊，2026，v1.2.0。https://github.com/bengdex/acu-nexus 。程式 MIT、本站新增內容 CC BY-SA 4.0。引用格式見第十四節。
 
 
 ## 十六、授權
@@ -298,7 +298,7 @@ Annotations stay in your browser; nothing is uploaded. Data are CC BY-SA 4.0, co
 3. 章節編號（一…十九）與表格欄位順序不得變動。
 4. 程式碼、檔名、localStorage 鍵名、DOI、URL 原樣保留，不翻譯。
 5. 用語改為目標語言慣用（標註→annotation、匯出→export），不得改變原意。
-6. 開頭保留「作者：新中醫團隊 2026 v1.1.0」與 CC BY-SA 4.0 聲明。
+6. 開頭保留「作者：新中醫團隊 2026 v1.2.0」與 CC BY-SA 4.0 聲明。
 ```
 
 目前由作者維護的是繁體中文版；簡體版由繁體版轉換，術語對照沿用同一份字表，內容一致。完整英文版待功能定稿後發布。
@@ -316,7 +316,7 @@ Translate this Traditional Chinese README into {target language}. Follow these r
 4. Leave code blocks, filenames, localStorage keys, DOIs and URLs untranslated.
 5. Use the target language's normal phrasing (標註 → annotation, 匯出 → export)
    without changing the meaning.
-6. Keep the author line "新中醫團隊 · 2026 · v1.1.0" and the CC BY-SA 4.0 notice.
+6. Keep the author line "新中醫團隊 · 2026 · v1.2.0" and the CC BY-SA 4.0 notice.
 ```
 
 The Traditional Chinese edition is maintained by the author. The Simplified Chinese edition is converted from it and shares the same terminology table. A full English edition will follow once the feature set is frozen.
