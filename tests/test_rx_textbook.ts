@@ -3,12 +3,13 @@ import assert from 'node:assert';
 import { readFileSync } from 'node:fs';
 import { TEXTBOOK_RX, TEXTBOOK_DISEASES, TEXTBOOK_SECTIONS } from '../site/src/ui/rx-textbook';
 import type { Point } from '../site/src/data';
+import { foldZh } from '../site/src/ui/zh';
 
 const root = process.cwd();
 const realPoints: Point[] = JSON.parse(readFileSync(root + '/data/points.json', 'utf8')).points;
 const realCodes = new Set(realPoints.map((p) => p.code));
 const extra = JSON.parse(readFileSync(root + '/data/extra-points.json', 'utf8')).items as
-  { name: string; code: string }[];
+  { name: string; code: string; members: { pos: number[] }[] }[];
 const extraCodes = new Set(extra.map((e) => e.code));
 const src = JSON.parse(readFileSync(root + '/data/rx-textbook.v1.json', 'utf8'));
 let pass = 0;
@@ -65,6 +66,18 @@ ok('抽樣：哮喘風寒方把定喘列為奇穴而非 361 穴碼', () => {
   const r = TEXTBOOK_RX.find((x) => x.id === 'RX-TB-009')!;
   assert.ok(!r.main.includes('EX-B1'));
   assert.deepEqual(r.mainExtra, [{ name: '定喘', code: 'EX-B1' }]);
+});
+
+ok('模型未收的三個穴（太阳、定喘、安眠）站內都有落點，前端可跳', () => {
+  const names = new Set<string>();
+  for (const r of TEXTBOOK_RX) for (const e of [...r.mainExtra, ...r.adjunctExtra]) names.add(e.name);
+  assert.deepEqual([...names].sort(), ['太阳', '定喘', '安眠'].sort());
+  // 奇穴表名為繁體、生成檔存簡體，比對用互相包含
+  for (const n of names) {
+    const hit = extra.find((x) => foldZh(x.name) === foldZh(n));
+    assert.ok(hit, `${n} 不在奇穴表`);
+    assert.ok(hit!.members.length > 0, `${n} 沒有落點座標，前端會變成唯讀`);
+  }
 });
 
 ok('科別、病名、加減一律簡體（繁中由顯示層轉換）', () => {

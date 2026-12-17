@@ -237,6 +237,7 @@ export class Explorer {
         }
       }
       if (added) { persistDoc(this.annoDoc); this.renderAnnos(); }
+      this.syncTbExtra();
     } catch {
       /* 檔案缺失或離線時靜默略過，不影響 361 穴主功能 */
     }
@@ -342,8 +343,10 @@ export class Explorer {
     // 教材針方（V4）：按病分組，方內列主穴／配穴／加減；穴可跳 3D，模型未收者標奇穴碼
     const tbChip = (code: string) =>
       `<li><button type="button" class="grp-jump" data-code="${code}"><span data-pname="${code}"></span><span class="mk">${code}</span></button></li>`;
+    // 模型未收的穴：站內奇穴層若已有落點（定喘、太陽、安眠…）就給 data-ex，點擊可跳；沒有則灰字唯讀
     const tbExtra = (e: { name: string; code: string }) =>
-      `<li class="rx-extra-row"><span class="rx-extra-name" data-tbt="${esc(e.name)}"></span><span class="rx-na">${esc(e.code)}</span></li>`;
+      `<li class="rx-extra-row"><button type="button" class="rx-ex-btn" data-ex="${esc(e.code)}" data-exname="${esc(e.name)}">` +
+      `<span data-tbt="${esc(e.name)}"></span></button><span class="rx-na">${esc(e.code)}</span></li>`;
     const tbRxRow = (r: TextbookRx, i: number) => {
       const n = r.main.length + r.adjunct.length + r.mainExtra.length + r.adjunctExtra.length;
       const title = r.pattern
@@ -434,6 +437,7 @@ export class Explorer {
       <p class="credit"><a href="#license">Body: Z-Anatomy · CC BY-SA 4.0</a></p>`;
     this.panel = $('#panel', this.ui);
     this.card = $('#card', this.ui);
+    this.syncTbExtra();
 
     this.search = new SearchBox(this.atlas, (c) => {
       const keepSide = this.sel && this.sel.code === c.code ? this.sel.side : null;
@@ -539,6 +543,21 @@ export class Explorer {
       });
     });
 
+    // 教材針方的奇穴：站內奇穴層有落點就跳過去（取左側），沒有就當唯讀文字
+    $('.rx-tb', this.panel).addEventListener('click', (e) => {
+      const btn = (e.target as HTMLElement).closest('[data-ex]') as HTMLElement | null;
+      if (!btn) return;
+      const code = btn.dataset.ex!;
+      const nm = btn.dataset.exname ?? '';
+      let cands = this.annoDoc.points.filter((p) => p.code === code);
+      if (!cands.length && nm) {
+        const f = foldZh(nm);
+        cands = this.annoDoc.points.filter((p) => foldZh(p.name).includes(f));   // 奇穴名資料為繁體，比對前折疊
+      }
+      if (!cands.length) return;
+      const pick = cands.find((p) => p.side === 'L') ?? cands[0];
+      this.pickAnno(pick.id);
+    });
     // 自訂組合：刪除已存組合
     $('.custom-list', this.panel).addEventListener('click', (e) => {
       const del = (e.target as HTMLElement).closest('[data-rm-custom]') as HTMLElement | null;
@@ -873,6 +892,18 @@ export class Explorer {
   }
 
   /** 由清單／搜尋框點選人工標註：選中並把相機飛到該座標。 */
+  /** 教材針方裡的奇穴：站內有落點者標記 has3d（可點），沒有者維持灰字唯讀。 */
+  private syncTbExtra() {
+    const codes = new Set(this.annoDoc.points.filter((p) => p.code).map((p) => p.code!));
+    const names = this.annoDoc.points.map((p) => foldZh(p.name));
+    this.panel.querySelectorAll<HTMLButtonElement>('.rx-ex-btn[data-ex]').forEach((el) => {
+      const nm = el.dataset.exname ?? '';
+      const ok = codes.has(el.dataset.ex!) || (!!nm && names.some((n) => n.includes(foldZh(nm))));
+      el.classList.toggle('has3d', ok);
+      el.disabled = !ok;
+    });
+  }
+
   private pickAnno(id: string) {
     const p = this.annoDoc.points.find((x) => x.id === id);
     if (!p) return;
