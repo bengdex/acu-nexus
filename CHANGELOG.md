@@ -7,6 +7,7 @@
 - Area annotations: a new annotation type with two shapes — `polygon` (三角灸's triangle) and `band` (a 24 mm strip beside the spine for 夾脊). Areas are lifted 2.5 mm along the surface normal so they sit on the skin.
 - A 13th division (膝) for points on the knee, so imported points no longer have to be filed under thigh or calf.
 - Positioning statement: extra points are approximate reading and region-navigation aids, not clinical needling locations.
+- V4 textbook prescriptions: a "Textbook prescriptions" panel with all 42 formulas from the textbook (11 diseases), grouped by disease; each formula lists main points, adjunct points and the modification notes, points jump to the 3D body, and points outside the 361 codes (mostly extra points such as Dingchuan) are shown with their codes for reference. Generated from `data/rx-textbook.v1.json` by `scripts/build_rx_static.py`.
 - Export now leaves the built-in layer out by default, so re-importing a personal file cannot duplicate built-in points; references to built-in points are kept, since those points are rebuilt on load.
 
 ## 1.1.0 (2026-12-16)

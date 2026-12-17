@@ -12,6 +12,7 @@ import { nearbyIndices, NEARBY_RADII_CUN } from './nearby';
 import { PARTS, PART_BY_ID, partBox, samplePoints, type Face, type PartSide, type PartDef } from '../parts';
 import { SHU_SUBS, SIMPLE_GROUPS, ENDPOINT_GROUP, FIRST_POINTS, LAST_POINTS, codesOfSelection, MER_ZH_SHORT } from './groups';
 import { PRESCRIPTIONS, RX_CATEGORIES, rxPoints } from './prescriptions';
+import { TEXTBOOK_RX, TEXTBOOK_DISEASES, type TextbookRx } from './rx-textbook';
 import { loadCustomRx, persistCustomRx, mergeCodes, newCustomId, type CustomRx } from './custom-rx';
 import { loadDoc, persistDoc, distMm, newAnnoId, exportJSON, importJSON, appendDoc, mirrorSide, emptyDoc, ANNO_BACKUP_KEY, type AnnoDoc, type AnnoPoint, type AnnoSide, type AnnoEndpoint, type Vec3 } from './annotate';
 import {
@@ -338,6 +339,44 @@ export class Explorer {
       `<div class="b-row"><button type="button" class="btn" data-draft-add-current data-t="customAddCurrent"></button>` +
       `<button type="button" class="btn primary" data-draft-save data-t="customSave"></button></div>` +
       `<ul class="draft-list"></ul></div></section>`;
+    // 教材針方（V4）：按病分組，方內列主穴／配穴／加減；穴可跳 3D，模型未收者標奇穴碼
+    const tbChip = (code: string) =>
+      `<li><button type="button" class="grp-jump" data-code="${code}"><span data-pname="${code}"></span><span class="mk">${code}</span></button></li>`;
+    const tbExtra = (e: { name: string; code: string }) =>
+      `<li class="rx-extra-row"><span class="rx-extra-name" data-tbt="${esc(e.name)}"></span><span class="rx-na">${esc(e.code)}</span></li>`;
+    const tbRxRow = (r: TextbookRx, i: number) => {
+      const n = r.main.length + r.adjunct.length + r.mainExtra.length + r.adjunctExtra.length;
+      const title = r.pattern
+        ? `<span data-tbp="${esc(r.pattern)}"></span>`
+        : `<span><span data-t="rxTbNoPattern"></span> ${i + 1}</span>`;
+      const adj = r.adjunct.length + r.adjunctExtra.length
+        ? `<li class="tb-grp"><span class="tb-lbl" data-t="rxTbAdjunct"></span><ul class="tb-chips">` +
+          `${r.adjunct.map(tbChip).join('')}${r.adjunctExtra.map(tbExtra).join('')}</ul></li>`
+        : '';
+      return `<li class="grp-row"><button type="button" class="grp-btn" data-grp="tb:${r.id}">` +
+        `${title}<span class="mk">${n}</span></button>` +
+        `<button type="button" class="grp-exp" data-exp="tb:${r.id}" aria-expanded="false"></button>` +
+        `<ul class="grp-detail" hidden>` +
+        `<li class="tb-grp"><span class="tb-lbl" data-t="rxTbMain"></span><ul class="tb-chips">` +
+        `${r.main.map(tbChip).join('')}${r.mainExtra.map(tbExtra).join('')}` +
+        `${!r.main.length && !r.mainExtra.length && r.ashiRemoved ? `<li class="rx-na" data-t="rxTbAshi"></li>` : ''}</ul></li>` +
+        `${adj}` +
+        (r.modify ? `<li class="tb-mod"><span class="tb-lbl" data-t="rxTbModify"></span><span data-tbm="${esc(r.modify)}"></span></li>` : '') +
+        `<li class="tb-page"><span data-t="rxTbPage"></span> ${esc(r.page)}</li>` +
+        `</ul></li>`;
+    };
+    const tbRows = TEXTBOOK_DISEASES.map((d) => {
+      const list = TEXTBOOK_RX.filter((r) => r.disease === d);
+      if (!list.length) return '';
+      return `<li class="grp-row"><button type="button" class="grp-btn" data-grp="tb-dis:${esc(d)}">` +
+        `<span data-tbd="${esc(d)}"></span><span class="mk">${list.length}</span></button>` +
+        `<button type="button" class="grp-exp" data-exp="tb-dis:${esc(d)}" aria-expanded="false"></button>` +
+        `<ul class="grp-subs" hidden>${list.map(tbRxRow).join('')}</ul></li>`;
+    }).join('');
+    const tbSection = `<section class="psec rx-tb"><h3><span data-t="rxTbTitle"></span>` +
+      `<span class="mk">${TEXTBOOK_RX.length}</span></h3>` +
+      `<p class="anno-hint" data-t="rxTbHint"></p>` +
+      `<ul class="grp-list tb-list">${tbRows}</ul></section>`;
     // 人工標註：V1-2 先做「點表面落一個標記」的最小閉環，清單與編輯留到下一段
     const navSection = `<section class="psec nav-sec"><h3><span data-t="navTitle"></span><span class="mk" data-part-cur></span></h3>` +
       `<div class="face-row"><button type="button" class="rbtn" data-face="front" aria-pressed="true" data-t="navFront"></button>` +
@@ -365,6 +404,7 @@ export class Explorer {
         ${navSection}
         ${annoSection}
         ${rxSection}
+        ${tbSection}
         ${customSection}
         ${groupSection}
         <section class="psec"><h3><span data-t="meridians"></span><button type="button" data-showall hidden data-t="showAll"></button></h3><ul class="mlist">${merRows}</ul></section>
@@ -644,6 +684,18 @@ export class Explorer {
     this.panel.querySelectorAll<HTMLElement>('[data-role]').forEach((e) => {
       e.textContent = (s as unknown as Record<string, string>)[`role_${e.dataset.role}`];
     });
+    this.panel.querySelectorAll<HTMLElement>('[data-tbd]').forEach((e) => {
+      e.textContent = zhDisplay(e.dataset.tbd!, lang);
+    });
+    this.panel.querySelectorAll<HTMLElement>('[data-tbp]').forEach((e) => {
+      e.textContent = zhDisplay(e.dataset.tbp!, lang).replace(/\|/g, ' · ');
+    });
+    this.panel.querySelectorAll<HTMLElement>('[data-tbm]').forEach((e) => {
+      e.textContent = zhDisplay(e.dataset.tbm!, lang);
+    });
+    this.panel.querySelectorAll<HTMLElement>('[data-tbt]').forEach((e) => {
+      e.textContent = zhDisplay(e.dataset.tbt!, lang);
+    });
     this.panel.querySelectorAll<HTMLElement>('[data-pname]').forEach((e) => {
       const code = e.dataset.pname!;
       const p = this.atlas.points.find((q) => q.code === code)!;
@@ -737,6 +789,14 @@ export class Explorer {
   // 分組/針方選擇 id → 穴碼：rx: 走策展針方表，custom: 走本機自訂組合，其餘走特定穴表
   private selectionCodes(sel: string): string[] {
     if (sel.startsWith('rx:')) return rxPoints(sel.slice(3));
+    if (sel.startsWith('tb:')) {
+      const r = TEXTBOOK_RX.find((x) => x.id === sel.slice(3));
+      return r ? [...r.main, ...r.adjunct] : [];
+    }
+    if (sel.startsWith('tb-dis:')) {
+      const d = sel.slice(7);
+      return TEXTBOOK_RX.filter((x) => x.disease === d).flatMap((x) => [...x.main, ...x.adjunct]);
+    }
     if (sel.startsWith('custom:')) return this.customRx.find((r) => r.id === sel.slice(7))?.codes ?? [];
     return codesOfSelection(sel);
   }
