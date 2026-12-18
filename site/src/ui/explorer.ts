@@ -1940,7 +1940,7 @@ export class Explorer {
       </div>
       <dl>
         <dt>${esc(s.side)}</dt><dd>${p.side === 'M' ? esc(s.side_M) : esc(p.side === 'L' ? s.side_L : s.side_R)}${mirror ? ` <button type="button" class="mini" data-act="mirror">${esc(s.mirror)} →</button>` : ''}</dd>
-        <dt>${esc(s.nearestBone)}</dt><dd title="${esc(p.nearest_bone)}">${isZh(lang) ? esc(boneZh(p.nearest_bone)) : esc(bone.name) + esc(boneSide)}</dd>
+        <dt>${esc(s.nearestBone)}</dt><dd title="${esc(p.nearest_bone)}">${isZh(lang) ? esc(lang === 'zh-Hant' ? toHant(boneZh(p.nearest_bone)) : boneZh(p.nearest_bone)) : esc(bone.name) + esc(boneSide)}</dd>
         <dt>${esc(s.boneDistance)}</dt><dd><span class="tnum">${mmToCun(p.bone_distance_mm)} ${lang === 'en' ? 'cun' : '寸'}</span><span class="sub">${esc(s.boneNote)}</span></dd>
         <dt>${esc(s.locTitle)}</dt><dd>${esc(locationText(p.nearest_bone, p.bone_distance_mm, lang))}</dd>
         ${indHtml}

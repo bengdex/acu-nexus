@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.1 (2026-12-17)
+
+- Traditional-Chinese fix: the acupoint card's "nearest bone" line still printed the simplified form (`脛骨` was shown as `胫骨`). It now goes through the same conversion as every other Chinese string on the page.
+- New check `scripts/verify-hant.mjs`: loads the site in `?lang=zh-Hant`, expands all textbook-formula groups and a point card, then runs the in-page `auditHant()` over the whole visible page and exits non-zero on any simplified leftover. Run it after shipping any new button or panel: `node scripts/verify-hant.mjs [base-url]`. Current result: 1502 text nodes checked, 0 leaks.
+
 ## 1.2.0 (2026-12-16)
 
 - V3 extra points: all 40 entries of the textbook's extra-point section are built in — 153 points, read-only, in their own lineage (`奇穴`, violet hollow rings). Head and neck 27, chest and abdomen 4, back 57 (including 46 Jiaji points, C2–L5), upper limb 46, lower limb 20.
