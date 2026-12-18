@@ -8,6 +8,8 @@
 - A 13th division (膝) for points on the knee, so imported points no longer have to be filed under thigh or calf.
 - Positioning statement: extra points are approximate reading and region-navigation aids, not clinical needling locations.
 - V4 textbook prescriptions: a "Textbook prescriptions" panel with all 42 formulas from the textbook (11 diseases), grouped by disease; each formula lists main points, adjunct points and the modification notes, points jump to the 3D body, and points outside the 361 codes (Taiyang, Dingchuan, Anmian) jump to their built-in extra points; any that has no position in the model stays a plain label. Generated from `data/rx-textbook.v1.json` by `scripts/build_rx_static.py`.
+- Point-to-formula index: every acupoint card now lists the textbook formulas that use it — three at a time, expandable — and clicking one opens that formula in the panel and focuses its points on the body.
+- Search now reaches the 42 textbook formulas by disease, pattern, section, page or point code; typing a point name also lists the formulas that use it, with the point itself still first.
 - Export now leaves the built-in layer out by default, so re-importing a personal file cannot duplicate built-in points; references to built-in points are kept, since those points are rebuilt on load.
 
 ## 1.1.0 (2026-12-16)

@@ -3,6 +3,8 @@ import { MERIDIAN, MERIDIANS, meridianName } from '../palette';
 import { getLang, t } from '../i18n';
 import { foldZh, zhDisplay, zhLangAttr, isZh } from './zh';
 import { searchPrescriptions } from './prescriptions';
+import { TEXTBOOK_RX } from './rx-textbook';
+import { rxTitle } from './rx-index';
 
 type Code = Atlas['codes'][number];
 const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[\s\-_'’·.]/g, '');
@@ -102,6 +104,14 @@ export class SearchBox {
         .filter((x) => fold(foldZh(x.name)).includes(rxf))
         .map((x) => ({ id: `custom:${x.id}`, name: x.name })),
     ];
+    // 教材針方：病名、證型、科別、頁碼、穴碼任一命中（兩個字以上才查，免得太寬）；
+    // 輸入是穴名時，先用穴位搜尋結果換成穴碼，再查含該穴的方
+    const hitCode = this.items.find((c) => fold(c.zh) === foldZh(q) || fold(c.code) === rxf)?.code;
+    const tbHits = rxf.length >= 2
+      ? TEXTBOOK_RX.filter((r) => (hitCode && [...r.main, ...r.adjunct].includes(hitCode)) || fold(
+        `${r.disease} ${r.pattern} ${r.section} p.${r.page} ${r.main.join(' ')} ${r.adjunct.join(' ')}`,
+      ).includes(rxf)).slice(0, 8)
+      : [];
     // 人工標註的參考點：名稱含查詢字，或直接查「參考點／ref」時全列
     const refQ = foldZh(q).trim();
     // 「参考点」在繁中輸入下折疊後可能是「参考點」（考、點不在針灸字表），兩種都認
@@ -114,24 +124,31 @@ export class SearchBox {
     const refHits = this.extraRef()
       .filter((x) => refAll || fold(foldZh(x.name)).includes(foldZh(q)))
       .map((x) => ({ id: x.id, name: x.name }));
-    this.list.innerHTML = this.items.length || rxHits.length || refHits.length || ptHits.length
-      ? ptHits.map((x) =>
-        `<li class="rx-result pt-result" role="option" data-pt="${x.id}"><span class="rx-badge pt-badge">${esc(t().annoLineageBadge)}</span>` +
-        `<span class="nm">${esc(lang === 'en' ? x.name : zhDisplay(x.name, lang))}` +
-        `${x.code ? `<i class="pt-code">${esc(x.code)}</i>` : ''}` +
-        `${x.lineageName ? `<i class="pt-line">${esc(lang === 'en' ? x.lineageName : zhDisplay(x.lineageName, lang))}</i>` : ''}</span></li>`).join('')
-      + refHits.map((r) =>
-        `<li class="rx-result ref-result" role="option" data-ref="${r.id}"><span class="rx-badge ref-badge">Ref</span>` +
-        `<span class="nm">${esc(`${t().annoModeRef}-${lang === 'en' ? r.name : zhDisplay(r.name, lang)}`)}</span></li>`).join('')
-      + rxHits.map((rx) =>
-        `<li class="rx-result" role="option" data-rx="${rx.id}"><span class="rx-badge">Rx</span>` +
-        `<span class="nm">${esc(lang === 'en' ? rx.name : zhDisplay(rx.name, lang))}</span></li>`).join('')
-      + this.items.map((c, i) => {
-        const m = MERIDIAN.get(c.meridian)!;
-        return `<li role="option" id="sr-${i}" data-i="${i}" aria-selected="${i === this.active}"><span class="dot" style="background:${m.color}"></span>` +
-          `<span class="code">${hl(c.code, q)}</span><span class="nm">${hl(c.pinyin, q)}<i lang="${zhLangAttr(lang)}">${hl(zhDisplay(c.zh, lang), zhq)}</i></span><span class="mer">${zh ? meridianName(c.meridian, lang) : m.code}</span></li>`;
-      }).join('')
-      : `<li class="empty" role="option" aria-disabled="true">${esc(t().noResults)}</li>`;
+    const ptHtml = ptHits.map((x) =>
+      `<li class="rx-result pt-result" role="option" data-pt="${x.id}"><span class="rx-badge pt-badge">${esc(t().annoLineageBadge)}</span>` +
+      `<span class="nm">${esc(lang === 'en' ? x.name : zhDisplay(x.name, lang))}` +
+      `${x.code ? `<i class="pt-code">${esc(x.code)}</i>` : ''}` +
+      `${x.lineageName ? `<i class="pt-line">${esc(lang === 'en' ? x.lineageName : zhDisplay(x.lineageName, lang))}</i>` : ''}</span></li>`).join('');
+    const refHtml = refHits.map((r) =>
+      `<li class="rx-result ref-result" role="option" data-ref="${r.id}"><span class="rx-badge ref-badge">Ref</span>` +
+      `<span class="nm">${esc(`${t().annoModeRef}-${lang === 'en' ? r.name : zhDisplay(r.name, lang)}`)}</span></li>`).join('');
+    const rxHtml = rxHits.map((rx) =>
+      `<li class="rx-result" role="option" data-rx="${rx.id}"><span class="rx-badge">Rx</span>` +
+      `<span class="nm">${esc(lang === 'en' ? rx.name : zhDisplay(rx.name, lang))}</span></li>`).join('');
+    const tbHtml = tbHits.map((r) =>
+      `<li class="rx-result tb-result" role="option" data-rx="tb:${r.id}"><span class="rx-badge tb-badge">TB</span>` +
+      `<span class="nm">${esc(zhDisplay(rxTitle(r), lang))}<i class="pt-code">p.${esc(r.page)}</i></span></li>`).join('');
+    const codeHtml = this.items.map((c, i) => {
+      const m = MERIDIAN.get(c.meridian)!;
+      return `<li role="option" id="sr-${i}" data-i="${i}" aria-selected="${i === this.active}"><span class="dot" style="background:${m.color}"></span>` +
+        `<span class="code">${hl(c.code, q)}</span><span class="nm">${hl(c.pinyin, q)}<i lang="${zhLangAttr(lang)}">${hl(zhDisplay(c.zh, lang), zhq)}</i></span><span class="mer">${zh ? meridianName(c.meridian, lang) : m.code}</span></li>`;
+    }).join('');
+    // 輸入的是穴名／穴碼時，穴位結果優先，教材方排在其後；其餘情況方在前
+    const parts = hitCode
+      ? [ptHtml, refHtml, rxHtml, codeHtml, tbHtml]
+      : [ptHtml, refHtml, rxHtml, tbHtml, codeHtml];
+    const any = this.items.length || rxHits.length || tbHits.length || refHits.length || ptHits.length;
+    this.list.innerHTML = any ? parts.join('') : `<li class="empty" role="option" aria-disabled="true">${esc(t().noResults)}</li>`;
     this.list.hidden = false;
     this.input.setAttribute('aria-expanded', 'true');
     this.syncActive();

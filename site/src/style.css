@@ -273,6 +273,11 @@ html[data-lang="zh"] .psec h3 { letter-spacing: 0.04em; }
 .tb-chips .grp-jump { padding: 1px 5px; font-size: 12px; }
 .tb-mod { display: grid; gap: 2px; line-height: 1.55; padding: 2px 0 0; }
 .tb-page { font-size: 11px; color: var(--muted); }
+/* 穴位卡：見於這些方 */
+.rx-idx-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.rx-idx-list li { display: flex; align-items: center; gap: 6px; }
+.rx-idx-list .link-btn { flex: 1 1 auto; text-align: left; font-size: 12.5px; }
+.rx-idx-list .mk { font-size: 10.5px; color: var(--muted); font-family: var(--mono, monospace); }
 /* 奇穴：站內有落點者為可按鈕（has3d），沒有者灰字唯讀 */
 .rx-ex-btn { font: inherit; font-size: 12px; padding: 1px 5px; border: none; background: none; border-radius: 8px; color: var(--ink-2, #4a443d); cursor: pointer; }
 .rx-ex-btn.has3d:hover, .rx-ex-btn.has3d:focus-visible { background: var(--surface-2, rgba(0,0,0,.06)); }

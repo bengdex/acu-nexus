@@ -13,6 +13,7 @@ import { PARTS, PART_BY_ID, partBox, samplePoints, type Face, type PartSide, typ
 import { SHU_SUBS, SIMPLE_GROUPS, ENDPOINT_GROUP, FIRST_POINTS, LAST_POINTS, codesOfSelection, MER_ZH_SHORT } from './groups';
 import { PRESCRIPTIONS, RX_CATEGORIES, rxPoints } from './prescriptions';
 import { TEXTBOOK_RX, TEXTBOOK_DISEASES, type TextbookRx } from './rx-textbook';
+import { rxIndexSlices, rxTitle } from './rx-index';
 import { loadCustomRx, persistCustomRx, mergeCodes, newCustomId, type CustomRx } from './custom-rx';
 import { loadDoc, persistDoc, distMm, newAnnoId, exportJSON, importJSON, appendDoc, mirrorSide, emptyDoc, ANNO_BACKUP_KEY, type AnnoDoc, type AnnoPoint, type AnnoSide, type AnnoEndpoint, type Vec3 } from './annotate';
 import {
@@ -124,6 +125,8 @@ export class Explorer {
   private nearbySet = new Set<number>();
   private groupSel: string | null = null; // 特定穴分組/針方選擇 id（'shu'、'shu:LU'、simple id、'rx:<id>'、'custom:<id>'），null＝未選
   private customRx: CustomRx[] = [];
+  /** 穴位卡「見於這些方」是否已展開全部條目。 */
+  private rxIdxAll = false;
   private draft: string[] = []; // 自訂組合編輯中穴碼
   private annoDoc: AnnoDoc = emptyDoc();
   /** 已讀入、尚未決定附加或覆寫的匯入檔。 */
@@ -443,7 +446,7 @@ export class Explorer {
       const keepSide = this.sel && this.sel.code === c.code ? this.sel.side : null;
       const id = c.ids.find((x) => keepSide && x.endsWith(`_${keepSide}`)) || c.ids.find((x) => x.endsWith('_L')) || c.ids[0];
       this.select(this.atlas.byId.get(id)!, true);
-    }, (rxId) => this.openRx(rxId), () => this.customRx.map((r) => ({ id: r.id, name: r.name })),
+    }, (rxId) => this.openRxTab(rxId), () => this.customRx.map((r) => ({ id: r.id, name: r.name })),
       () => this.annoDoc.points.filter((p) => p.tag === 'ref').map((p) => ({ id: p.id, name: p.name })),
       (id) => this.pickAnno(id),
       () => this.annoDoc.points
@@ -707,7 +710,7 @@ export class Explorer {
       e.textContent = zhDisplay(e.dataset.tbd!, lang);
     });
     this.panel.querySelectorAll<HTMLElement>('[data-tbp]').forEach((e) => {
-      e.textContent = zhDisplay(e.dataset.tbp!, lang).replace(/\|/g, ' · ');
+      e.textContent = zhDisplay(e.dataset.tbp!, lang).replace(/[|｜]/g, ' · ');
     });
     this.panel.querySelectorAll<HTMLElement>('[data-tbm]').forEach((e) => {
       e.textContent = zhDisplay(e.dataset.tbm!, lang);
@@ -756,6 +759,23 @@ export class Explorer {
     const idx = this.atlas.points.map((p, i) => (codes.has(p.code) ? i : -1)).filter((i) => i >= 0);
     this.v.focusIndices(idx);
     this.syncFaceFromCodes([...codes]);
+  }
+
+  /** 由穴位卡跳到某方：設為當前選取、聚焦其穴，並把面板展開到該方。 */
+  private openRxTab(id: string) {
+    this.openRx(id);
+    const exp = this.panel.querySelector<HTMLElement>(`[data-exp="${id}"]`);
+    if (!exp) return;
+    const row = exp.closest('.grp-row') as HTMLElement | null;
+    const subs = row?.parentElement as HTMLElement | null;
+    if (subs && subs.classList.contains('grp-subs')) {
+      subs.hidden = false;
+      const pExp = subs.parentElement?.querySelector(':scope > [data-exp]') as HTMLElement | null;
+      pExp?.setAttribute('aria-expanded', 'true');
+    }
+    const det = row?.querySelector(':scope > ul') as HTMLElement | null;
+    if (det) { det.hidden = false; exp.setAttribute('aria-expanded', 'true'); }
+    row?.scrollIntoView({ block: 'center' });
   }
 
   // ---- 自訂組合編輯器 ----
@@ -1786,6 +1806,7 @@ export class Explorer {
   // ------------------------------------------------------------------ selection
   select(p: Point | null, fly = false, animate = true) {
     this.sel = p;
+    this.rxIdxAll = false;        // 換穴時「見於這些方」回到 3 條
     if (!p) this.nearbyRadius = 0; // 關卡後重置，下次開卡從關閉開始
     if (p && this.isolate && p.meridian !== this.isolate) this.isolate = null;
     this.refresh();
@@ -1890,6 +1911,18 @@ export class Explorer {
         ? `<ul class="nearby-names">${rows.map((o) => `<li><button type="button" class="link-btn" data-act="nearby-jump" data-i="${o.i}">${esc(o.label)}</button></li>`).join('')}</ul>`
         : `<span class="sub">${esc(s.nearbyEmpty)}</span>`;
     }
+    // 見於這些方（證據陳列）：預設 3 條，多的可展開；點方名跳到該方
+    const idx = rxIndexSlices(p.code, this.rxIdxAll ? 999 : 3);
+    const idxList = idx.shown.map((rx) =>
+      `<li><button type="button" class="link-btn" data-act="rx-jump" data-rx="tb:${rx.id}">${esc(
+        lang === 'en' ? `${rx.disease} ${rx.page}` : zhDisplay(rxTitle(rx), lang))}</button>` +
+      `<span class="mk">${esc(rx.id)}</span></li>`).join('');
+    const rxIdxHtml = `<dt>${esc(s.rxIdxTitle)}</dt><dd>` + (idx.total
+      ? `<ul class="rx-idx-list">${idxList}</ul>` +
+        (idx.total > 3 && !this.rxIdxAll
+          ? `<button type="button" class="mini" data-act="rx-idx-more">${esc(s.rxIdxMore(idx.more))}</button>`
+          : '')
+      : `<span class="sub">${esc(s.rxIdxNone)}</span>`) + `</dd>`;
     const nearbyHtml = `<dt>${esc(s.nearbyTitle)}</dt><dd><select class="nearby-select" data-nearby aria-label="${esc(s.nearbyTitle)}">
       <option value="0">${esc(s.nearbyOff)}</option>
       ${NEARBY_RADII_CUN.map((r) => `<option value="${r}" ${r === this.nearbyRadius ? 'selected' : ''}>${r} ${unit}</option>`).join('')}
@@ -1911,6 +1944,7 @@ export class Explorer {
         <dt>${esc(s.boneDistance)}</dt><dd><span class="tnum">${mmToCun(p.bone_distance_mm)} ${lang === 'en' ? 'cun' : '寸'}</span><span class="sub">${esc(s.boneNote)}</span></dd>
         <dt>${esc(s.locTitle)}</dt><dd>${esc(locationText(p.nearest_bone, p.bone_distance_mm, lang))}</dd>
         ${indHtml}
+        ${rxIdxHtml}
         ${nearbyHtml}
       </dl>
       ${lifted ? `<p class="card-note"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8v.01"/></svg>${esc(s.lifted)}</p>` : ''}
@@ -1932,6 +1966,8 @@ export class Explorer {
       case 'mirror': { const q = this.atlas.byId.get(`${p.code}_${p.side === 'L' ? 'R' : 'L'}`); if (q) this.select(q, true); break; }
       case 'prev': case 'next': { const n = this.neighbours(p)[b.dataset.act as 'prev' | 'next']; if (n) this.select(n, true); break; }
       case 'nearby-jump': { const q = this.atlas.points[+(b as HTMLElement).dataset.i!]; if (q) this.select(q, true); break; }
+      case 'rx-jump': { const id = b.dataset.rx!; this.openRxTab(id); break; }
+      case 'rx-idx-more': { this.rxIdxAll = true; this.renderCard(); break; }
     }
   }
 

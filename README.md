@@ -157,7 +157,7 @@ The meridian lines were computed from the points. Between consecutive points a l
 |--------------|----------------------------------|-----------------------------------------------------------------------------|
 | V2           | Lineage points                   | Add your own non-meridian points and tag them to one or more lineages; table-based batch import (lineage, group, code, indications, placed by body region), one-side-first mirroring and point repositioning; built-in templates read-only, personal ones editable. Shipped in V2. |
 | V3           | Extra (non-standard) points      | All 40 textbook extra-point entries, 153 points (Jiaji 46 from C2 to L5, plus Baxie, Shixuan, Sifeng, Bafeng groups), with area annotations (a Jiaji band, the Sanjiaoju triangle) and group-name search. Shipped in 1.2.0. |
-| V4           | Textbook prescriptions           | All 42 formulas of the textbook, grouped by disease, with main/adjunct points and the modification notes. Shipped in 1.2.0; the point-to-formula reverse index follows. |
+| V4           | Textbook prescriptions           | All 42 formulas of the textbook, grouped by disease, with main/adjunct points and the modification notes. Shipped in 1.2.0, together with the point-to-formula reverse index. |
 | V5           | Ni Haixia prescriptions          | Tagged by lineage, each checked against its source                           |
 | V6           | Tung's extra points              | Common extra points as single annotations, then point groups (e.g. Wan Shun 1/2/3) |
 | V7           | Tung-style prescription import   | The site can import Tung-style prescriptions once the points exist; it ships the format and the annotation, **not** the prescription contents |
