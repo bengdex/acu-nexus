@@ -22,6 +22,9 @@ export class AnnoAreas {
   private fills: THREE.Mesh[] = [];
   private lines: THREE.Line[] = [];
   private shown = true;
+  /** 每個區域自己的填充不透明度，供 hover 高亮後還原。 */
+  private baseOpacity: number[] = [];
+  private hl = -1;
 
   constructor() {
     this.group.renderOrder = 3;
@@ -40,6 +43,8 @@ export class AnnoAreas {
     }
     this.fills = [];
     this.lines = [];
+    this.baseOpacity = [];
+    this.hl = -1;
   }
 
   /** band：把中心線折點向左右各推 width/2，回傳兩條側線。 */
@@ -68,12 +73,14 @@ export class AnnoAreas {
     this.clear();
     for (const it of items) {
       const color = new THREE.Color(it.color ?? '#b0713a');
+      // 三角形這種小面積要濃一點才看得出範圍；長條帶放淡，免得蓋住經絡線
+      const baseOpacity = it.opacity ?? (it.shape === 'polygon' ? 0.38 : 0.28);
       const fillMat = new THREE.MeshBasicMaterial({
-        color, transparent: true, opacity: it.opacity ?? 0.22,
+        color, transparent: true, opacity: baseOpacity,
         side: THREE.DoubleSide, depthWrite: false, polygonOffset: true,
         polygonOffsetFactor: -2, polygonOffsetUnits: -2,
       });
-      const lineMat = new THREE.LineBasicMaterial({ color: new THREE.Color(INK), transparent: true, opacity: 0.85, depthWrite: false });
+      const lineMat = new THREE.LineBasicMaterial({ color: new THREE.Color(INK), transparent: true, opacity: 0.95, depthWrite: false });
 
       let verts: THREE.Vector3[] = [];
       let outline: THREE.Vector3[] = [];
@@ -97,6 +104,7 @@ export class AnnoAreas {
       fill.renderOrder = 3;
       this.group.add(fill);
       this.fills.push(fill);
+      this.baseOpacity.push(baseOpacity);
 
       const lg = new THREE.BufferGeometry().setFromPoints(outline);
       const line = new THREE.Line(lg, lineMat);
@@ -110,6 +118,28 @@ export class AnnoAreas {
   }
 
   get count() { return this.fills.length; }
+
+  /** 射線命中哪一塊區域：回傳 fills 的索引（與 set() 輸入順序一致）；未命中回 null。 */
+  pick(ray: THREE.Raycaster): number | null {
+    if (!this.group.visible || !this.fills.length) return null;
+    const hits = ray.intersectObjects(this.fills, false);
+    for (const h of hits) {
+      const i = this.fills.indexOf(h.object as THREE.Mesh);
+      if (i >= 0) return i;
+    }
+    return null;
+  }
+
+  /** hover 高亮：滑過時把該區域填充提亮，其餘回到各自原本的不透明度。 */
+  setHighlight(i: number | null) {
+    const k = i ?? -1;
+    if (k === this.hl) return;
+    this.hl = k;
+    this.fills.forEach((m, idx) => {
+      const mat = m.material as THREE.MeshBasicMaterial;
+      mat.opacity = idx === k ? Math.min(0.6, (this.baseOpacity[idx] ?? 0.3) + 0.18) : (this.baseOpacity[idx] ?? 0.3);
+    });
+  }
 
   setVisible(v: boolean) {
     this.shown = v;

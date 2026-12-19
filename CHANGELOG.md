@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.0 (2026-12-19)
+
+- Annotation focus adapts to the body part: jumping to a single annotation used to fly to a fixed 420 mm, which put you nose-to-skin on the back. The distance is now derived from the bounding box of the smallest body part that contains the point (hand ≈ 750 mm, back ≈ 1150 mm), so the surrounding bony landmarks stay in frame. Pure function `annoFocusDistance()` in `site/src/ui/focus.ts`, covered by `tests/test_focus_distance.ts`.
+- Area annotations are now clickable: hovering a band or polygon highlights it (cursor becomes a magnifier), clicking frames the whole area and names it in the annotation panel. Small areas such as 三角灸 are padded to a minimum 200 mm span so they do not fill the screen.
+- Area fills are more legible: polygons 0.38 and bands 0.28 opacity (was a flat 0.22), outlines at 0.95.
+
 ## 1.2.1 (2026-12-17)
 
 - Traditional-Chinese fix: the acupoint card's "nearest bone" line still printed the simplified form (`脛骨` was shown as `胫骨`). It now goes through the same conversion as every other Chinese string on the page.

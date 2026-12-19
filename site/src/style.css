@@ -313,6 +313,7 @@ canvas.anno-mode { cursor: crosshair; }
 }
 .anno-tools { flex-wrap: wrap; gap: 6px; }
 canvas.anno-move { cursor: cell; }
+canvas.area-hover { cursor: zoom-in; }
 
 /* 自訂穴在搜尋結果中的徽章與附註（代號、門派） */
 .rx-badge.pt-badge { background: var(--accent-soft); color: var(--accent); }

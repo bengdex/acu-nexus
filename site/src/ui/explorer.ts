@@ -929,8 +929,17 @@ export class Explorer {
     if (!p) return;
     this.annoSel = id;
     this.renderAnnos();
-    this.v.focusAt(new THREE.Vector3(...p.pos));
+    this.v.focusAnnoPoint(new THREE.Vector3(...p.pos));
     this.search?.close();
+  }
+
+  /** 點區域標註：把整塊區域框進畫面（夾脊帶這種長條會退到看得見全帶）。 */
+  private focusArea(i: number) {
+    const areas = (this.annoDoc.areas ?? []).filter((a) => !a.hidden);
+    const a = areas[i];
+    if (!a) return;
+    this.v.focusArea(a.pts.map((p) => [p[0], p[1], p[2]] as [number, number, number]));
+    this.showAnnoMsg(a.name);
   }
 
   /** 端點名稱：既有穴碼顯示「碼 穴名」，自訂單穴顯示其名稱。 */
@@ -1348,7 +1357,7 @@ export class Explorer {
     this.v.canvas.classList.remove('anno-move');
     persistDoc(this.annoDoc);
     this.annoSel = sel.id;
-    this.v.focusAt(new THREE.Vector3(sel.pos[0], sel.pos[1], sel.pos[2]), 460);
+    this.v.focusAnnoPoint(new THREE.Vector3(sel.pos[0], sel.pos[1], sel.pos[2]));
     this.renderAnnos();
     this.showAnnoMsg(t().annoMoveDone);
   }
@@ -2066,6 +2075,9 @@ export class Explorer {
         if (hit) this.addAnnoPoint(hit.pos, this.annoMode === 'ref' ? 'ref' : undefined, this.annoMode === 'lineage');
         return;
       }
+      // 區域標註（夾脊帶、三角灸等）優先：點在區域上就聚焦整塊區域
+      const ai = this.v.pickArea(px, py);
+      if (ai !== null) { this.focusArea(ai); return; }
       const id = this.v.pick(px, py, type === 'touch' ? 16 : 7);
       if (id >= 0) this.select(this.atlas.points[id], true);
       else if (this.sel && type !== 'touch') this.select(null);
@@ -2079,10 +2091,13 @@ export class Explorer {
       pending = { x: e.clientX - r.left, y: e.clientY - r.top };
       if (first) requestAnimationFrame(() => {
         if (!pending) return; const q = pending; pending = null;
-        this.setHover(this.v.pick(q.x, q.y, 4));
+        const ai = this.v.pickArea(q.x, q.y);
+        this.v.highlightArea(ai);
+        cv.classList.toggle('area-hover', ai !== null);
+        this.setHover(ai !== null ? -1 : this.v.pick(q.x, q.y, 4));
       });
     });
-    cv.addEventListener('pointerleave', () => { pending = null; this.setHover(-1); });
+    cv.addEventListener('pointerleave', () => { pending = null; this.setHover(-1); this.v.highlightArea(null); cv.classList.remove('area-hover'); });
     cv.addEventListener('keydown', (e) => {
       const map: Record<string, View> = { f: 'front', b: 'back', l: 'left', r: 'right', h: 'home' };
       if (map[e.key]) { this.v.setView(map[e.key]); e.preventDefault(); }

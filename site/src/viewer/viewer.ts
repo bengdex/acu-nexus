@@ -12,7 +12,8 @@ import { GroupRings, type RingSpec } from './group-rings';
 import { AnnoMarkers } from './anno-markers';
 import { AnnoLinks } from './anno-links';
 import { AnnoAreas } from './anno-areas';
-import { partBox, type Face, type PartSide } from '../parts';
+import { PARTS, partBox, type Face, type PartSide } from '../parts';
+import { annoFocusDistance } from '../ui/focus';
 
 export const BODY_CENTER = new THREE.Vector3(0, 865, 0);
 export const BODY_HEIGHT = 1709.5;
@@ -300,6 +301,29 @@ export class Viewer {
     this.flyTo(pos, pos.clone().addScaledVector(dir, distance), animate);
   }
 
+  /**
+   * 標註點聚焦（自適應距離）：先找「包含該點的最小部位」，用該部位的包圍盒對角長決定鏡頭距離，
+   * 讓手部小部位近看、軀幹大部位退遠，都還看得到周邊骨性結構，不會貼臉成一團。
+   */
+  focusAnnoPoint(pos: THREE.Vector3, animate = true) {
+    let size = 0;
+    const v = [pos.x, pos.y, pos.z] as [number, number, number];
+    for (const def of PARTS) {
+      if (!def.test(v)) continue;
+      for (const side of def.sides) {
+        const b = partBox(this.atlas, def.id, side as PartSide);
+        if (!b) continue;
+        const inside = v[0] >= b.min[0] && v[0] <= b.max[0] && v[1] >= b.min[1] && v[1] <= b.max[1] && v[2] >= b.min[2] && v[2] <= b.max[2];
+        if (!inside) continue;
+        const diag = Math.hypot(b.max[0] - b.min[0], b.max[1] - b.min[1], b.max[2] - b.min[2]);
+        if (!size || diag < size) size = diag;
+      }
+    }
+    const dist = annoFocusDistance(size, this.camera.fov, this.camera.aspect);
+    this.focusAt(pos, dist, animate);
+    return dist;
+  }
+
   // 依包圍盒把鏡頭框滿：dir 給定時沿該方向擺相機（正／背面跳轉用），否則沿用目前視角
   focusBox(box: THREE.Box3, opts: { dir?: THREE.Vector3; margin?: number; minDist?: number; animate?: boolean } = {}) {
     if (box.isEmpty()) return;
@@ -380,6 +404,30 @@ export class Viewer {
     const cur = this.camera.position.clone().sub(base).normalize();
     const dir = nk ? this.snapAxis(nsum.normalize()) : cur;
     this.flyTo(center, center.clone().addScaledVector(dir, dist), animate);
+  }
+
+  /** 射線打區域標註：回傳當前可見區域清單的索引（與 doc.areas 過濾 hidden 後同序）。 */
+  pickArea(px: number, py: number): number | null {
+    const ndc = new THREE.Vector2((px / this.width) * 2 - 1, -(py / this.height) * 2 + 1);
+    const ray = new THREE.Raycaster();
+    ray.setFromCamera(ndc, this.camera);
+    return this.annoAreas.pick(ray);
+  }
+
+  /** 滑過區域時提亮；傳 null 取消。 */
+  highlightArea(i: number | null) { this.annoAreas.setHighlight(i); this.requestRender(); }
+
+  /** 聚焦一整塊區域：用區域點列算包圍盒，沿目前視角方向把該區框滿。 */
+  focusArea(pts: [number, number, number][], opts: { margin?: number; minDist?: number; minSpan?: number } = {}) {
+    if (!pts.length) return;
+    const box = new THREE.Box3();
+    for (const p of pts) box.expandByPoint(new THREE.Vector3(...p));
+    // 小區域（三角灸只有一個巴掌大）先撐到最小視幅再取景，否則會貼在皮膚上
+    const minSpan = opts.minSpan ?? 200;
+    const size = box.getSize(new THREE.Vector3());
+    const grow = Math.max(0, minSpan - Math.max(size.x, size.y, size.z)) / 2;
+    if (grow > 0) box.expandByScalar(grow);
+    this.focusBox(box, { margin: opts.margin ?? 1.45, minDist: opts.minDist ?? 520 });
   }
 
   pointPosition(i: number) { return new THREE.Vector3().fromArray(this.liftOn ? this.liftPos : this.rawPos, i * 3); }
