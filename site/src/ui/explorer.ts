@@ -14,6 +14,7 @@ import { SHU_SUBS, SIMPLE_GROUPS, ENDPOINT_GROUP, FIRST_POINTS, LAST_POINTS, cod
 import { PRESCRIPTIONS, RX_CATEGORIES, rxPoints } from './prescriptions';
 import { TEXTBOOK_RX, TEXTBOOK_DISEASES, type TextbookRx } from './rx-textbook';
 import { rxIndexSlices, rxTitle } from './rx-index';
+import { splitModify, type ModifyDictEntry } from './rx-modify';
 import { loadCustomRx, persistCustomRx, mergeCodes, newCustomId, type CustomRx } from './custom-rx';
 import { loadDoc, persistDoc, distMm, newAnnoId, exportJSON, importJSON, appendDoc, mirrorSide, emptyDoc, ANNO_BACKUP_KEY, type AnnoDoc, type AnnoPoint, type AnnoSide, type AnnoEndpoint, type Vec3 } from './annotate';
 import {
@@ -367,8 +368,10 @@ export class Explorer {
         `${r.main.map(tbChip).join('')}${r.mainExtra.map(tbExtra).join('')}` +
         `${!r.main.length && !r.mainExtra.length && r.ashiRemoved ? `<li class="rx-na" data-t="rxTbAshi"></li>` : ''}</ul></li>` +
         `${adj}` +
-        (r.modify ? `<li class="tb-mod"><span class="tb-lbl" data-t="rxTbModify"></span><span data-tbm="${esc(r.modify)}"></span></li>` : '') +
+        (r.modify ? `<li class="tb-mod"><span class="tb-lbl" data-t="rxTbModify"></span><span data-modrx="${esc(r.id)}"></span></li>` : '') +
         `<li class="tb-page"><span data-t="rxTbPage"></span> ${esc(r.page)}</li>` +
+        `<li class="tb-copy-row"><button type="button" class="btn tb-copy" data-copy-rx="${esc(r.id)}"` +
+        ` data-t="rxTbCopy"></button></li>` +
         `</ul></li>`;
     };
     const tbRows = TEXTBOOK_DISEASES.map((d) => {
@@ -494,6 +497,17 @@ export class Explorer {
       const jb = (e.target as HTMLElement).closest('.grp-jump') as HTMLElement | null;
       if (jb) {
         const code = jb.dataset.code!;
+        const p = this.atlas.byId.get(`${code}_L`) || this.atlas.byId.get(`${code}_M`) || this.atlas.byId.get(`${code}_R`);
+        if (p) this.select(p, true);
+        return;
+      }
+      // 複製本方向：整方轉純文字丟剪貼簿，方便貼給同門
+      const cp = (e.target as HTMLElement).closest('[data-copy-rx]') as HTMLElement | null;
+      if (cp) { this.copyRxText(cp); return; }
+      // 加減句裡的穴名標籤：與明細穴名同一路徑（選穴＋特寫＋穴位卡）
+      const mb = (e.target as HTMLElement).closest('[data-mod-code]') as HTMLElement | null;
+      if (mb) {
+        const code = mb.dataset.modCode!;
         const p = this.atlas.byId.get(`${code}_L`) || this.atlas.byId.get(`${code}_M`) || this.atlas.byId.get(`${code}_R`);
         if (p) this.select(p, true);
         return;
@@ -723,6 +737,40 @@ export class Explorer {
       const p = this.atlas.points.find((q) => q.code === code)!;
       e.textContent = lang === 'en' ? p.name_pinyin : zhDisplay(p.name_zh, lang);
     });
+    // 加減句重建後要重跑奇穴標記（has3d），否則切語言後標籤失去可點樣式
+    this.syncTbExtra();
+  }
+
+  /**
+   * 教材針方「加減」：把原文裡的穴名切成可點標籤。
+   * 361 穴給 data-mod-code，站內奇穴（太陽、印堂…）給 data-ex 沿用奇穴跳轉；
+   * 奇穴層是非同步載入的，所以 syncTbExtra 之後會再填一次。
+   */
+  private fillTbModify() {
+    const nodes = this.panel.querySelectorAll<HTMLElement>('[data-modrx]');
+    if (!nodes.length) return;
+    const lang = getLang();
+    const dict: ModifyDictEntry[] = [
+      ...this.atlas.points.map((p) => ({ name: p.name_zh, code: p.code })),
+      ...this.annoDoc.points
+        .filter((p) => p.code && p.code.startsWith('EX'))
+        // 多點成組的奇穴名稱帶「·前／·左」後綴（四神聰），字典只留基名，加減句才比對得到
+        .map((p) => ({ name: p.name.split(/[·・]/)[0], code: p.code!, extra: true })),
+    ];
+    const map = new Map(TEXTBOOK_RX.map((r) => [r.id, r]));
+    nodes.forEach((el) => {
+      const r = map.get(el.dataset.modrx!);
+      if (!r) return;
+      el.innerHTML = splitModify(r.modify, dict).map((part) => {
+        if (part.t === 's') return esc(zhDisplay(part.v, lang));
+        const nm = esc(zhDisplay(part.v, lang));
+        if (part.extra) {
+          return `<button type="button" class="tb-mod-pt is-ex rx-ex-btn" data-ex="${esc(part.code)}"` +
+            ` data-exname="${esc(part.v)}">${nm}</button>`;
+        }
+        return `<button type="button" class="tb-mod-pt" data-mod-code="${esc(part.code)}">${nm}</button>`;
+      }).join('');
+    });
   }
 
   /** 分區按鈕文字依語言填入；「全部」按鈕走 data-t 機制不在此處理。 */
@@ -914,6 +962,7 @@ export class Explorer {
   /** 由清單／搜尋框點選人工標註：選中並把相機飛到該座標。 */
   /** 教材針方裡的奇穴：站內有落點者標記 has3d（可點），沒有者維持灰字唯讀。 */
   private syncTbExtra() {
+    this.fillTbModify();   // 先重切加減句，讓新產生的奇穴標籤一起被下面標記
     const codes = new Set(this.annoDoc.points.filter((p) => p.code).map((p) => p.code!));
     const names = this.annoDoc.points.map((p) => foldZh(p.name));
     this.panel.querySelectorAll<HTMLButtonElement>('.rx-ex-btn[data-ex]').forEach((el) => {
@@ -922,6 +971,58 @@ export class Explorer {
       el.classList.toggle('has3d', ok);
       el.disabled = !ok;
     });
+  }
+
+  /** 把一方轉成純文字（病名／證型、主穴、配穴、加減、頁碼）並複製；按鈕短暫顯示「已複製」。 */
+  private copyRxText(btn: HTMLElement) {
+    const r = TEXTBOOK_RX.find((x) => x.id === btn.dataset.copyRx);
+    if (!r) return;
+    const lang = getLang();
+    const zh = (s: string) => zhDisplay(s, lang);
+    const s = t();
+    const names = (codes: string[], extras: { name: string; code: string }[]) => {
+      const n = [
+        ...codes.map((c) => {
+          const p = this.atlas.points.find((q) => q.code === c);
+          return p ? zh(p.name_zh) : c;
+        }),
+        ...extras.map((e) => zh(e.name)),
+      ];
+      return n.length ? n.join('、') : s.rxIdxNone;
+    };
+    const head = [zh(r.disease), zh(r.pattern)].filter(Boolean).join(' · ');
+    const lines = [
+      `【${head}】`,
+      `${s.rxTbMain}：${names(r.main, r.mainExtra)}`,
+      r.adjunct.length + r.adjunctExtra.length ? `${s.rxTbAdjunct}：${names(r.adjunct, r.adjunctExtra)}` : '',
+      r.modify ? `${s.rxTbModify}：${zh(r.modify)}` : '',
+      `${s.rxTbPage} ${r.page}`,
+      SITE_URL,
+    ].filter(Boolean);
+    const text = lines.join('\n');
+    const done = () => {
+      const old = btn.textContent;
+      btn.textContent = s.rxTbCopied;
+      btn.classList.add('is-done');
+      setTimeout(() => { btn.textContent = old; btn.classList.remove('is-done'); }, 1400);
+    };
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(text).then(done, () => this.copyFallback(text, done));
+    } else {
+      this.copyFallback(text, done);
+    }
+  }
+
+  /** 非安全上下文（http）沒有 clipboard API 時的退路。 */
+  private copyFallback(text: string, done: () => void) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); done(); } catch { /* 完全不支援就只留在畫面 */ }
+    ta.remove();
   }
 
   private pickAnno(id: string) {
