@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.4.0 (2026-12-20)
+
+- Acupoint names inside the textbook modification notes are now clickable. The note is a sentence ("sore throat, add 少商"), so the splitter in `site/src/ui/rx-modify.ts` matches the dictionary of 361 codes plus the extra-point layer, prefers the longest name, and skips meridian names (手太陽 / 太陽經 stay text). Channel points jump like any other chip; extra points (太陽、印堂、四神聰) reuse the extra-point jump and are greyed out when the model has no position. 12 formulas carry notes, cutting 48 acupoint labels.
+- Formula-level copy: each formula has a "copy this formula" button that puts disease · pattern, main points, adjunct points, the modification text and the page number on the clipboard as plain text, ready to paste to a classmate. Button flips to "copied" for 1.4 s; falls back to `execCommand` when the clipboard API is unavailable.
+- New `docs/DATASET.md`: what each file in `data/` contains, where it came from, the coordinate frame, what is deliberately left out (Ashi, Tung, Ni Haixia formulas), and how to rebuild/verify.
+- Traditional-Chinese self-check re-run on the new button and the 48 new labels: 0 simplified leftovers.
+
 ## 1.3.0 (2026-12-19)
 
 - Annotation focus adapts to the body part: jumping to a single annotation used to fly to a fixed 420 mm, which put you nose-to-skin on the back. The distance is now derived from the bounding box of the smallest body part that contains the point (hand ≈ 750 mm, back ≈ 1150 mm), so the surrounding bony landmarks stay in frame. Pure function `annoFocusDistance()` in `site/src/ui/focus.ts`, covered by `tests/test_focus_distance.ts`.
