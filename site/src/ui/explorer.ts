@@ -375,8 +375,10 @@ export class Explorer {
         `<li class="tb-copy-row"><button type="button" class="btn tb-copy" data-copy-rx="${esc(r.id)}"` +
         ` data-t="rxTbCopy"></button>` +
         `<button type="button" class="btn tb-fav" data-fav-rx="${esc(r.id)}"` +
-        ` aria-pressed="${this.rxFavs.includes(r.id)}" data-t="rxFavAdd"></button>` +
-        `${r.modify ? `<button type="button" class="btn tb-modlight" data-modlight-rx="${esc(r.id)}" aria-pressed="false" data-t="rxTbModLight"></button>` : ''}` +
+        ` aria-pressed="${this.rxFavs.includes(r.id)}"` +
+        ` data-t="${this.rxFavs.includes(r.id) ? 'rxFavDel' : 'rxFavAdd'}"></button>` +
+        `${r.modify ? `<button type="button" class="btn tb-modlight" data-modlight-rx="${esc(r.id)}"` +
+          ` aria-pressed="${this.groupSel === `tbmod:${r.id}`}" data-t="rxTbModLight"></button>` : ''}` +
         `</li>` +
         `</ul></li>`;
     };
