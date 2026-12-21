@@ -15,6 +15,7 @@ import { PRESCRIPTIONS, RX_CATEGORIES, rxPoints } from './prescriptions';
 import { TEXTBOOK_RX, TEXTBOOK_DISEASES, type TextbookRx } from './rx-textbook';
 import { rxIndexSlices, rxTitle } from './rx-index';
 import { splitModify, type ModifyDictEntry } from './rx-modify';
+import { loadFavs, persistFavs, toggleFav } from './rx-fav';
 import { loadCustomRx, persistCustomRx, mergeCodes, newCustomId, type CustomRx } from './custom-rx';
 import { loadDoc, persistDoc, distMm, newAnnoId, exportJSON, importJSON, appendDoc, mirrorSide, emptyDoc, ANNO_BACKUP_KEY, type AnnoDoc, type AnnoPoint, type AnnoSide, type AnnoEndpoint, type Vec3 } from './annotate';
 import {
@@ -124,7 +125,8 @@ export class Explorer {
   private autoZoom = true;
   private nearbyRadius = 0; // 0＝關閉；或 0.5/1/2/3 寸
   private nearbySet = new Set<number>();
-  private groupSel: string | null = null; // 特定穴分組/針方選擇 id（'shu'、'shu:LU'、simple id、'rx:<id>'、'custom:<id>'），null＝未選
+  private groupSel: string | null = null;
+  private rxFavs: string[] = loadFavs(); // 收藏的教材方 id（加入序） // 特定穴分組/針方選擇 id（'shu'、'shu:LU'、simple id、'rx:<id>'、'custom:<id>'），null＝未選
   private customRx: CustomRx[] = [];
   /** 穴位卡「見於這些方」是否已展開全部條目。 */
   private rxIdxAll = false;
@@ -371,7 +373,11 @@ export class Explorer {
         (r.modify ? `<li class="tb-mod"><span class="tb-lbl" data-t="rxTbModify"></span><span data-modrx="${esc(r.id)}"></span></li>` : '') +
         `<li class="tb-page"><span data-t="rxTbPage"></span> ${esc(r.page)}</li>` +
         `<li class="tb-copy-row"><button type="button" class="btn tb-copy" data-copy-rx="${esc(r.id)}"` +
-        ` data-t="rxTbCopy"></button></li>` +
+        ` data-t="rxTbCopy"></button>` +
+        `<button type="button" class="btn tb-fav" data-fav-rx="${esc(r.id)}"` +
+        ` aria-pressed="${this.rxFavs.includes(r.id)}" data-t="rxFavAdd"></button>` +
+        `${r.modify ? `<button type="button" class="btn tb-modlight" data-modlight-rx="${esc(r.id)}" aria-pressed="false" data-t="rxTbModLight"></button>` : ''}` +
+        `</li>` +
         `</ul></li>`;
     };
     const tbRows = TEXTBOOK_DISEASES.map((d) => {
@@ -382,10 +388,16 @@ export class Explorer {
         `<button type="button" class="grp-exp" data-exp="tb-dis:${esc(d)}" aria-expanded="false"></button>` +
         `<ul class="grp-subs" hidden>${list.map(tbRxRow).join('')}</ul></li>`;
     }).join('');
+    // 常用方：只列收藏過的方，跟著方表一起重繪（fav-subs 由 renderFavList 填）
+    const tbFavSection = `<li class="grp-row fav-grp" data-fav-grp${this.rxFavs.length ? '' : ' hidden'}>` +
+      `<button type="button" class="grp-btn" data-grp="tb-fav"><span data-t="rxFavTitle"></span>` +
+      `<span class="mk" data-fav-count>${this.rxFavs.length}</span></button>` +
+      `<button type="button" class="grp-exp" data-exp="tb-fav" aria-expanded="false"></button>` +
+      `<ul class="grp-subs fav-subs" hidden data-fav-subs></ul></li>`;
     const tbSection = `<section class="psec rx-tb"><h3><span data-t="rxTbTitle"></span>` +
       `<span class="mk">${TEXTBOOK_RX.length}</span></h3>` +
       `<p class="anno-hint" data-t="rxTbHint"></p>` +
-      `<ul class="grp-list tb-list">${tbRows}</ul></section>`;
+      `<ul class="grp-list tb-list">${tbFavSection}${tbRows}</ul></section>`;
     // 人工標註：V1-2 先做「點表面落一個標記」的最小閉環，清單與編輯留到下一段
     const navSection = `<section class="psec nav-sec"><h3><span data-t="navTitle"></span><span class="mk" data-part-cur></span></h3>` +
       `<div class="face-row"><button type="button" class="rbtn" data-face="front" aria-pressed="true" data-t="navFront"></button>` +
@@ -499,6 +511,34 @@ export class Explorer {
         const code = jb.dataset.code!;
         const p = this.atlas.byId.get(`${code}_L`) || this.atlas.byId.get(`${code}_M`) || this.atlas.byId.get(`${code}_R`);
         if (p) this.select(p, true);
+        return;
+      }
+      // 收藏／取消收藏本方：星號切換＋常用方清單即時重填
+      const fv = (e.target as HTMLElement).closest('[data-fav-rx]') as HTMLElement | null;
+      if (fv) {
+        const id = fv.dataset.favRx!;
+        this.rxFavs = toggleFav(this.rxFavs, id);
+        persistFavs(this.rxFavs);
+        this.panel.querySelectorAll<HTMLElement>('[data-fav-rx]').forEach((b) => {
+          const on = this.rxFavs.includes(b.dataset.favRx!);
+          b.setAttribute('aria-pressed', String(on));
+          b.dataset.t = on ? 'rxFavDel' : 'rxFavAdd';
+        });
+        relabel(this.ui);
+        this.renderFavList();
+        return;
+      }
+      // 常用方清單：點列跳到該方（面板展開到該方並聚焦）
+      const fo = (e.target as HTMLElement).closest('[data-fav-open]') as HTMLElement | null;
+      if (fo) { this.openRxTab(fo.dataset.favOpen!); return; }
+      // 連加減穴一起亮：主穴＋配穴＋加減穴一起隔離顯示（再按一次回原方）
+      const ml = (e.target as HTMLElement).closest('[data-modlight-rx]') as HTMLElement | null;
+      if (ml) {
+        const id = ml.dataset.modlightRx!;
+        const on = this.groupSel !== `tbmod:${id}`;
+        this.panel.querySelectorAll<HTMLElement>('[data-modlight-rx]').forEach((b) =>
+          b.setAttribute('aria-pressed', String(on && b.dataset.modlightRx === id)));
+        this.openRx(on ? `tbmod:${id}` : `tb:${id}`);
         return;
       }
       // 複製本方向：整方轉純文字丟剪貼簿，方便貼給同門
@@ -676,6 +716,10 @@ export class Explorer {
 
   private relang() {
     const lang: Lang = getLang();
+    // 星號按鈕文案隨收藏狀態（data-t 先對齊，relabel 才會填對字）
+    this.panel.querySelectorAll<HTMLElement>('[data-fav-rx]').forEach((e) => {
+      e.dataset.t = e.getAttribute('aria-pressed') === 'true' ? 'rxFavDel' : 'rxFavAdd';
+    });
     relabel(this.ui);
     this.panel.querySelectorAll<HTMLElement>('[data-mname]').forEach((e) => { e.textContent = meridianName(e.dataset.mname!, lang); });
     $('[data-hint]', this.ui).textContent = coarse() ? t().hintTouch : t().hint;
@@ -689,6 +733,7 @@ export class Explorer {
     this.renderAnnos();
     this.renderPartFig();
     this.renderPartList();
+    this.renderFavList();
   }
 
   /** 特定穴分組名、角色標籤與明細穴名依語言填入。 */
@@ -746,17 +791,30 @@ export class Explorer {
    * 361 穴給 data-mod-code，站內奇穴（太陽、印堂…）給 data-ex 沿用奇穴跳轉；
    * 奇穴層是非同步載入的，所以 syncTbExtra 之後會再填一次。
    */
+  /** 加減切句用的穴位字典：361 穴（簡體名）＋奇穴層（繁名，多點組只留基名）。 */
+  private modifyDict(): ModifyDictEntry[] {
+    return [
+      ...this.atlas.points.map((p) => ({ name: p.name_zh, code: p.code })),
+      ...this.annoDoc.points
+        .filter((p) => p.code && p.code.startsWith('EX'))
+        .map((p) => ({ name: p.name.split(/[·・]/)[0], code: p.code!, extra: true })),
+    ];
+  }
+
+  /** 一方加減句裡出現的穴碼（含奇穴 EX 碼；沒有落點者由呼叫端自然略過）。 */
+  private tbModifyCodes(r: TextbookRx): string[] {
+    return splitModify(r.modify, this.modifyDict())
+      .filter((p): p is Extract<typeof p, { t: 'p' }> => p.t === 'p')
+      .map((p) => p.code)
+      // 只留模型裡真的有落點的穴位碼（奇穴 EX- 在 3D 層沒有點）
+      .filter((code) => this.atlas.byId.has(`${code}_L`) || this.atlas.byId.has(`${code}_M`) || this.atlas.byId.has(`${code}_R`));
+  }
+
   private fillTbModify() {
     const nodes = this.panel.querySelectorAll<HTMLElement>('[data-modrx]');
     if (!nodes.length) return;
     const lang = getLang();
-    const dict: ModifyDictEntry[] = [
-      ...this.atlas.points.map((p) => ({ name: p.name_zh, code: p.code })),
-      ...this.annoDoc.points
-        .filter((p) => p.code && p.code.startsWith('EX'))
-        // 多點成組的奇穴名稱帶「·前／·左」後綴（四神聰），字典只留基名，加減句才比對得到
-        .map((p) => ({ name: p.name.split(/[·・]/)[0], code: p.code!, extra: true })),
-    ];
+    const dict = this.modifyDict();
     const map = new Map(TEXTBOOK_RX.map((r) => [r.id, r]));
     nodes.forEach((el) => {
       const r = map.get(el.dataset.modrx!);
@@ -875,17 +933,32 @@ export class Explorer {
 
   // 分組/針方選擇 id → 穴碼：rx: 走策展針方表，custom: 走本機自訂組合，其餘走特定穴表
   private selectionCodes(sel: string): string[] {
+    if (sel === 'tb-fav') {
+      // 收藏分組：把常用方的穴一起亮（點分組標題時走這裡，避免落到未知分組而炸掉）
+      return [...new Set(this.rxFavs.flatMap((id) => {
+        const r = TEXTBOOK_RX.find((x) => x.id === id);
+        return r ? [...r.main, ...r.adjunct] : [];
+      }))];
+    }
     if (sel.startsWith('rx:')) return rxPoints(sel.slice(3));
     if (sel.startsWith('tb:')) {
       const r = TEXTBOOK_RX.find((x) => x.id === sel.slice(3));
       return r ? [...r.main, ...r.adjunct] : [];
+    }
+    if (sel.startsWith('tbmod:')) {
+      const r = TEXTBOOK_RX.find((x) => x.id === sel.slice(6));
+      return r ? [...new Set([...r.main, ...r.adjunct, ...this.tbModifyCodes(r)])] : [];
     }
     if (sel.startsWith('tb-dis:')) {
       const d = sel.slice(7);
       return TEXTBOOK_RX.filter((x) => x.disease === d).flatMap((x) => [...x.main, ...x.adjunct]);
     }
     if (sel.startsWith('custom:')) return this.customRx.find((r) => r.id === sel.slice(7))?.codes ?? [];
-    return codesOfSelection(sel);
+    const codes = codesOfSelection(sel);
+    if (!codes.length && !['shu', 'firsts', 'lasts', 'endpoints'].includes(sel)) {
+      console.warn('[group] 未知分組 id', sel);
+    }
+    return codes;
   }
 
   // ---- 人工標註（V1-3：單穴編輯＋參考點距離＋透針＋刪除）----
@@ -971,6 +1044,25 @@ export class Explorer {
       el.classList.toggle('has3d', ok);
       el.disabled = !ok;
     });
+  }
+
+  /** 重填常用方清單（只動這一段，不重建整個面板，避免折疊狀態被重置）。 */
+  private renderFavList() {
+    const grp = this.panel.querySelector<HTMLElement>('[data-fav-grp]');
+    const subs = this.panel.querySelector<HTMLElement>('[data-fav-subs]');
+    if (!grp || !subs) return;
+    const lang = getLang();
+    const rows = this.rxFavs
+      .map((id) => TEXTBOOK_RX.find((r) => r.id === id))
+      .filter((r): r is TextbookRx => !!r)
+      .map((r, i) =>
+        // 與搜尋結果、穴位卡同一種 id 格式（tb: 前綴），openRxTab 才認得
+        `<li><button type="button" class="link-btn fav-open" data-fav-open="tb:${esc(r.id)}">` +
+        `${esc(zhDisplay(rxTitle(r, i), lang))}<span class="mk">${esc(r.page)}</span></button></li>`);
+    grp.hidden = rows.length === 0;
+    const c = grp.querySelector('[data-fav-count]');
+    if (c) c.textContent = String(rows.length);
+    subs.innerHTML = rows.join('');
   }
 
   /** 把一方轉成純文字（病名／證型、主穴、配穴、加減、頁碼）並複製；按鈕短暫顯示「已複製」。 */
@@ -1799,13 +1891,20 @@ export class Explorer {
     const nearbyOn = this.nearbyRadius > 0 && !!this.sel;
     // 特定穴分組模式：只留組內穴位，其餘穴位與經脈全部隱藏
     const groupOn = this.groupSel !== null;
+    // 針方／自訂組合隔離時把標註層（奇穴 153 點、自建點、區域）一起收起來，
+    // 否則「只亮這一方」會被滿身紫圈蓋掉；解除選擇即恢復。
+    const hideAnno = !!this.groupSel && /^(tb:|tbmod:|rx:|custom:)/.test(this.groupSel);
+    this.v.annoMarkers.mesh.visible = !hideAnno;
+    this.v.annoAreas.group.visible = !hideAnno;
+    this.v.annoLinks.group.visible = !hideAnno;
     let groupCodes: Set<string> | null = null;
     // 規則：超過 5 個穴道且超過 3 條經絡 → 只顯示穴位、隱藏全部經絡，用高對比圓圈標註
     let groupRingMode = false;
     if (groupOn) {
       groupCodes = new Set(this.selectionCodes(this.groupSel!));
+      // 奇穴（EX-）在 3D 層沒有落點，這裡給空字串而不是讓 undefined 炸掉整個面板
       const merOf = (code: string) =>
-        (this.atlas.byId.get(`${code}_L`) || this.atlas.byId.get(`${code}_M`) || this.atlas.byId.get(`${code}_R`))!.meridian;
+        (this.atlas.byId.get(`${code}_L`) || this.atlas.byId.get(`${code}_M`) || this.atlas.byId.get(`${code}_R`))?.meridian ?? '';
       groupRingMode = groupCodes.size > 5 && new Set([...groupCodes].map(merOf)).size > 3;
     }
     let selIndex = -1;

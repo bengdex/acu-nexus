@@ -282,9 +282,15 @@ html[data-lang="zh"] .psec h3 { letter-spacing: 0.04em; }
 .tb-mod-pt:hover, .tb-mod-pt:focus-visible { background: var(--surface-2, rgba(0,0,0,.06)); border-color: var(--line-2); }
 .tb-mod-pt.is-ex:disabled { color: var(--muted); border-bottom-color: transparent; cursor: default; }
 .tb-page { font-size: 11px; color: var(--muted); }
-.tb-copy-row { padding: 2px 0 0; }
-.tb-copy { font-size: 11.5px; padding: 2px 8px; }
+.tb-copy-row { padding: 2px 0 0; display: flex; flex-wrap: wrap; gap: 4px; }
+.tb-copy, .tb-fav, .tb-modlight { font-size: 11.5px; padding: 2px 8px; }
 .tb-copy.is-done { border-color: var(--ink, #2a2622); color: var(--ink, #2a2622); }
+.tb-fav[aria-pressed="true"], .tb-modlight[aria-pressed="true"] {
+  background: var(--ink, #2a2622); border-color: var(--ink, #2a2622); color: #fbf8f2;
+}
+.fav-subs { padding-left: 8px; }
+.fav-open { display: flex; align-items: center; gap: 6px; justify-content: space-between; }
+.fav-open .mk { font-size: 10.5px; color: var(--muted); font-family: var(--mono, monospace); }
 /* 穴位卡：見於這些方 */
 .rx-idx-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
 .rx-idx-list li { display: flex; align-items: center; gap: 6px; }

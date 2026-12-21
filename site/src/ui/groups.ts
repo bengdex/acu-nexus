@@ -81,13 +81,14 @@ export function codesOfSelection(sel: string): string[] {
   if (sel === 'shu') return SHU_SUBS.flatMap((s) => s.points.map((p) => p.code));
   if (sel.startsWith('shu:')) {
     const mer = sel.slice(4);
-    return SHU_SUBS.find((s) => s.mer === mer)!.points.map((p) => p.code);
+    return SHU_SUBS.find((s) => s.mer === mer)?.points.map((p) => p.code) ?? [];
   }
   if (sel === 'firsts') return FIRST_POINTS.map((p) => p.code);
   if (sel === 'lasts') return LAST_POINTS.map((p) => p.code);
   // 'endpoints' 保留為首＋尾聯集（舊呼叫端與整體檢查用）
   if (sel === 'endpoints') return ENDPOINT_GROUP.map((p) => p.code);
-  return SIMPLE_GROUPS.find((g) => g.id === sel)!.codes;
+  // 未知分組回空集合：面板寧可少亮幾個點，也不能整頁因一個壞 id 掛掉
+  return SIMPLE_GROUPS.find((g) => g.id === sel)?.codes ?? [];
 }
 
 // 全部分組（五輸整體、首穴、尾穴各自計一組）的穴碼聯集，供測試與整體檢查

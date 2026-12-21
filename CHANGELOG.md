@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.5.0 (2026-12-20)
+
+- Saved formulas: the star button in a formula card adds it to a "saved" group pinned at the top of the textbook-formula panel (kept in `localStorage`, ids only, so a rename in the dataset does not corrupt the list). Clicking an entry opens that formula and isolates its points on the body.
+- "Light up with modification points" on a formula that has modification notes: one click brightens main + adjunct + the points named in the notes (only those with a real surface position), so you can see the whole needle set for the case instead of the baseline formula alone. Clicking again returns to main + adjunct.
+- While a formula (or a custom combination) is isolated, the annotation layer — 153 extra-point markers, user points and area fills — is hidden, so the purple rings no longer bury the few points you are looking at. Deselecting restores it.
+- New `scripts/check_data.py`: structural check across `points.json`, `extra-points.json` and `rx-textbook.v1.json` — duplicate codes, out-of-range coordinates, malformed extra-point codes, formula point names that no longer resolve, page numbers. Exits 1 on problems; run it together with the other checks.
+- Traditional-Chinese self-check on the three new controls: 634 nodes, 0 simplified leftovers.
+
 ## 1.4.0 (2026-12-20)
 
 - Acupoint names inside the textbook modification notes are now clickable. The note is a sentence ("sore throat, add 少商"), so the splitter in `site/src/ui/rx-modify.ts` matches the dictionary of 361 codes plus the extra-point layer, prefers the longest name, and skips meridian names (手太陽 / 太陽經 stay text). Channel points jump like any other chip; extra points (太陽、印堂、四神聰) reuse the extra-point jump and are greyed out when the model has no position. 12 formulas carry notes, cutting 48 acupoint labels.
