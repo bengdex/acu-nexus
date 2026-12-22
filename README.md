@@ -22,7 +22,7 @@
 <p align="center">
   <a href="LICENSE"><img alt="Data license: CC BY-SA 4.0" src="https://img.shields.io/badge/data-CC%20BY--SA%204.0-2f6f6a"></a>
   <a href="LICENSE-CODE"><img alt="Code license: MIT" src="https://img.shields.io/badge/code-MIT-2f6f6a"></a>
-  <img alt="Version 1.5.0" src="https://img.shields.io/badge/version-1.5.0-555">
+  <img alt="Version 1.6.0" src="https://img.shields.io/badge/version-1.6.0-555">
   <a href="https://doi.org/10.5281/zenodo.24448101"><img alt="DOI: 10.5281/zenodo.24448101" src="https://zenodo.org/badge/DOI/10.5281/zenodo.24448101.svg"></a>
 </p>
 
@@ -157,7 +157,7 @@ The meridian lines were computed from the points. Between consecutive points a l
 |--------------|----------------------------------|-----------------------------------------------------------------------------|
 | V2           | Lineage points                   | Add your own non-meridian points and tag them to one or more lineages; table-based batch import (lineage, group, code, indications, placed by body region), one-side-first mirroring and point repositioning; built-in templates read-only, personal ones editable. Shipped in V2. |
 | V3           | Extra (non-standard) points      | All 40 textbook extra-point entries, 153 points (Jiaji 46 from C2 to L5, plus Baxie, Shixuan, Sifeng, Bafeng groups), with area annotations (a Jiaji band, the Sanjiaoju triangle) and group-name search. Shipped. |
-| V4           | Textbook prescriptions           | All 42 formulas of the textbook, grouped by disease, with main/adjunct points and the modification notes. Shipped, together with the point-to-formula reverse index; annotation jumps now frame the surrounding body part, and area annotations can be clicked to focus; acupoint names inside the modification notes are clickable, each formula has a one-tap copy, formulas can be starred into a saved list, and one more click lights up the modification points alongside the baseline; data files are guarded by `scripts/check_data.py`. |
+| V4           | Textbook prescriptions           | All 42 formulas of the textbook, grouped by disease, with main/adjunct points and the modification notes. Shipped, together with the point-to-formula reverse index; annotation jumps now frame the surrounding body part, and area annotations can be clicked to focus; acupoint names inside the modification notes are clickable, each formula has a one-tap copy, formulas can be starred into a saved list, one more click lights up the modification points alongside the baseline, and each formula has a shareable deep link (`#rx=RX-TB-018`); data files and docs are checked in CI before every deploy. |
 | V5           | Ni Haixia prescriptions          | Tagged by lineage, each checked against its source                           |
 | V6           | Tung's extra points              | Common extra points as single annotations, then point groups (e.g. Wan Shun 1/2/3) |
 | V7           | Tung-style prescription import   | The site can import Tung-style prescriptions once the points exist; it ships the format and the annotation, **not** the prescription contents |

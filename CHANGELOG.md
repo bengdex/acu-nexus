@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.6.0 (2026-12-22)
+
+- Formula deep links: a formula now has an address — `#rx=RX-TB-018` opens the site with that formula already selected and its points isolated, and `#rx=RX-TB-018,mod` does the same with the modification points lit. Point links (`#LU5_L`) still behave as before; the two forms do not collide. Logic lives in `site/src/ui/rx-hash.ts` (pure, 20 assertions in `tests/test_rx_hash.ts`).
+- "Copy link" button in a formula card: puts the deep link on the clipboard, keeping the modification-light state if it is on. "Copy formula" now ends with that link instead of the bare site URL, so a pasted formula points at itself.
+- "Pick a formula" button in the panel header: draws a random formula that has points (never the one currently open), so revision does not start from scrolling the list.
+- CI now gates publishing: `scripts/check_data.py`, `scripts/check_docs.py` and `node tests/run.mjs` run before `npm run build`, so a broken dataset or a stale version string fails the Pages deploy instead of shipping.
+- Traditional-Chinese self-check on the two new controls: 737 nodes, 0 simplified leftovers.
+
 ## 1.5.0 (2026-12-20)
 
 - Saved formulas: the star button in a formula card adds it to a "saved" group pinned at the top of the textbook-formula panel (kept in `localStorage`, ids only, so a rename in the dataset does not corrupt the list). Clicking an entry opens that formula and isolates its points on the body.

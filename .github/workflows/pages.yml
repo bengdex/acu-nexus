@@ -31,6 +31,20 @@ jobs:
           cache-dependency-path: site/package-lock.json
       - name: Install
         run: npm install --no-audit --no-fund
+      # 資料檔壞掉就不要發佈：三檔互檢（穴碼、座標、奇穴碼、方引用、頁碼）
+      - name: Data check
+        run: |
+          python3 -m pip install --quiet --disable-pip-version-check zhconv
+          python3 scripts/check_data.py
+        working-directory: .
+      # 文檔與版本號一致性（README／CHANGELOG／CITATION／package.json）
+      - name: Docs check
+        run: python3 scripts/check_docs.py
+        working-directory: .
+      # 單元測試（加減切分、聚焦距離、繁簡轉換、方引用…）
+      - name: Unit tests
+        run: node tests/run.mjs
+        working-directory: .
       - name: Build (compresses data/body with gltfpack, then vite build)
         run: npm run build
       - uses: actions/configure-pages@v5

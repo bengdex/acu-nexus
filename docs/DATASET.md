@@ -75,6 +75,8 @@ node scripts/verify-hant.mjs http://127.0.0.1:4173/
 python3 scripts/check_data.py
 ```
 
+第 2、3、5 步同時跑在 GitHub Actions 的 Pages 工作流裡（`.github/workflows/pages.yml`），任何一步失敗就不會發佈。
+
 ## 七、引用與界線
 
 - 模型與 361 穴落點：上游 Acu361（Z-Anatomy 男性立姿體，CC-BY-SA-4.0）。本站為衍生作品，沿用同一授權。

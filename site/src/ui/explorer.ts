@@ -4,6 +4,7 @@ import { boneName, url } from '../data';
 import { MERIDIANS, MERIDIAN, LAYERS, meridianName, type LayerId } from '../palette';
 import { getLang, onLang, setLang, t, type Lang } from '../i18n';
 import { SITE_URL } from '../config';
+import { parseRxHash, rxHashOf, rxUrlOf } from './rx-hash';
 import { Viewer, VIEW_DIR, type View } from '../viewer/viewer';
 import { SearchBox, searchCodes } from './search';
 import { zhDisplay, zhLangAttr, isZh, toHant, foldZh } from './zh';
@@ -374,6 +375,7 @@ export class Explorer {
         `<li class="tb-page"><span data-t="rxTbPage"></span> ${esc(r.page)}</li>` +
         `<li class="tb-copy-row"><button type="button" class="btn tb-copy" data-copy-rx="${esc(r.id)}"` +
         ` data-t="rxTbCopy"></button>` +
+        `<button type="button" class="btn tb-link" data-link-rx="${esc(r.id)}" data-t="rxTbLink"></button>` +
         `<button type="button" class="btn tb-fav" data-fav-rx="${esc(r.id)}"` +
         ` aria-pressed="${this.rxFavs.includes(r.id)}"` +
         ` data-t="${this.rxFavs.includes(r.id) ? 'rxFavDel' : 'rxFavAdd'}"></button>` +
@@ -397,7 +399,8 @@ export class Explorer {
       `<button type="button" class="grp-exp" data-exp="tb-fav" aria-expanded="false"></button>` +
       `<ul class="grp-subs fav-subs" hidden data-fav-subs></ul></li>`;
     const tbSection = `<section class="psec rx-tb"><h3><span data-t="rxTbTitle"></span>` +
-      `<span class="mk">${TEXTBOOK_RX.length}</span></h3>` +
+      `<span class="mk">${TEXTBOOK_RX.length}</span>` +
+      `<button type="button" class="btn rx-rand" data-rx-rand data-t="rxRandom"></button></h3>` +
       `<p class="anno-hint" data-t="rxTbHint"></p>` +
       `<ul class="grp-list tb-list">${tbFavSection}${tbRows}</ul></section>`;
     // 人工標註：V1-2 先做「點表面落一個標記」的最小閉環，清單與編輯留到下一段
@@ -546,6 +549,9 @@ export class Explorer {
       // 複製本方向：整方轉純文字丟剪貼簿，方便貼給同門
       const cp = (e.target as HTMLElement).closest('[data-copy-rx]') as HTMLElement | null;
       if (cp) { this.copyRxText(cp); return; }
+      // 複製連結：只給網址，對方點開就落在同一方、同一種亮法
+      const lk = (e.target as HTMLElement).closest('[data-link-rx]') as HTMLElement | null;
+      if (lk) { this.copyRxLink(lk); return; }
       // 加減句裡的穴名標籤：與明細穴名同一路徑（選穴＋特寫＋穴位卡）
       const mb = (e.target as HTMLElement).closest('[data-mod-code]') as HTMLElement | null;
       if (mb) {
@@ -590,6 +596,14 @@ export class Explorer {
       }
     };
     this.panel.querySelectorAll<HTMLElement>('.grp-list').forEach((l) => l.addEventListener('click', onGroupClick));
+    // 抽一方：從有穴位的方裡隨機挑一支（避開當前這支），複習時不必自己翻
+    $('.rx-rand', this.panel).addEventListener('click', () => {
+      const pool = TEXTBOOK_RX.filter((r) => r.main.length || r.mainExtra.length)
+        .filter((r) => this.groupSel !== `tb:${r.id}` && this.groupSel !== `tbmod:${r.id}`);
+      if (!pool.length) return;
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      this.openRxTab(`tb:${pick.id}`);
+    });
     // 針方類別篩選：all 或單一類別，切換列顯示與按鈕 pressed
     $('.rx-cats', this.panel).addEventListener('click', (e) => {
       const b = (e.target as HTMLElement).closest('[data-rxcat-filter]') as HTMLElement | null;
@@ -867,6 +881,14 @@ export class Explorer {
     const idx = this.atlas.points.map((p, i) => (codes.has(p.code) ? i : -1)).filter((i) => i >= 0);
     this.v.focusIndices(idx);
     this.syncFaceFromCodes([...codes]);
+    this.syncRxHash(id);
+  }
+
+  /** 針方的位址：貼給同門就能直達同一方、同一種亮法（#rx=RX-TB-018 或 #rx=RX-TB-018,mod）。 */
+  private syncRxHash(id: string) {
+    const h = rxHashOf(id);
+    if (!h) return;
+    if (location.hash !== h) history.replaceState(null, '', `${location.pathname}${location.search}${h}`);
   }
 
   /** 由穴位卡跳到某方：設為當前選取、聚焦其穴，並把面板展開到該方。 */
@@ -1091,12 +1113,30 @@ export class Explorer {
       r.adjunct.length + r.adjunctExtra.length ? `${s.rxTbAdjunct}：${names(r.adjunct, r.adjunctExtra)}` : '',
       r.modify ? `${s.rxTbModify}：${zh(r.modify)}` : '',
       `${s.rxTbPage} ${r.page}`,
-      SITE_URL,
+      rxUrlOf(SITE_URL, r.id, false),
     ].filter(Boolean);
     const text = lines.join('\n');
     const done = () => {
       const old = btn.textContent;
       btn.textContent = s.rxTbCopied;
+      btn.classList.add('is-done');
+      setTimeout(() => { btn.textContent = old; btn.classList.remove('is-done'); }, 1400);
+    };
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(text).then(done, () => this.copyFallback(text, done));
+    } else {
+      this.copyFallback(text, done);
+    }
+  }
+
+  /** 只複製該方的深連結（保留目前是否連加減一起亮）。 */
+  private copyRxLink(btn: HTMLElement) {
+    const id = btn.dataset.linkRx!;
+    const text = rxUrlOf(SITE_URL, id, this.groupSel === `tbmod:${id}`);
+    const s = t();
+    const done = () => {
+      const old = btn.textContent;
+      btn.textContent = s.rxTbLinkCopied;
       btn.classList.add('is-done');
       setTimeout(() => { btn.textContent = old; btn.classList.remove('is-done'); }, 1400);
     };
@@ -2395,6 +2435,14 @@ export class Explorer {
   applyHash(animate: boolean) {
     const h = decodeURIComponent(location.hash.slice(1));
     if (!h) return;
+    // 針方深連結：#rx=RX-TB-018[,mod] → 展開該方（,mod 連加減穴一起亮）
+    const rx = parseRxHash(h);
+    if (rx) {
+      const id = rx.mod ? `tbmod:${rx.id}` : `tb:${rx.id}`;
+      this.openRxTab(id);
+      const el = document.querySelector('.rx-tb'); el?.scrollIntoView({ behavior: 'auto', block: 'start' });
+      return;
+    }
     let p = this.atlas.byId.get(h);
     if (!p) { const c = this.atlas.codes.find((x) => x.code.toLowerCase() === h.toLowerCase()); if (c) p = this.atlas.byId.get(c.ids.find((x) => x.endsWith('_L')) || c.ids[0]); }
     if (p && p !== this.sel) {
