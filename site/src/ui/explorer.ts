@@ -1211,7 +1211,7 @@ export class Explorer {
     const lines = [
       `【${zh(r.condition)}】`,
       `${s.niMain}：${pts}${extras ? `（${extras}）` : ''}`,
-      r.note ? `${s.niNote}：${zh(r.note)}` : '',
+      r.note ? `${s.niNote}${zh(r.note)}` : '',
       `${s.niRef} ${r.ref} · ${s.rxTbPage} ${r.page}`,
       rxUrlOf(SITE_URL, r.id, false),
     ].filter(Boolean);

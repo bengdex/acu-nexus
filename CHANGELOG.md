@@ -6,6 +6,7 @@
 - Same affordances as the textbook formulas: click a name to jump to the 3D point, click the row to isolate the set, copy the formula as text, copy its deep link (`#rx=RX-NH-001`), star it into the saved list. Isolating a formula also hides the annotation layer.
 - What is deliberately not here: needling angle/depth/sequence, any efficacy claim, and any transcription of the lecture itself. Points the model has no surface position for (安眠, as named in class) are listed by name only and cannot be clicked.
 - `scripts/check_data.py` now also checks the new file: id format, page format, every branch code present in the 361-acupoint table, extra points resolvable.
+- Label and text no longer run together in the Ni panel: 課堂說明 / Class note now carries its colon in the label itself (and the copied text no longer doubles it).
 - Traditional-Chinese self-check on the new panel: 1745 nodes, 0 simplified leftovers.
 
 ## 1.6.0 (2026-12-22)
