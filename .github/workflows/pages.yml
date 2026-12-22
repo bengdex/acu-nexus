@@ -41,7 +41,10 @@ jobs:
       - name: Docs check
         run: python3 scripts/check_docs.py
         working-directory: .
-      # 單元測試（加減切分、聚焦距離、繁簡轉換、方引用…）
+      # 單元測試（加減切分、聚焦距離、繁簡轉換、方引用、深連結…）
+      # 測試會讀 site/public/data，這份是 prepare 產生的，先跑一次再測
+      - name: Prepare data
+        run: npm run assets
       - name: Unit tests
         run: node tests/run.mjs
         working-directory: .
