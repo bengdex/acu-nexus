@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.7.0 (2026-12-22)
+
+- Ni Haixia formulas (V5) are in: 11 class examples condensed from the public 《人紀·針灸》 lecture notes, kept as their own panel below the textbook formulas. Each entry carries the condition as it was raised in class, the points that were named (kept as branches — 新痛 / 久痛, 正中 / 脊旁, 上牙 / 下牙 — instead of being flattened into one prescription), the class note, and the section/page of the compiled transcript. Data lives in `data/ni-formulas.v1.json`, generated into the site by `scripts/build_ni_static.py`.
+- Same affordances as the textbook formulas: click a name to jump to the 3D point, click the row to isolate the set, copy the formula as text, copy its deep link (`#rx=RX-NH-001`), star it into the saved list. Isolating a formula also hides the annotation layer.
+- What is deliberately not here: needling angle/depth/sequence, any efficacy claim, and any transcription of the lecture itself. Points the model has no surface position for (安眠, as named in class) are listed by name only and cannot be clicked.
+- `scripts/check_data.py` now also checks the new file: id format, page format, every branch code present in the 361-acupoint table, extra points resolvable.
+- Traditional-Chinese self-check on the new panel: 1745 nodes, 0 simplified leftovers.
+
 ## 1.6.0 (2026-12-22)
 
 - Formula deep links: a formula now has an address — `#rx=RX-TB-018` opens the site with that formula already selected and its points isolated, and `#rx=RX-TB-018,mod` does the same with the modification points lit. Point links (`#LU5_L`) still behave as before; the two forms do not collide. Logic lives in `site/src/ui/rx-hash.ts` (pure, 20 assertions in `tests/test_rx_hash.ts`).

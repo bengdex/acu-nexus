@@ -204,16 +204,57 @@ def check_rx(point_codes: set[str], point_names: set[str], ex_codes: set[str], e
                 fail(f"extra-points.json：奇穴 code {code} 與 361 穴碼衝突")
 
 
+# ------------------------------------------------------- ni-formulas.v1.json
+def check_ni(point_codes: set[str], ex_names: set[str]) -> None:
+    doc = load("ni-formulas.v1.json")
+    items = doc.get("items", [])
+    if not items:
+        return
+    ids: set[str] = set()
+    for i, r in enumerate(items):
+        rid = r.get("id", "")
+        where = f"ni[{i}] {rid}"
+        if not re.fullmatch(r"RX-NH-\d{3}", rid):
+            fail(f"{where}：id 格式異常")
+        if rid in ids:
+            fail(f"{where}：id 重複")
+        ids.add(rid)
+        for field in ("section", "condition", "note", "ref"):
+            if not r.get(field):
+                fail(f"{where}：缺 {field}")
+        page = str(r.get("page", ""))
+        if not re.fullmatch(r"\d+([–-]\d+)?(、\d+([–-]\d+)?)*", page):
+            fail(f"{where}：page 非頁碼（{page!r}）")
+        branches = r.get("branches") or []
+        if not branches:
+            fail(f"{where}：沒有 branches")
+        for j, b in enumerate(branches):
+            codes = b.get("codes") or []
+            if not codes and not (r.get("extra") or []):
+                fail(f"{where} branches[{j}]：既無穴碼也無奇穴")
+            for c in codes:
+                if c not in point_codes:
+                    fail(f"{where} branches[{j}]：穴碼 {c} 不在 361 穴表")
+        for e in r.get("extra") or []:
+            if not e.get("name"):
+                fail(f"{where}：extra 缺 name")
+            elif fold(e["name"]) not in ex_names:
+                fail(f"{where}：奇穴「{e['name']}」不在 extra-points")
+            if e.get("code") and e["code"] not in ("教材未列",) and not re.fullmatch(r"EX-[A-Z]+\d+", e["code"]):
+                fail(f"{where}：奇穴碼格式異常（{e['code']}）")
+
+
 def main() -> int:
     codes, names = check_points()
     _ids, ex_codes, ex_names = check_extra()
     check_rx(codes, names, ex_codes, ex_names)
+    check_ni(codes, ex_names)
     if problems:
         print(f"FAIL：{len(problems)} 個問題")
         for p in problems:
             print("  -", p)
         return 1
-    print(f"PASS：points {len(codes)} 碼、奇穴 {len(ex_codes)} 碼，引用一致")
+    print(f"PASS：points {len(codes)} 碼、奇穴 {len(ex_codes)} 碼，引用一致（含倪師針方）")
     return 0
 
 

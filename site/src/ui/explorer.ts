@@ -15,6 +15,7 @@ import { SHU_SUBS, SIMPLE_GROUPS, ENDPOINT_GROUP, FIRST_POINTS, LAST_POINTS, cod
 import { PRESCRIPTIONS, RX_CATEGORIES, rxPoints } from './prescriptions';
 import { TEXTBOOK_RX, TEXTBOOK_DISEASES, type TextbookRx } from './rx-textbook';
 import { rxIndexSlices, rxTitle } from './rx-index';
+import { NI_FORMULAS, niCodes, type NiFormula } from './ni-formulas';
 import { splitModify, type ModifyDictEntry } from './rx-modify';
 import { loadFavs, persistFavs, toggleFav } from './rx-fav';
 import { loadCustomRx, persistCustomRx, mergeCodes, newCustomId, type CustomRx } from './custom-rx';
@@ -403,6 +404,40 @@ export class Explorer {
       `<button type="button" class="btn rx-rand" data-rx-rand data-t="rxRandom"></button></h3>` +
       `<p class="anno-hint" data-t="rxTbHint"></p>` +
       `<ul class="grp-list tb-list">${tbFavSection}${tbRows}</ul></section>`;
+    // 倪師針方（V5）：病症條件為分組，方內列取穴分支與出處；只有摘記，沒有加減層
+    const niChip = (code: string) =>
+      `<li><button type="button" class="grp-jump" data-code="${code}"><span data-pname="${code}"></span><span class="mk">${code}</span></button></li>`;
+    const niRow = (r: NiFormula) => {
+      const n = niCodes(r).length + r.extra.length;
+      return `<li class="grp-row"><button type="button" class="grp-btn" data-grp="ni:${r.id}">` +
+        `<span data-nicond="${esc(r.condition)}"></span><span class="mk">${n}</span></button>` +
+        `<button type="button" class="grp-exp" data-exp="ni:${r.id}" aria-expanded="false"></button>` +
+        `<ul class="grp-detail" hidden>` +
+        r.branches.map((b) =>
+          `<li class="tb-grp"><span class="tb-lbl">${b.when ? `<span data-niwhen="${esc(b.when)}"></span>` : `<span data-t="niMain"></span>`}</span>` +
+          `<ul class="tb-chips">${b.codes.map(niChip).join('')}` +
+          `${b === r.branches[r.branches.length - 1] && r.extra.length
+            ? r.extra.map((e) => `<li class="rx-extra-row"><span class="rx-ex-off" title="${esc(t().niNoPos)}">${esc(zhDisplay(e.name, getLang()))}</span></li>`).join('')
+            : ''}</ul></li>`).join('') +
+        (r.note ? `<li class="tb-note"><span class="tb-lbl" data-t="niNote"></span><span data-ninote="${esc(r.note)}"></span></li>` : '') +
+        `<li class="tb-page"><span data-t="niRef"></span> ${esc(r.ref)} · <span data-t="rxTbPage"></span> ${esc(r.page)}</li>` +
+        `<li class="tb-copy-row">` +
+        `<button type="button" class="btn tb-copy" data-copy-rx="${esc(r.id)}" data-t="niCopy"></button>` +
+        `<button type="button" class="btn tb-link" data-link-rx="${esc(r.id)}" data-t="rxTbLink"></button>` +
+        `<button type="button" class="btn tb-fav" data-fav-rx="${esc(r.id)}" aria-pressed="${this.rxFavs.includes(r.id)}"` +
+        ` data-t="${this.rxFavs.includes(r.id) ? 'rxFavDel' : 'rxFavAdd'}"></button></li>` +
+        `</ul></li>`;
+    };
+    const niGroups = [...new Set(NI_FORMULAS.map((r) => r.section))];
+    const niRows = niGroups.map((sec) =>
+      `<li class="grp-row"><button type="button" class="grp-btn" data-grp="ni-sec:${esc(sec)}">` +
+      `<span data-nisec="${esc(sec)}"></span><span class="mk">${NI_FORMULAS.filter((r) => r.section === sec).length}</span></button>` +
+      `<button type="button" class="grp-exp" data-exp="ni-sec:${esc(sec)}" aria-expanded="false"></button>` +
+      `<ul class="grp-subs" hidden>${NI_FORMULAS.filter((r) => r.section === sec).map(niRow).join('')}</ul></li>`).join('');
+    const niSection = `<section class="psec ni-sec"><h3><span data-t="niTitle"></span>` +
+      `<span class="mk">${NI_FORMULAS.length}</span></h3>` +
+      `<p class="anno-hint" data-t="niHint"></p>` +
+      `<ul class="grp-list ni-list">${niRows}</ul></section>`;
     // 人工標註：V1-2 先做「點表面落一個標記」的最小閉環，清單與編輯留到下一段
     const navSection = `<section class="psec nav-sec"><h3><span data-t="navTitle"></span><span class="mk" data-part-cur></span></h3>` +
       `<div class="face-row"><button type="button" class="rbtn" data-face="front" aria-pressed="true" data-t="navFront"></button>` +
@@ -431,6 +466,7 @@ export class Explorer {
         ${annoSection}
         ${rxSection}
         ${tbSection}
+        ${niSection}
         ${customSection}
         ${groupSection}
         <section class="psec"><h3><span data-t="meridians"></span><button type="button" data-showall hidden data-t="showAll"></button></h3><ul class="mlist">${merRows}</ul></section>
@@ -593,6 +629,12 @@ export class Explorer {
         const idx = this.atlas.points.map((p, i) => (codes.has(p.code) ? i : -1)).filter((i) => i >= 0);
         this.v.focusIndices(idx);
         this.syncFaceFromCodes([...codes]);
+        // 點方也把位址換成該方，方便直接複製網址列；點的是分組就把方位址收回
+        if (!this.syncRxHash(this.groupSel) && /^#rx=/.test(location.hash)) {
+          history.replaceState(null, '', `${location.pathname}${location.search}`);
+        }
+      } else if (/^#rx=/.test(location.hash)) {
+        history.replaceState(null, '', `${location.pathname}${location.search}`); // 取消選擇就收回位址
       }
     };
     this.panel.querySelectorAll<HTMLElement>('.grp-list').forEach((l) => l.addEventListener('click', onGroupClick));
@@ -771,6 +813,11 @@ export class Explorer {
       const rx = PRESCRIPTIONS.find((p) => p.id === e.dataset.rxname);
       e.textContent = rx ? (lang === 'en' ? rx.name : zhDisplay(rx.name, lang)) : '';
     });
+    // 倪師針方：病症、分組名、分支條件、課堂說明（資料存簡體，這裡統一轉顯示語言）
+    this.panel.querySelectorAll<HTMLElement>('[data-nicond]').forEach((e) => { e.textContent = zhDisplay(e.dataset.nicond!, lang); });
+    this.panel.querySelectorAll<HTMLElement>('[data-nisec]').forEach((e) => { e.textContent = zhDisplay(e.dataset.nisec!, lang); });
+    this.panel.querySelectorAll<HTMLElement>('[data-niwhen]').forEach((e) => { e.textContent = zhDisplay(e.dataset.niwhen!, lang); });
+    this.panel.querySelectorAll<HTMLElement>('[data-ninote]').forEach((e) => { e.textContent = zhDisplay(e.dataset.ninote!, lang); });
     this.panel.querySelectorAll<HTMLElement>('[data-rxcat-label]').forEach((e) => {
       e.textContent = (s as unknown as Record<string, string>)[`rxcat_${e.dataset.rxcatLabel}`];
     });
@@ -885,10 +932,11 @@ export class Explorer {
   }
 
   /** 針方的位址：貼給同門就能直達同一方、同一種亮法（#rx=RX-TB-018 或 #rx=RX-TB-018,mod）。 */
-  private syncRxHash(id: string) {
+  private syncRxHash(id: string): boolean {
     const h = rxHashOf(id);
-    if (!h) return;
+    if (!h) return false;
     if (location.hash !== h) history.replaceState(null, '', `${location.pathname}${location.search}${h}`);
+    return true;
   }
 
   /** 由穴位卡跳到某方：設為當前選取、聚焦其穴，並把面板展開到該方。 */
@@ -961,13 +1009,23 @@ export class Explorer {
       // 收藏分組：把常用方的穴一起亮（點分組標題時走這裡，避免落到未知分組而炸掉）
       return [...new Set(this.rxFavs.flatMap((id) => {
         const r = TEXTBOOK_RX.find((x) => x.id === id);
-        return r ? [...r.main, ...r.adjunct] : [];
+        if (r) return [...r.main, ...r.adjunct];
+        const n = NI_FORMULAS.find((x) => x.id === id);
+        return n ? niCodes(n) : [];
       }))];
     }
     if (sel.startsWith('rx:')) return rxPoints(sel.slice(3));
     if (sel.startsWith('tb:')) {
       const r = TEXTBOOK_RX.find((x) => x.id === sel.slice(3));
       return r ? [...r.main, ...r.adjunct] : [];
+    }
+    if (sel.startsWith('ni:')) {
+      const r = NI_FORMULAS.find((x) => `ni:${x.id}` === sel);
+      return r ? niCodes(r) : [];
+    }
+    if (sel.startsWith('ni-sec:')) {
+      const sec = sel.slice(7);
+      return [...new Set(NI_FORMULAS.filter((r) => r.section === sec).flatMap(niCodes))];
     }
     if (sel.startsWith('tbmod:')) {
       const r = TEXTBOOK_RX.find((x) => x.id === sel.slice(6));
@@ -1077,12 +1135,18 @@ export class Explorer {
     if (!grp || !subs) return;
     const lang = getLang();
     const rows = this.rxFavs
-      .map((id) => TEXTBOOK_RX.find((r) => r.id === id))
-      .filter((r): r is TextbookRx => !!r)
-      .map((r, i) =>
-        // 與搜尋結果、穴位卡同一種 id 格式（tb: 前綴），openRxTab 才認得
-        `<li><button type="button" class="link-btn fav-open" data-fav-open="tb:${esc(r.id)}">` +
-        `${esc(zhDisplay(rxTitle(r, i), lang))}<span class="mk">${esc(r.page)}</span></button></li>`);
+      .map((id) => {
+        const t = TEXTBOOK_RX.find((r) => r.id === id);
+        if (t) return { id, prefix: 'tb', title: rxTitle(t, TEXTBOOK_RX.indexOf(t)), page: t.page };
+        const n = NI_FORMULAS.find((r) => r.id === id);
+        if (n) return { id, prefix: 'ni', title: n.condition, page: n.page };
+        return null;
+      })
+      .filter((x): x is { id: string; prefix: string; title: string; page: string } => !!x)
+      .map((r) =>
+        // 與搜尋結果、穴位卡同一種 id 格式（tb:/ni: 前綴），openRxTab 才認得
+        `<li><button type="button" class="link-btn fav-open" data-fav-open="${r.prefix}:${esc(r.id)}">` +
+        `${esc(zhDisplay(r.title, lang))}<span class="mk">${esc(r.page)}</span></button></li>`);
     grp.hidden = rows.length === 0;
     const c = grp.querySelector('[data-fav-count]');
     if (c) c.textContent = String(rows.length);
@@ -1092,7 +1156,7 @@ export class Explorer {
   /** 把一方轉成純文字（病名／證型、主穴、配穴、加減、頁碼）並複製；按鈕短暫顯示「已複製」。 */
   private copyRxText(btn: HTMLElement) {
     const r = TEXTBOOK_RX.find((x) => x.id === btn.dataset.copyRx);
-    if (!r) return;
+    if (!r) { this.copyNiText(btn); return; }
     const lang = getLang();
     const zh = (s: string) => zhDisplay(s, lang);
     const s = t();
@@ -1113,6 +1177,42 @@ export class Explorer {
       r.adjunct.length + r.adjunctExtra.length ? `${s.rxTbAdjunct}：${names(r.adjunct, r.adjunctExtra)}` : '',
       r.modify ? `${s.rxTbModify}：${zh(r.modify)}` : '',
       `${s.rxTbPage} ${r.page}`,
+      rxUrlOf(SITE_URL, r.id, false),
+    ].filter(Boolean);
+    const text = lines.join('\n');
+    const done = () => {
+      const old = btn.textContent;
+      btn.textContent = s.rxTbCopied;
+      btn.classList.add('is-done');
+      setTimeout(() => { btn.textContent = old; btn.classList.remove('is-done'); }, 1400);
+    };
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(text).then(done, () => this.copyFallback(text, done));
+    } else {
+      this.copyFallback(text, done);
+    }
+  }
+
+  /** 倪師針方轉純文字：病症、分支取穴、課堂說明、出處頁、深連結。 */
+  private copyNiText(btn: HTMLElement) {
+    const r = NI_FORMULAS.find((x) => x.id === btn.dataset.copyRx);
+    if (!r) return;
+    const lang = getLang();
+    const zh = (x: string) => zhDisplay(x, lang);
+    const s = t();
+    const nm = (code: string) => {
+      const p = this.atlas.points.find((q) => q.code === code);
+      return p ? zh(p.name_zh) : code;
+    };
+    const pts = r.branches
+      .map((b) => `${b.when ? `${zh(b.when)}：` : ''}${b.codes.map(nm).join('、')}`)
+      .join('；');
+    const extras = r.extra.map((e) => zh(e.name)).join('、');
+    const lines = [
+      `【${zh(r.condition)}】`,
+      `${s.niMain}：${pts}${extras ? `（${extras}）` : ''}`,
+      r.note ? `${s.niNote}：${zh(r.note)}` : '',
+      `${s.niRef} ${r.ref} · ${s.rxTbPage} ${r.page}`,
       rxUrlOf(SITE_URL, r.id, false),
     ].filter(Boolean);
     const text = lines.join('\n');
@@ -1935,7 +2035,7 @@ export class Explorer {
     const groupOn = this.groupSel !== null;
     // 針方／自訂組合隔離時把標註層（奇穴 153 點、自建點、區域）一起收起來，
     // 否則「只亮這一方」會被滿身紫圈蓋掉；解除選擇即恢復。
-    const hideAnno = !!this.groupSel && /^(tb:|tbmod:|rx:|custom:)/.test(this.groupSel);
+    const hideAnno = !!this.groupSel && /^(tb:|tbmod:|ni(-sec)?:|rx:|custom:)/.test(this.groupSel);
     this.v.annoMarkers.mesh.visible = !hideAnno;
     this.v.annoAreas.group.visible = !hideAnno;
     this.v.annoLinks.group.visible = !hideAnno;
@@ -2438,7 +2538,10 @@ export class Explorer {
     // 針方深連結：#rx=RX-TB-018[,mod] → 展開該方（,mod 連加減穴一起亮）
     const rx = parseRxHash(h);
     if (rx) {
-      const id = rx.mod ? `tbmod:${rx.id}` : `tb:${rx.id}`;
+      // 倪師針方用自己的前綴（ni:），教材針方才是 tb:/tbmod:
+      const id = rx.id.startsWith('RX-NH')
+        ? `ni:${rx.id}`
+        : rx.mod ? `tbmod:${rx.id}` : `tb:${rx.id}`;
       this.openRxTab(id);
       const el = document.querySelector('.rx-tb'); el?.scrollIntoView({ behavior: 'auto', block: 'start' });
       return;
