@@ -402,6 +402,7 @@ export class Explorer {
     const tbSection = `<section class="psec rx-tb"><h3><span data-t="rxTbTitle"></span>` +
       `<span class="mk">${TEXTBOOK_RX.length}</span>` +
       `<button type="button" class="btn rx-rand" data-rx-rand data-t="rxRandom"></button></h3>` +
+      `<input class="rx-q" type="search" data-q="tb" autocomplete="off">` +
       `<p class="anno-hint" data-t="rxTbHint"></p>` +
       `<ul class="grp-list tb-list">${tbFavSection}${tbRows}</ul></section>`;
     // 倪師針方（V5）：病症條件為分組，方內列取穴分支與出處；只有摘記，沒有加減層
@@ -436,6 +437,7 @@ export class Explorer {
       `<ul class="grp-subs" hidden>${NI_FORMULAS.filter((r) => r.section === sec).map(niRow).join('')}</ul></li>`).join('');
     const niSection = `<section class="psec ni-sec"><h3><span data-t="niTitle"></span>` +
       `<span class="mk">${NI_FORMULAS.length}</span></h3>` +
+      `<input class="rx-q" type="search" data-q="ni" autocomplete="off">` +
       `<p class="anno-hint" data-t="niHint"></p>` +
       `<ul class="grp-list ni-list">${niRows}</ul></section>`;
     // 人工標註：V1-2 先做「點表面落一個標記」的最小閉環，清單與編輯留到下一段
@@ -496,6 +498,11 @@ export class Explorer {
       <p class="credit"><a href="#license">Body: Z-Anatomy · CC BY-SA 4.0</a></p>`;
     this.panel = $('#panel', this.ui);
     this.card = $('#card', this.ui);
+    // 針方篩選：輸入即過濾（教材方與倪方各一個框，事件掛在整個面板上）
+    this.panel.addEventListener('input', (e) => {
+      const el = e.target as HTMLInputElement;
+      if (el.matches('[data-q]')) this.filterFormulas(el.dataset.q as 'tb' | 'ni', el.value);
+    });
     this.syncTbExtra();
 
     this.search = new SearchBox(this.atlas, (c) => {
@@ -817,7 +824,31 @@ export class Explorer {
     this.panel.querySelectorAll<HTMLElement>('[data-nicond]').forEach((e) => { e.textContent = zhDisplay(e.dataset.nicond!, lang); });
     this.panel.querySelectorAll<HTMLElement>('[data-nisec]').forEach((e) => { e.textContent = zhDisplay(e.dataset.nisec!, lang); });
     this.panel.querySelectorAll<HTMLElement>('[data-niwhen]').forEach((e) => { e.textContent = zhDisplay(e.dataset.niwhen!, lang); });
-    this.panel.querySelectorAll<HTMLElement>('[data-ninote]').forEach((e) => { e.textContent = zhDisplay(e.dataset.ninote!, lang); });
+    this.panel.querySelectorAll<HTMLInputElement>('[data-q]').forEach((el) => {
+      el.placeholder = s.rxSearch;
+      el.setAttribute('aria-label', s.rxSearch);
+    });
+    const niAltDict = this.modifyDict();
+    this.panel.querySelectorAll<HTMLElement>('[data-ninote]').forEach((e) => {
+      const raw = e.dataset.ninote!;
+      const parts = niAltDict.length ? splitModify(raw, niAltDict) : [];
+      if (!parts.some((p) => p.t === 'p')) { e.textContent = zhDisplay(raw, lang); return; }
+      // 已在本方取穴裡的穴不必再標「另選」：那句話是在說本方自身
+      const rowId = e.closest<HTMLElement>('li.grp-row')?.querySelector<HTMLElement>(':scope > .grp-btn')
+        ?.dataset.grp?.replace(/^ni:/, '') ?? '';
+      const own = new Set(NI_FORMULAS.filter((f) => f.id === rowId).flatMap((f) => niCodes(f)));
+      e.innerHTML = parts.map((p) => {
+        if (p.t === 's') return esc(zhDisplay(p.v, lang));
+        const nm = esc(zhDisplay(p.v, lang));
+        if (own.has(p.code)) return nm;
+        if (p.extra) {
+          return `<button type="button" class="ni-alt-pt rx-ex-btn" data-ex="${esc(p.code)}"` +
+            ` data-exname="${esc(p.v)}" title="${esc(s.niAlt)}">${nm}</button>`;
+        }
+        return `<button type="button" class="ni-alt-pt" data-mod-code="${esc(p.code)}"` +
+          ` title="${esc(s.niAlt)}">${nm}</button>`;
+      }).join('');
+    });
     this.panel.querySelectorAll<HTMLElement>('[data-rxcat-label]').forEach((e) => {
       e.textContent = (s as unknown as Record<string, string>)[`rxcat_${e.dataset.rxcatLabel}`];
     });
@@ -891,6 +922,51 @@ export class Explorer {
         }
         return `<button type="button" class="tb-mod-pt" data-mod-code="${esc(part.code)}">${nm}</button>`;
       }).join('');
+    });
+  }
+
+  /**
+   * 針方面板篩選：輸入關鍵字後只留名稱或穴位含該字的方。
+   * 分組列跟著可見子方顯隱；關鍵字打到分組名時該組全開。
+   */
+  private filterFormulas(kind: 'tb' | 'ni', qRaw: string) {
+    const q = foldZh(qRaw.trim());
+    const root = this.panel.querySelector(kind === 'tb' ? '.tb-list' : '.ni-list');
+    if (!root) return;
+    const grpOf = (row: HTMLElement) =>
+      row.querySelector<HTMLElement>(':scope > .grp-btn')?.dataset.grp ?? '';
+    const isSec = (grp: string) => (kind === 'tb' ? grp.startsWith('tb-dis:') : grp.startsWith('ni-sec:'));
+    const isFav = (grp: string) => kind === 'tb' && grp === 'tb-fav';
+    const rows = [...root.querySelectorAll<HTMLElement>('li.grp-row')];
+
+    // 一、方列先過
+    rows.forEach((row) => {
+      const grp = grpOf(row);
+      if (!grp || isSec(grp) || isFav(grp)) return;
+      const hit = !q || foldZh(row.textContent ?? '').includes(q);
+      row.hidden = !hit;
+      if (!hit) {
+        const ul = row.querySelector<HTMLElement>(':scope > ul');
+        if (ul) ul.hidden = true;
+        row.querySelector('.grp-exp')?.setAttribute('aria-expanded', 'false');
+      }
+    });
+
+    // 二、分組列依可見子方定顯隱
+    rows.forEach((row) => {
+      const grp = grpOf(row);
+      if (isFav(grp)) { row.hidden = q ? true : this.rxFavs.length === 0; return; }
+      if (!isSec(grp)) return;
+      const ul = row.querySelector<HTMLElement>(':scope > ul');
+      const exp = row.querySelector('.grp-exp');
+      const subs = [...row.querySelectorAll<HTMLElement>(':scope > ul > li.grp-row')];
+      const nameHit = !!q && foldZh(row.querySelector<HTMLElement>(':scope > .grp-btn')?.textContent ?? '').includes(q);
+      if (nameHit) subs.forEach((sb) => { sb.hidden = false; });
+      const vis = subs.filter((sb) => !sb.hidden).length;
+      row.hidden = vis === 0;
+      if (!ul) return;
+      ul.hidden = q ? vis === 0 : true;
+      exp?.setAttribute('aria-expanded', String(q ? vis > 0 : false));
     });
   }
 

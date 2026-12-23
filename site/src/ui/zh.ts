@@ -18,12 +18,22 @@ export const T2S = parsePairs(T2S_PAIRS);
 // 詞組先於單字套用，處理歧義字（複製、裏面、關係、標註…）。
 const PHRASES: [string, string][] = [...S2T_PHRASES].sort((a, b) => b[0].length - a[0].length);
 
+/**
+ * 繁簡同形、或現代台灣已通用而不該改寫的字。
+ * S2T 字表沿用 OpenCC，裡面有「床→牀」這類舊式用字；顯示時保留原字（臨床不寫成臨牀）。
+ * 自檢（isSimpChar）與轉換（toHant）共用這份名單，兩邊才不會互相打臉。
+ */
+const KEEP_AS_IS = new Set(['床']);
+
+/** 這個字在繁體顯示時真的需要換掉嗎。 */
+export const isSimpChar = (ch: string) => S2T.has(ch) && !KEEP_AS_IS.has(ch);
+
 /** 簡體轉繁體（詞組優先，再逐字）。 */
 export function toHant(s: string): string {
   let out = s;
   for (const [a, b] of PHRASES) if (out.includes(a)) out = out.split(a).join(b);
   let acc = '';
-  for (const ch of out) acc += S2T.get(ch) ?? ch;
+  for (const ch of out) acc += KEEP_AS_IS.has(ch) ? ch : S2T.get(ch) ?? ch;
   return acc;
 }
 
@@ -42,4 +52,4 @@ export const zhDisplay = (name: string, lang: string) => lang === 'zh-Hant' ? to
 export const zhLangAttr = (lang: string) => lang === 'zh-Hant' ? 'zh-Hant' : 'zh-Hans';
 
 /** 這段顯示文字還殘留簡體字嗎（自檢與測試用）。 */
-export const hasSimp = (s: string) => [...s].some((ch) => S2T.has(ch));
+export const hasSimp = (s: string) => [...s].some((ch) => isSimpChar(ch));

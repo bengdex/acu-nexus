@@ -1,7 +1,7 @@
 // 繁中自檢：介面字串不得殘留簡體字。
 // 這是「新按鈕／新功能做完就要跑一次」的守門測試，不是一次性驗收。
 import { readFileSync } from 'node:fs';
-import { toHant, S2T, hasSimp } from '../site/src/ui/zh';
+import { toHant, S2T, hasSimp, isSimpChar } from '../site/src/ui/zh';
 import { hantStrings } from '../site/src/i18n';
 
 let pass = 0, fail = 0;
@@ -52,3 +52,8 @@ check('字表規模 ≥ 3000 字', S2T.size >= 3000, `目前 ${S2T.size}`);
 
 console.log(`\n總計 ${pass + fail} 項：通過 ${pass}，失敗 ${fail}`);
 process.exit(fail ? 1 : 0);
+
+// 繁簡同形字不該被改寫，也不該被自檢當成漏字（臨床不寫成臨牀）
+check('臨床保留原字', toHant('臨床篇第 22 節') === '臨床篇第 22 節', toHant('臨床篇第 22 節'));
+check('床不算簡體殘留', !hasSimp('臨床篇第 22 節') && !isSimpChar('床'), 'bed');
+check('一般簡體仍會轉', toHant('针方') === '針方' && hasSimp('针方'), toHant('针方'));

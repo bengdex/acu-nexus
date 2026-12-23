@@ -1,7 +1,7 @@
 // Interface strings of the explorer. The static page text lives in index.html in both languages
 // (elements marked data-l="en" / data-l="zh"; CSS shows one set).
 // 第三語言 zh-Hant（繁）由 zh 簡體表經反向字表自動轉換，不另維護一份翻譯。
-import { toHant, S2T } from './ui/zh';
+import { toHant, isSimpChar } from './ui/zh';
 
 export type Lang = 'en' | 'zh' | 'zh-Hant';
 
@@ -80,6 +80,8 @@ const S = {
     rxTbLink: 'Copy link',
     rxTbLinkCopied: 'Link copied',
     rxRandom: 'Pick a formula',
+    rxSearch: 'Filter formulas',
+    niAlt: 'Alternate point named in class, not part of this formula',
     niTitle: 'Ni Haixia formulas',
     niHint: 'Condensed from the public 《人紀·針灸》 lecture notes: the condition as it was raised in class, the points named, and the section/page. No needling method and no efficacy claim — for lineage revision only.',
     niRef: 'Source',
@@ -278,6 +280,8 @@ const S = {
     rxTbLink: '复制链接',
     rxTbLinkCopied: '已复制链接',
     rxRandom: '抽一方',
+    rxSearch: '筛方名',
+    niAlt: '课上另提的局部选项，不计入本方',
     niTitle: '倪师针方',
     niHint: '摘自《人纪·针灸》公开整理稿：课上提出的病症条件、点名的穴、所在节与页。未收进针角度深度，也不作疗效陈述，仅供师承复习。',
     niRef: '出处',
@@ -478,7 +482,7 @@ export interface HantLeak { text: string; simp: string[] }
  * 回傳「是否全繁」與仍可轉換的簡體字；寫新字串時可當 assert 用。
  */
 export function checkHantText(s: string): { ok: boolean; simp: string[] } {
-  const simp = [...new Set([...s].filter((ch) => S2T.has(ch)))];
+  const simp = [...new Set([...s].filter((ch) => isSimpChar(ch)))];
   return { ok: simp.length === 0, simp };
 }
 
@@ -500,7 +504,7 @@ export function auditHant(root?: string | HTMLElement): { leaks: HantLeak[]; che
   const add = (raw: string, where: string) => {
     const s = raw.trim();
     if (!s || seen.has(s)) return;
-    const simp = [...new Set([...s].filter((ch) => S2T.has(ch)))];
+    const simp = [...new Set([...s].filter((ch) => isSimpChar(ch)))];
     if (!simp.length) return;
     seen.add(s);
     leaks.push({ text: `${where}｜${s.slice(0, 60)}`, simp });

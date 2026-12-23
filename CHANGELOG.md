@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.8.0 (2026-12-23)
+
+- Alternate points in the Ni panel are now clickable. Several class notes name points that are *not* part of the formula ("頰車、下關是另提的局部選項", "脊旁例另提合陽"). Those names now render as dashed chips inside the note: clicking one jumps to the point and opens its card, but leaves the formula's own isolation and highlight untouched. Names that already belong to the formula stay plain text, so the note does not repeat what the branch list above it already shows.
+- Both formula panels got a filter box. Typing narrows the list to formulas whose name, points or note contain the text; a group whose name matches opens with all its formulas, the rest collapse. Clearing the box restores the full list with every group closed.
+- The three action buttons in a Ni formula (copy text, copy link, save) no longer wrap onto two rows in the narrow panel; they share one row at equal width.
+- Traditional self-check fix: `床` is not a simplified character. The OpenCC table maps it to the old form `牀`, which made "臨床篇" report as a leftover on every audit. Conversion and the audit now share one keep-as-is list, so the text stays 臨床 and the check stops flagging it. Tests cover both directions.
+- Verification: deep link `#rx=RX-NH-006` isolates 4 points, clicking 頰車 keeps `groupSel` on the formula (5 points visible), the filter hides the second group on 「腰」 and restores 11 formulas when cleared, the three buttons measure the same top and width, traditional self-check 856 nodes / 0 leftovers, 18/18 test files.
+
 ## 1.7.0 (2026-12-22)
 
 - Ni Haixia formulas (V5) are in: 11 class examples condensed from the public 《人紀·針灸》 lecture notes, kept as their own panel below the textbook formulas. Each entry carries the condition as it was raised in class, the points that were named (kept as branches — 新痛 / 久痛, 正中 / 脊旁, 上牙 / 下牙 — instead of being flattened into one prescription), the class note, and the section/page of the compiled transcript. Data lives in `data/ni-formulas.v1.json`, generated into the site by `scripts/build_ni_static.py`.
