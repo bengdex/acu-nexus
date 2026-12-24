@@ -714,3 +714,22 @@ html[data-theme="dark"] .ref-badge { background: #3a332b; color: #cbb89a; }
   background: #fbf8f2; color: var(--ink-2, #5b544c); cursor: pointer; line-height: 1.5;
 }
 .ni-alt-pt:hover, .ni-alt-pt:focus-visible { border-color: var(--ink, #2a2622); color: var(--ink, #2a2622); }
+
+/* 複習區：題幹、四個選項、答後回饋 */
+.review-sec .rv-btns { flex-wrap: wrap; }
+.rv-box { margin-top: 6px; display: grid; gap: 6px; }
+.rv-prog { margin: 0; font-size: 11px; color: var(--muted, #8a8279); letter-spacing: .02em; }
+.rv-q { margin: 0; font-size: 13px; line-height: 1.55; color: var(--ink, #2a2622); }
+.rv-opts { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.rv-opt {
+  width: 100%; text-align: left; font: inherit; font-size: 12.5px; line-height: 1.45;
+  padding: 5px 8px; border: 1px solid var(--line, #d9d2c6); border-radius: 5px;
+  background: #fff; color: inherit; cursor: pointer;
+}
+.rv-opt:hover:not(:disabled), .rv-opt:focus-visible:not(:disabled) { border-color: var(--ink, #2a2622); }
+.rv-opt:disabled { cursor: default; opacity: .85; }
+.rv-opt.is-right { border-color: #2f7a4d; background: #eef6f0; color: #235f3c; opacity: 1; }
+.rv-opt.is-wrong { border-color: #b0433a; background: #fbf0ef; color: #8d342d; opacity: 1; }
+.rv-fb { margin: 0; font-size: 12px; line-height: 1.5; color: #8d342d; }
+.rv-fb.is-right { color: #235f3c; }
+.rv-actions { display: flex; gap: 6px; flex-wrap: wrap; }

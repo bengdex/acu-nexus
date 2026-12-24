@@ -57,3 +57,5 @@ process.exit(fail ? 1 : 0);
 check('臨床保留原字', toHant('臨床篇第 22 節') === '臨床篇第 22 節', toHant('臨床篇第 22 節'));
 check('床不算簡體殘留', !hasSimp('臨床篇第 22 節') && !isSimpChar('床'), 'bed');
 check('一般簡體仍會轉', toHant('针方') === '針方' && hasSimp('针方'), toHant('针方'));
+check('复习轉複習（不是復習）', toHant('复习') === '複習', toHant('复习'));
+check('复杂仍是複雜', toHant('复杂') === '複雜', toHant('复杂'));

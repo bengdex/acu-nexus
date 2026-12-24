@@ -17,6 +17,7 @@ import { TEXTBOOK_RX, TEXTBOOK_DISEASES, type TextbookRx } from './rx-textbook';
 import { rxIndexSlices, rxTitle } from './rx-index';
 import { NI_FORMULAS, niCodes, type NiFormula } from './ni-formulas';
 import { splitModify, type ModifyDictEntry } from './rx-modify';
+import { buildOptions, dueIds, grade, loadStats, rng, saveStats, seedOf, type Stats } from './review';
 import { loadFavs, persistFavs, toggleFav } from './rx-fav';
 import { loadCustomRx, persistCustomRx, mergeCodes, newCustomId, type CustomRx } from './custom-rx';
 import { loadDoc, persistDoc, distMm, newAnnoId, exportJSON, importJSON, appendDoc, mirrorSide, emptyDoc, ANNO_BACKUP_KEY, type AnnoDoc, type AnnoPoint, type AnnoSide, type AnnoEndpoint, type Vec3 } from './annotate';
@@ -128,6 +129,10 @@ export class Explorer {
   private nearbyRadius = 0; // 0＝關閉；或 0.5/1/2/3 寸
   private nearbySet = new Set<number>();
   private groupSel: string | null = null;
+  private rvStats: Stats = loadStats();
+  private rvDeck: string[] = [];
+  private rvIdx = -1;
+  private rvPicked: number | null = null;
   private rxFavs: string[] = loadFavs(); // 收藏的教材方 id（加入序） // 特定穴分組/針方選擇 id（'shu'、'shu:LU'、simple id、'rx:<id>'、'custom:<id>'），null＝未選
   private customRx: CustomRx[] = [];
   /** 穴位卡「見於這些方」是否已展開全部條目。 */
@@ -441,6 +446,14 @@ export class Explorer {
       `<p class="anno-hint" data-t="niHint"></p>` +
       `<ul class="grp-list ni-list">${niRows}</ul></section>`;
     // 人工標註：V1-2 先做「點表面落一個標記」的最小閉環，清單與編輯留到下一段
+    // 複習：每日十題，箱式間隔排程（1/3/5/7/14/28 天），統計存本機
+    const reviewSection = `<section class="psec review-sec"><h3><span data-t="rvTitle"></span>` +
+      `<span class="mk" data-rv-due>0</span></h3>` +
+      `<p class="anno-hint" data-t="rvHint"></p>` +
+      `<div class="b-row rv-btns">` +
+      `<button type="button" class="btn" data-rv-start data-t="rvStart"></button>` +
+      `<button type="button" class="btn" data-rv-export data-t="rvExport"></button></div>` +
+      `<div class="rv-box" data-rv-box hidden></div></section>`;
     const navSection = `<section class="psec nav-sec"><h3><span data-t="navTitle"></span><span class="mk" data-part-cur></span></h3>` +
       `<div class="face-row"><button type="button" class="rbtn" data-face="front" aria-pressed="true" data-t="navFront"></button>` +
       `<button type="button" class="rbtn" data-face="back" aria-pressed="false" data-t="navBack"></button>` +
@@ -470,6 +483,7 @@ export class Explorer {
         ${tbSection}
         ${niSection}
         ${customSection}
+        ${reviewSection}
         ${groupSection}
         <section class="psec"><h3><span data-t="meridians"></span><button type="button" data-showall hidden data-t="showAll"></button></h3><ul class="mlist">${merRows}</ul></section>
         <section class="psec"><h3><span data-t="layers"></span></h3><ul class="toggles">${layerRows}</ul></section>
@@ -502,6 +516,16 @@ export class Explorer {
     this.panel.addEventListener('input', (e) => {
       const el = e.target as HTMLInputElement;
       if (el.matches('[data-q]')) this.filterFormulas(el.dataset.q as 'tb' | 'ni', el.value);
+    });
+    // 複習：開始、作答、下一題、結束、匯出
+    this.panel.addEventListener('click', (e) => {
+      const el = e.target as HTMLElement;
+      if (el.closest('[data-rv-start]')) { this.startRv(); return; }
+      if (el.closest('[data-rv-export]')) { this.exportRv(); return; }
+      const ans = el.closest<HTMLElement>('[data-rv-ans]');
+      if (ans) { this.answerRv(+ans.dataset.rvAns!); return; }
+      if (el.closest('[data-rv-next]')) { this.rvIdx++; this.rvPicked = null; this.renderRvQuestion(); return; }
+      if (el.closest('[data-rv-quit]')) { this.rvIdx = -1; this.rvPicked = null; this.renderReview(); }
     });
     this.syncTbExtra();
 
@@ -799,6 +823,7 @@ export class Explorer {
     this.renderPartFig();
     this.renderPartList();
     this.renderFavList();
+    this.renderReview();
   }
 
   /** 特定穴分組名、角色標籤與明細穴名依語言填入。 */
@@ -968,6 +993,137 @@ export class Explorer {
       ul.hidden = q ? vis === 0 : true;
       exp?.setAttribute('aria-expanded', String(q ? vis > 0 : false));
     });
+  }
+
+  /** 複習卡池：361 穴（問所屬經脈）＋教材 42 方（問取穴）。 */
+  private rvPool(): string[] {
+    const codes = [...new Set(this.atlas.points.map((p) => p.code))];
+    return [...codes.map((c) => `p:${c}`), ...TEXTBOOK_RX.map((r) => `r:${r.id}`)];
+  }
+
+  /** 一張卡的題幹、選項與正解；資料缺漏回 null，呼叫端跳過。 */
+  private rvQuestion(id: string): { id: string; prompt: string; options: string[]; answer: number } | null {
+    const lang = getLang(); const s = t();
+    if (id.startsWith('p:')) {
+      const code = id.slice(2);
+      const p = this.atlas.points.find((x) => x.code === code);
+      if (!p) return null;
+      const ans = meridianName(p.meridian, lang);
+      const pool = MERIDIANS.map((m) => meridianName(m.code, lang));
+      const o = buildOptions(ans, pool, 4, seedOf(id));
+      return { id, prompt: `${zhDisplay(p.name_zh, lang)} · ${s.rvQmer}`, options: o.options, answer: o.answer };
+    }
+    const rx = TEXTBOOK_RX.find((r) => r.id === id.slice(2));
+    if (!rx || !rx.main.length) return null;
+    const ans = rx.main.map((n) => zhDisplay(n, lang)).join('、');
+    const pool = TEXTBOOK_RX.filter((r) => r.main.length)
+      .map((r) => r.main.map((n) => zhDisplay(n, lang)).join('、'));
+    const o = buildOptions(ans, pool, 4, seedOf(id));
+    return { id, prompt: `${zhDisplay(rx.disease, lang)} · ${zhDisplay(rx.pattern, lang)} — ${s.rvQrx}`, options: o.options, answer: o.answer };
+  }
+
+  /** 更新面板上的到期數；答題中則重繪當前那題（語言切換時也走這裡）。 */
+  private renderReview() {
+    const box = this.panel?.querySelector<HTMLElement>('[data-rv-box]');
+    const dueEl = this.panel?.querySelector<HTMLElement>('[data-rv-due]');
+    if (!box || !dueEl) return;
+    dueEl.textContent = String(dueIds(this.rvStats, this.rvPool(), Date.now()).length);
+    if (this.rvIdx < 0) { box.hidden = true; box.innerHTML = ''; return; }
+    this.renderRvQuestion();
+  }
+
+  private renderRvQuestion() {
+    const box = this.panel.querySelector<HTMLElement>('[data-rv-box]');
+    if (!box) return;
+    const s = t();
+    box.hidden = false;
+    if (this.rvIdx >= this.rvDeck.length) {
+      box.innerHTML = `<p class="rv-q">${esc(s.rvDone)}</p>` +
+        `<div class="b-row rv-actions"><button type="button" class="btn" data-rv-quit>${esc(s.rvQuit)}</button></div>`;
+      this.rvIdx = -1;
+      return;
+    }
+    const q = this.rvQuestion(this.rvDeck[this.rvIdx]);
+    if (!q) { this.rvIdx++; this.renderRvQuestion(); return; }
+    const prog = s.rvProgress.replace('{i}', String(this.rvIdx + 1)).replace('{n}', String(this.rvDeck.length));
+    box.innerHTML = `<p class="rv-prog">${esc(prog)}</p><p class="rv-q">${esc(q.prompt)}</p>` +
+      `<ul class="rv-opts">${q.options.map((o, i) =>
+        `<li><button type="button" class="rv-opt" data-rv-ans="${i}">${esc(o)}</button></li>`).join('')}</ul>` +
+      `<p class="rv-fb" data-rv-fb hidden></p>` +
+      `<div class="b-row rv-actions"><button type="button" class="btn" data-rv-next hidden>${esc(s.rvNext)}</button>` +
+      `<button type="button" class="btn" data-rv-quit>${esc(s.rvQuit)}</button></div>`;
+    if (this.rvPicked !== null) this.paintRvAnswer(q);
+  }
+
+  /** 作答後把對錯標在選項上，並顯示正解。 */
+  private paintRvAnswer(q: { options: string[]; answer: number }) {
+    const box = this.panel.querySelector<HTMLElement>('[data-rv-box]');
+    if (!box) return;
+    const s = t();
+    box.querySelectorAll<HTMLButtonElement>('[data-rv-ans]').forEach((b) => {
+      b.disabled = true;
+      const i = +b.dataset.rvAns!;
+      if (i === q.answer) b.classList.add('is-right');
+      else if (i === this.rvPicked) b.classList.add('is-wrong');
+    });
+    const fb = box.querySelector<HTMLElement>('[data-rv-fb]');
+    if (fb) {
+      fb.hidden = false;
+      fb.textContent = `${this.rvPicked === q.answer ? s.rvRight : s.rvWrong}：${q.options[q.answer]}`;
+      fb.classList.toggle('is-right', this.rvPicked === q.answer);
+    }
+    const nx = box.querySelector<HTMLElement>('[data-rv-next]');
+    if (nx) nx.hidden = false;
+  }
+
+  private answerRv(i: number) {
+    if (this.rvIdx < 0 || this.rvPicked !== null) return;
+    const id = this.rvDeck[this.rvIdx];
+    const q = this.rvQuestion(id);
+    if (!q) return;
+    this.rvPicked = i;
+    this.rvStats = grade(this.rvStats, id, i === q.answer);
+    saveStats(this.rvStats);
+    this.renderRvQuestion();
+  }
+
+  /** 開一輪：取到期卡最多十張，順序由卡 id 決定，同一天重開順序一致。 */
+  private startRv() {
+    const s = t();
+    const box = this.panel.querySelector<HTMLElement>('[data-rv-box]');
+    const due = dueIds(this.rvStats, this.rvPool(), Date.now());
+    if (!due.length) {
+      this.rvIdx = -1;
+      if (box) { box.hidden = false; box.innerHTML = `<p class="rv-q">${esc(s.rvEmpty)}</p>`; }
+      return;
+    }
+    const rand = rng(seedOf(due.slice(0, 40).join('|')));
+    const deck = [...due];
+    for (let i = deck.length - 1; i > 0; i--) {
+      const j = Math.floor(rand() * (i + 1));
+      [deck[i], deck[j]] = [deck[j], deck[i]];
+    }
+    this.rvDeck = deck.slice(0, 10);
+    this.rvIdx = 0;
+    this.rvPicked = null;
+    this.renderRvQuestion();
+  }
+
+  /** 全部卡匯出成 Anki 可讀的 TSV（front / back / tags）。 */
+  private exportRv() {
+    const rows: string[] = ['front	back	tags'];
+    for (const id of this.rvPool()) {
+      const q = this.rvQuestion(id);
+      if (!q) continue;
+      const tag = id.startsWith('p:') ? t().rvTagMer : t().rvTagRx;
+      rows.push(`${q.prompt.replace(/[\t\r\n]+/g, ' ')}\t${q.options[q.answer]}\tacu-nexus ${tag}`);
+    }
+    const blob = new Blob([rows.join('\n')], { type: 'text/tab-separated-values;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `acu-nexus-cards-${getLang()}.txt`;
+    a.click();
+    URL.revokeObjectURL(a.href);
   }
 
   /** 分區按鈕文字依語言填入；「全部」按鈕走 data-t 機制不在此處理。 */

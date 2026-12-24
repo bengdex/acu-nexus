@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.9.0 (2026-12-24)
+
+- Daily review. A new panel section offers ten questions a day, drawn from the 403 cards the site can already support: each of the 361 acupoints asks which channel it belongs to, and each textbook formula that has main points asks which points it uses. Answers are four choices, one right, three drawn from the same pool (other channels, other formulas), shuffled by a seed derived from the card id so the same card always presents the same way.
+- Scheduling is boxed spaced repetition: a right answer moves the card up a box, a wrong one drops it back to the first, and boxes sit at 1, 3, 5, 7, 14 and 28 days. State lives in `localStorage` under `acu-nexus.review.v1`, one record per card, and a corrupted record is dropped on its own rather than blanking the panel. The logic is pure and tested (28 assertions in `tests/test_review.ts`): due calculation, box promotion and demotion, clamping at the last box, tolerating malformed storage, deterministic option building.
+- Answered questions mark the choice red or green in place, name the right answer, and offer the next card; ending a round leaves the due count updated. Switching language mid-round redraws the same question rather than dropping it.
+- Export writes every card as tab-separated `front / back / tags` (one tag per kind: point or formula), which Anki imports directly. 401 rows today: the two formulas whose main points were all 阿是穴 are skipped rather than exported empty.
+- Traditional Chinese: `复习` now maps to `複習`, not `復習` (the general `复 → 復` rule was right for 恢复 but wrong here); tests cover both. Panel-level and section-level self-checks: 604 nodes and 13 nodes respectively, 0 simplified leftovers.
+
 ## 1.8.0 (2026-12-23)
 
 - Alternate points in the Ni panel are now clickable. Several class notes name points that are *not* part of the formula ("頰車、下關是另提的局部選項", "脊旁例另提合陽"). Those names now render as dashed chips inside the note: clicking one jumps to the point and opens its card, but leaves the formula's own isolation and highlight untouched. Names that already belong to the formula stay plain text, so the note does not repeat what the branch list above it already shows.

@@ -1,0 +1,74 @@
+import { INTERVALS, MAX_BOX, emptyStat, loadStats, saveStats, dueIds, grade, seedOf, rng, buildOptions } from '../site/src/ui/review';
+
+let pass = 0;
+const fails: string[] = [];
+function check(name: string, ok: boolean, got?: unknown) {
+  if (ok) pass++;
+  else fails.push(`${name}${got === undefined ? '' : ` → ${JSON.stringify(got)}`}`);
+}
+
+const DAY = 86400000;
+const t0 = 1_700_000_000_000;
+
+// 間隔表
+check('間隔為 1/3/5/7/14/28', INTERVALS.join(',') === '1,3,5,7,14,28', INTERVALS);
+
+// 新卡沒記錄就到期
+check('新卡到期', dueIds({}, ['A'], t0).length === 1);
+check('未來卡不出現', dueIds({ A: { box: 2, due: t0 + DAY, seen: 1, right: 1, wrong: 0, last: t0 } }, ['A'], t0).length === 0);
+check('到期卡出現', dueIds({ A: { box: 2, due: t0, seen: 1, right: 1, wrong: 0, last: t0 } }, ['A'], t0).length === 1);
+
+// 答對升箱、答錯退箱
+let s = grade({}, 'A', true, t0);
+check('答對進第 1 箱', s.A.box === 1, s.A.box);
+check('答對按 3 天排', s.A.due === t0 + 3 * DAY, s.A.due - t0);
+s = grade(s, 'A', true, t0 + 3 * DAY);
+check('再答對進第 2 箱，間隔 5 天', s.A.box === 2 && s.A.due === t0 + 3 * DAY + 5 * DAY, s.A.box);
+s = grade(s, 'A', false, t0 + 9 * DAY);
+check('答錯回第 0 箱、明天再看', s.A.box === 0 && s.A.due === t0 + 9 * DAY + DAY, s.A);
+check('答錯累計', s.A.wrong === 1 && s.A.right === 2 && s.A.seen === 3, s.A);
+
+// 到頂不再升
+let top = { A: { box: MAX_BOX, due: t0, seen: 9, right: 9, wrong: 0, last: t0 } };
+check('滿箱仍停在 28 天', grade(top, 'A', true, t0).A.box === MAX_BOX && grade(top, 'A', true, t0).A.due === t0 + 28 * DAY);
+
+// 不改原物件
+const before = { A: { box: 0, due: t0, seen: 0, right: 0, wrong: 0, last: 0 } };
+const after = grade(before, 'A', true, t0);
+check('grade 不改原物件', before.A.box === 0 && after.A.box === 1, before.A.box);
+
+// 壞資料容錯
+check('壞 JSON 當空', Object.keys(loadStats('{oops')).length === 0);
+check('陣列當空', Object.keys(loadStats('[1,2]')).length === 0);
+const mixed = loadStats(JSON.stringify({ A: { box: 99, due: 'x', seen: -3 }, B: 'nope' }));
+check('越界箱夾回上限', mixed.A.box === MAX_BOX, mixed.A.box);
+check('非數字 due 歸零', mixed.A.due === 0, mixed.A.due);
+check('負數計數歸零', mixed.A.seen === 0, mixed.A.seen);
+check('壞條目丟掉', !('B' in mixed));
+
+// 選項：含正解、不重複、數量正確
+const o = buildOptions('合谷', ['曲池', '手三里', '合谷', '內庭', '太衝'], 4, 42);
+check('四個選項', o.options.length === 4, o.options.length);
+check('正解只出現一次', o.options.filter((x) => x === '合谷').length === 1, o.options);
+check('正解索引正確', o.options[o.answer] === '合谷', o.options[o.answer]);
+check('干擾項去重', new Set(o.options).size === o.options.length);
+check('同一種子結果相同', JSON.stringify(buildOptions('合谷', ['曲池', '手三里', '內庭', '太衝'], 4, 7)) === JSON.stringify(buildOptions('合谷', ['曲池', '手三里', '內庭', '太衝'], 4, 7)));
+const few = buildOptions('合谷', ['曲池'], 4, 1);
+check('干擾項不足就少給', few.options.length === 2 && few.options[few.answer] === '合谷', few);
+
+// 種子穩定
+check('種子同字串同值', seedOf('RX-TB-001') === seedOf('RX-TB-001'));
+check('不同字串不同種子', seedOf('RX-TB-001') !== seedOf('RX-TB-002'));
+const r1 = rng(11), r2 = rng(11);
+check('rng 可重播', r1() === r2() && r1() === r2());
+
+check('emptyStat 立即到期', emptyStat(t0).due === t0 && emptyStat(t0).box === 0);
+
+// saveStats 不炸（無 localStorage 環境下直接跳過）
+let saved = false;
+try { saveStats({ A: emptyStat(t0) }); saved = true; } catch { saved = false; }
+check('saveStats 不拋錯', saved);
+
+export const result = { pass, fails };
+console.log(`review: ${pass} 項通過${fails.length ? `，${fails.length} 項失敗` : ''}`);
+if (fails.length) { for (const f of fails) console.log('  FAIL', f); process.exitCode = 1; }

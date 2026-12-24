@@ -1,0 +1,127 @@
+/**
+ * 複習卡排程：箱式間隔重複（1、3、5、7、14、28 天）。
+ *
+ * 這一層只管「什麼時候該再看一次」與「選項怎麼挑」，不碰 DOM、不碰題目文案，
+ * 所以可以單獨測。統計存在本機（localStorage），壞資料一律當空，不讓面板白屏。
+ */
+
+export const INTERVALS = [1, 3, 5, 7, 14, 28] as const;
+export const MAX_BOX = INTERVALS.length - 1;
+const KEY = 'acu-nexus.review.v1';
+const DAY = 86400000;
+
+export interface Stat {
+  /** 目前在第幾箱（0 起） */
+  box: number;
+  /** 下次到期時間（毫秒） */
+  due: number;
+  seen: number;
+  right: number;
+  wrong: number;
+  /** 最後作答時間 */
+  last: number;
+}
+
+export type Stats = Record<string, Stat>;
+
+export function emptyStat(now = Date.now()): Stat {
+  return { box: 0, due: now, seen: 0, right: 0, wrong: 0, last: 0 };
+}
+
+function sane(n: unknown, fallback: number): number {
+  return typeof n === 'number' && Number.isFinite(n) && n >= 0 ? n : fallback;
+}
+
+/** 讀本機統計；任何一格壞掉就丟掉那一格，不整體報廢。 */
+export function loadStats(raw?: string | null): Stats {
+  const text = raw ?? (typeof localStorage === 'undefined' ? null : localStorage.getItem(KEY));
+  if (!text) return {};
+  let obj: unknown;
+  try { obj = JSON.parse(text); } catch { return {}; }
+  if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return {};
+  const out: Stats = {};
+  for (const [id, v] of Object.entries(obj as Record<string, unknown>)) {
+    if (!id || !v || typeof v !== 'object') continue;
+    const o = v as Record<string, unknown>;
+    out[id] = {
+      box: Math.min(MAX_BOX, Math.floor(sane(o.box, 0))),
+      due: sane(o.due, 0),
+      seen: Math.floor(sane(o.seen, 0)),
+      right: Math.floor(sane(o.right, 0)),
+      wrong: Math.floor(sane(o.wrong, 0)),
+      last: sane(o.last, 0),
+    };
+  }
+  return out;
+}
+
+export function saveStats(stats: Stats): void {
+  if (typeof localStorage === 'undefined') return;
+  localStorage.setItem(KEY, JSON.stringify(stats));
+}
+
+/** 到期且看得到的卡：沒記錄過的算「新卡」，也該出現在今天。 */
+export function dueIds(stats: Stats, ids: string[], now = Date.now()): string[] {
+  return ids.filter((id) => {
+    const s = stats[id];
+    return !s || s.due <= now;
+  });
+}
+
+/**
+ * 作答後的新統計（不修改傳入物件）。
+ * 答對升一箱並按該箱間隔排下次；答錯退回第 0 箱，明天再看。
+ */
+export function grade(stats: Stats, id: string, ok: boolean, now = Date.now()): Stats {
+  const prev = stats[id] ?? emptyStat(now);
+  const box = ok ? Math.min(MAX_BOX, prev.box + 1) : 0;
+  const next: Stat = {
+    box,
+    due: now + INTERVALS[box] * DAY,
+    seen: prev.seen + 1,
+    right: prev.right + (ok ? 1 : 0),
+    wrong: prev.wrong + (ok ? 0 : 1),
+    last: now,
+  };
+  return { ...stats, [id]: next };
+}
+
+/** 以字串算一個穩定種子，讓同一張卡的選項順序每次一樣（測試與重播都靠這個）。 */
+export function seedOf(s: string): number {
+  let h = 2166136261;
+  for (const ch of s) {
+    h ^= ch.codePointAt(0) ?? 0;
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+/** 固定種子的亂數（mulberry32），給選項洗牌用。 */
+export function rng(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/**
+ * 挑干擾項並把正解插進固定位置。
+ * pool 需已去掉正解；不足 n 個就回傳現有數量（寧可少一項，也不重複同一個字串）。
+ */
+export function buildOptions(answer: string, pool: string[], n: number, seed: number): { options: string[]; answer: number } {
+  const uniq = [...new Set(pool.filter((p) => p && p !== answer))];
+  const rand = rng(seed);
+  for (let i = uniq.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [uniq[i], uniq[j]] = [uniq[j], uniq[i]];
+  }
+  const picks = uniq.slice(0, Math.max(0, n - 1));
+  const options = [...picks];
+  const at = Math.floor(rand() * (options.length + 1));
+  options.splice(at, 0, answer);
+  return { options, answer: at };
+}
