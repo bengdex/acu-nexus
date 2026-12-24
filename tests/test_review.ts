@@ -1,4 +1,4 @@
-import { INTERVALS, MAX_BOX, emptyStat, loadStats, saveStats, dueIds, grade, seedOf, rng, buildOptions } from '../site/src/ui/review';
+import { INTERVALS, MAX_BOX, emptyStat, loadStats, saveStats, dueIds, grade, seedOf, rng, buildOptions, weakIds, lastWrongIds } from '../site/src/ui/review';
 
 let pass = 0;
 const fails: string[] = [];
@@ -27,6 +27,8 @@ check('再答對進第 2 箱，間隔 5 天', s.A.box === 2 && s.A.due === t0 + 
 s = grade(s, 'A', false, t0 + 9 * DAY);
 check('答錯回第 0 箱、明天再看', s.A.box === 0 && s.A.due === t0 + 9 * DAY + DAY, s.A);
 check('答錯累計', s.A.wrong === 1 && s.A.right === 2 && s.A.seen === 3, s.A);
+check('答錯記為上次錯誤', s.A.lastOk === false, s.A.lastOk);
+check('答對記為上次正確', grade(s, 'A', true, t0).A.lastOk === true);
 
 // 到頂不再升
 let top = { A: { box: MAX_BOX, due: t0, seen: 9, right: 9, wrong: 0, last: t0 } };
@@ -45,6 +47,18 @@ check('越界箱夾回上限', mixed.A.box === MAX_BOX, mixed.A.box);
 check('非數字 due 歸零', mixed.A.due === 0, mixed.A.due);
 check('負數計數歸零', mixed.A.seen === 0, mixed.A.seen);
 check('壞條目丟掉', !('B' in mixed));
+check('舊資料沒有 lastOk 不算上次錯', loadStats(JSON.stringify({ A: { box: 1, due: 0, seen: 1, right: 1, wrong: 0 } })).A.lastOk === true);
+
+// 未掌握與上次錯誤兩份名單
+let w = grade({}, 'A', false, t0);
+check('答錯後進未掌握', weakIds(w, ['A', 'B']).join() === 'A', weakIds(w, ['A', 'B']));
+check('答錯後進上次錯誤', lastWrongIds(w, ['A', 'B']).join() === 'A');
+w = grade(w, 'A', true, t0 + 1);
+check('答對一次就離開未掌握', weakIds(w, ['A']).length === 0);
+check('答對後不在上次錯誤', lastWrongIds(w, ['A']).length === 0);
+w = grade(w, 'A', false, t0 + 2);
+check('再答錯又回未掌握與上次錯誤', weakIds(w, ['A']).length === 1 && lastWrongIds(w, ['A']).length === 1);
+check('沒記錄的卡不進兩份名單', weakIds({}, ['A']).length === 0 && lastWrongIds({}, ['A']).length === 0);
 
 // 選項：含正解、不重複、數量正確
 const o = buildOptions('合谷', ['曲池', '手三里', '合谷', '內庭', '太衝'], 4, 42);

@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.10.0 (2026-12-24)
+
+- Wrong answers now leave a trail. The panel keeps two lists beside the review section: **未掌握** — cards that have been missed and are still sitting in the first box — and **上次答錯** — cards whose most recent answer was wrong, even if the card has since climbed back up. A card appears in both until it is answered right once, then leaves both.
+- Each list is a row of clickable chips with a count and a 「練這些」 button. A chip jumps to the card: a point flies to the 3D model and opens its card, a formula isolates its points and opens its group. 「練這些」 starts a round from that list alone. Lists longer than twelve chips show the first twelve and a 「還有 N 張」 tail.
+- A round is now ordered rather than merely shuffled: cards missed last time come first, then never-mastered cards, then the rest of what is due; order inside each group is seeded by card id, so reopening the same day gives the same sequence.
+- State gained a `lastOk` flag written on every answer. Records saved before this version have no flag and are migrated as "not wrong last time", so an upgrade does not flood both lists; a card with no record at all appears in neither.
+- Review logic tests grew from 28 to 37 assertions: wrong answer marks last-miss, right answer clears it, legacy records migrate quietly, both lists track a card through wrong → right → wrong, and unrecorded cards stay out of both.
+- Traditional self-check: 682 nodes and 25 nodes inside the review section, 0 simplified leftovers. Lists, buttons and the 「·」 separator in formula labels all render in Traditional Chinese.
+
 ## 1.9.0 (2026-12-24)
 
 - Daily review. A new panel section offers ten questions a day, drawn from the 403 cards the site can already support: each of the 361 acupoints asks which channel it belongs to, and each textbook formula that has main points asks which points it uses. Answers are four choices, one right, three drawn from the same pool (other channels, other formulas), shuffled by a seed derived from the card id so the same card always presents the same way.

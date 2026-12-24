@@ -13,6 +13,8 @@ const DAY = 86400000;
 export interface Stat {
   /** 目前在第幾箱（0 起） */
   box: number;
+  /** 上一次作答是否正確；舊資料沒有這個欄位時視為 true，免得全部被列進「上次答錯」 */
+  lastOk: boolean;
   /** 下次到期時間（毫秒） */
   due: number;
   seen: number;
@@ -25,7 +27,7 @@ export interface Stat {
 export type Stats = Record<string, Stat>;
 
 export function emptyStat(now = Date.now()): Stat {
-  return { box: 0, due: now, seen: 0, right: 0, wrong: 0, last: 0 };
+  return { box: 0, lastOk: true, due: now, seen: 0, right: 0, wrong: 0, last: 0 };
 }
 
 function sane(n: unknown, fallback: number): number {
@@ -45,6 +47,7 @@ export function loadStats(raw?: string | null): Stats {
     const o = v as Record<string, unknown>;
     out[id] = {
       box: Math.min(MAX_BOX, Math.floor(sane(o.box, 0))),
+      lastOk: o.lastOk === false ? false : true,
       due: sane(o.due, 0),
       seen: Math.floor(sane(o.seen, 0)),
       right: Math.floor(sane(o.right, 0)),
@@ -77,6 +80,7 @@ export function grade(stats: Stats, id: string, ok: boolean, now = Date.now()): 
   const box = ok ? Math.min(MAX_BOX, prev.box + 1) : 0;
   const next: Stat = {
     box,
+    lastOk: ok,
     due: now + INTERVALS[box] * DAY,
     seen: prev.seen + 1,
     right: prev.right + (ok ? 1 : 0),
@@ -124,4 +128,20 @@ export function buildOptions(answer: string, pool: string[], n: number, seed: nu
   const at = Math.floor(rand() * (options.length + 1));
   options.splice(at, 0, answer);
   return { options, answer: at };
+}
+
+/**
+ * 未掌握：答錯過、而且還在第 0 箱（還沒答對過一次）。
+ * 一旦答對升到第 1 箱就離開這份名單，回到正常複習節奏。
+ */
+export function weakIds(stats: Stats, ids: string[]): string[] {
+  return ids.filter((id) => {
+    const s = stats[id];
+    return !!s && s.wrong > 0 && s.box === 0;
+  });
+}
+
+/** 上次答錯：最近一次作答是錯的，不論之後排到哪一箱之前都先列著。 */
+export function lastWrongIds(stats: Stats, ids: string[]): string[] {
+  return ids.filter((id) => stats[id]?.lastOk === false);
 }

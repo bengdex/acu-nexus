@@ -17,7 +17,7 @@ import { TEXTBOOK_RX, TEXTBOOK_DISEASES, type TextbookRx } from './rx-textbook';
 import { rxIndexSlices, rxTitle } from './rx-index';
 import { NI_FORMULAS, niCodes, type NiFormula } from './ni-formulas';
 import { splitModify, type ModifyDictEntry } from './rx-modify';
-import { buildOptions, dueIds, grade, loadStats, rng, saveStats, seedOf, type Stats } from './review';
+import { buildOptions, dueIds, grade, lastWrongIds, loadStats, rng, saveStats, seedOf, weakIds, type Stats } from './review';
 import { loadFavs, persistFavs, toggleFav } from './rx-fav';
 import { loadCustomRx, persistCustomRx, mergeCodes, newCustomId, type CustomRx } from './custom-rx';
 import { loadDoc, persistDoc, distMm, newAnnoId, exportJSON, importJSON, appendDoc, mirrorSide, emptyDoc, ANNO_BACKUP_KEY, type AnnoDoc, type AnnoPoint, type AnnoSide, type AnnoEndpoint, type Vec3 } from './annotate';
@@ -453,7 +453,16 @@ export class Explorer {
       `<div class="b-row rv-btns">` +
       `<button type="button" class="btn" data-rv-start data-t="rvStart"></button>` +
       `<button type="button" class="btn" data-rv-export data-t="rvExport"></button></div>` +
-      `<div class="rv-box" data-rv-box hidden></div></section>`;
+      `<div class="rv-box" data-rv-box hidden></div>` +
+      `<div class="rv-lists">` +
+      `<div class="rv-list" data-rv-weak-box hidden><p class="rv-lt"><span data-t="rvWeak"></span>` +
+      `<span class="mk" data-rv-weak-n>0</span>` +
+      `<button type="button" class="btn rv-prac" data-rv-prac="weak" data-t="rvPractice"></button></p>` +
+      `<ul class="rv-chips" data-rv-weak></ul></div>` +
+      `<div class="rv-list" data-rv-last-box hidden><p class="rv-lt"><span data-t="rvLastWrong"></span>` +
+      `<span class="mk" data-rv-last-n>0</span>` +
+      `<button type="button" class="btn rv-prac" data-rv-prac="last" data-t="rvPractice"></button></p>` +
+      `<ul class="rv-chips" data-rv-last></ul></div></div></section>`;
     const navSection = `<section class="psec nav-sec"><h3><span data-t="navTitle"></span><span class="mk" data-part-cur></span></h3>` +
       `<div class="face-row"><button type="button" class="rbtn" data-face="front" aria-pressed="true" data-t="navFront"></button>` +
       `<button type="button" class="rbtn" data-face="back" aria-pressed="false" data-t="navBack"></button>` +
@@ -521,6 +530,10 @@ export class Explorer {
     this.panel.addEventListener('click', (e) => {
       const el = e.target as HTMLElement;
       if (el.closest('[data-rv-start]')) { this.startRv(); return; }
+      const chip = el.closest<HTMLElement>('[data-rv-card]');
+      if (chip) { this.rvJump(chip.dataset.rvCard!); return; }
+      const prac = el.closest<HTMLElement>('[data-rv-prac]');
+      if (prac) { this.startRv(prac.dataset.rvPrac === 'weak' ? 'weak' : 'last'); return; }
       if (el.closest('[data-rv-export]')) { this.exportRv(); return; }
       const ans = el.closest<HTMLElement>('[data-rv-ans]');
       if (ans) { this.answerRv(+ans.dataset.rvAns!); return; }
@@ -1022,12 +1035,53 @@ export class Explorer {
     return { id, prompt: `${zhDisplay(rx.disease, lang)} · ${zhDisplay(rx.pattern, lang)} — ${s.rvQrx}`, options: o.options, answer: o.answer };
   }
 
+  /** 兩份名單：未掌握（答錯過、還在第 0 箱）與上次答錯（最近一次是錯的）。 */
+  private renderRvLists() {
+    const pool = this.rvPool();
+    const pairs: Array<[string, string, string[]]> = [
+      ['[data-rv-weak-box]', '[data-rv-weak-n]', weakIds(this.rvStats, pool)],
+      ['[data-rv-last-box]', '[data-rv-last-n]', lastWrongIds(this.rvStats, pool)],
+    ];
+    for (const [sel, countSel, ids] of pairs) {
+      const wrap = this.panel.querySelector<HTMLElement>(sel);
+      const n = this.panel.querySelector<HTMLElement>(countSel);
+      const ul = wrap?.querySelector<HTMLElement>('.rv-chips');
+      if (!wrap || !n || !ul) continue;
+      wrap.hidden = ids.length === 0;
+      n.textContent = String(ids.length);
+      ul.innerHTML = this.rvChips(ids);
+    }
+  }
+
+  /** 卡片的顯示名：穴位給穴名，針方給「病症·證型」。 */
+  private rvCardLabel(id: string): string {
+    const lang = getLang();
+    if (id.startsWith('p:')) {
+      const p = this.atlas.points.find((x) => x.code === id.slice(2));
+      return p ? zhDisplay(p.name_zh, lang) : id.slice(2);
+    }
+    const r = TEXTBOOK_RX.find((x) => x.id === id.slice(2));
+    return r ? `${zhDisplay(r.disease, lang)}·${zhDisplay(r.pattern, lang)}` : id.slice(2);
+  }
+
+  /** 把一份卡片 id 清單畫成小標籤；超過十二張只畫前十二張，其餘給數字。 */
+  private rvChips(ids: string[]): string {
+    const s = t();
+    const head = ids.slice(0, 12);
+    const rest = ids.length - head.length;
+    return head.map((id) =>
+      `<li><button type="button" class="rv-chip" data-rv-card="${esc(id)}">${esc(this.rvCardLabel(id))}</button></li>`).join('') +
+      (rest > 0 ? `<li class="rv-more">${esc(s.rvMore.replace('{n}', String(rest)))}</li>` : '');
+  }
+
   /** 更新面板上的到期數；答題中則重繪當前那題（語言切換時也走這裡）。 */
   private renderReview() {
     const box = this.panel?.querySelector<HTMLElement>('[data-rv-box]');
     const dueEl = this.panel?.querySelector<HTMLElement>('[data-rv-due]');
     if (!box || !dueEl) return;
-    dueEl.textContent = String(dueIds(this.rvStats, this.rvPool(), Date.now()).length);
+    const pool = this.rvPool();
+    dueEl.textContent = String(dueIds(this.rvStats, pool, Date.now()).length);
+    this.renderRvLists();
     if (this.rvIdx < 0) { box.hidden = true; box.innerHTML = ''; return; }
     this.renderRvQuestion();
   }
@@ -1085,25 +1139,55 @@ export class Explorer {
     this.rvStats = grade(this.rvStats, id, i === q.answer);
     saveStats(this.rvStats);
     this.renderRvQuestion();
+    this.renderRvLists();
+  }
+
+  /**
+   * 一輪內的出題順序：上次答錯的先出，其次是未掌握，最後才是其他到期卡。
+   * 同組內用卡 id 當種子洗牌，同一天重開順序一致。
+   */
+  private rvOrder(ids: string[]): string[] {
+    const pool = this.rvPool();
+    const last = new Set(lastWrongIds(this.rvStats, pool));
+    const weak = new Set(weakIds(this.rvStats, pool));
+    const bucket = (id: string) => (last.has(id) ? 0 : weak.has(id) ? 1 : 2);
+    const rand = rng(seedOf(ids.slice(0, 40).join('|')));
+    const groups: string[][] = [[], [], []];
+    for (const id of ids) groups[bucket(id)].push(id);
+    for (const g of groups) {
+      for (let i = g.length - 1; i > 0; i--) {
+        const j = Math.floor(rand() * (i + 1));
+        [g[i], g[j]] = [g[j], g[i]];
+      }
+    }
+    return [...groups[0], ...groups[1], ...groups[2]];
+  }
+
+  /** 清單上的卡片：穴位跳到 3D 並開卡，針方跳到該方並隔離。 */
+  private rvJump(id: string) {
+    if (id.startsWith('p:')) {
+      const code = id.slice(2);
+      const p = this.atlas.byId.get(`${code}_L`) || this.atlas.byId.get(`${code}_M`) || this.atlas.byId.get(`${code}_R`);
+      if (p) this.select(p, true);
+      return;
+    }
+    this.openRxTab(`tb:${id.slice(2)}`);
   }
 
   /** 開一輪：取到期卡最多十張，順序由卡 id 決定，同一天重開順序一致。 */
-  private startRv() {
+  private startRv(only?: 'weak' | 'last') {
     const s = t();
     const box = this.panel.querySelector<HTMLElement>('[data-rv-box]');
-    const due = dueIds(this.rvStats, this.rvPool(), Date.now());
+    const pool = this.rvPool();
+    const due = only === 'weak' ? weakIds(this.rvStats, pool)
+      : only === 'last' ? lastWrongIds(this.rvStats, pool)
+      : dueIds(this.rvStats, pool, Date.now());
     if (!due.length) {
       this.rvIdx = -1;
       if (box) { box.hidden = false; box.innerHTML = `<p class="rv-q">${esc(s.rvEmpty)}</p>`; }
       return;
     }
-    const rand = rng(seedOf(due.slice(0, 40).join('|')));
-    const deck = [...due];
-    for (let i = deck.length - 1; i > 0; i--) {
-      const j = Math.floor(rand() * (i + 1));
-      [deck[i], deck[j]] = [deck[j], deck[i]];
-    }
-    this.rvDeck = deck.slice(0, 10);
+    this.rvDeck = this.rvOrder(due).slice(0, 10);
     this.rvIdx = 0;
     this.rvPicked = null;
     this.renderRvQuestion();
