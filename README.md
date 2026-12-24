@@ -22,7 +22,7 @@
 <p align="center">
   <a href="LICENSE"><img alt="Data license: CC BY-SA 4.0" src="https://img.shields.io/badge/data-CC%20BY--SA%204.0-2f6f6a"></a>
   <a href="LICENSE-CODE"><img alt="Code license: MIT" src="https://img.shields.io/badge/code-MIT-2f6f6a"></a>
-  <img alt="Version 1.10.0" src="https://img.shields.io/badge/version-1.10.0-555">
+  <img alt="Version 1.11.0" src="https://img.shields.io/badge/version-1.11.0-555">
   <a href="https://doi.org/10.5281/zenodo.24448101"><img alt="DOI: 10.5281/zenodo.24448101" src="https://zenodo.org/badge/DOI/10.5281/zenodo.24448101.svg"></a>
 </p>
 

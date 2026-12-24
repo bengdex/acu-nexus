@@ -101,6 +101,7 @@ const S = {
     rvLastWrong: 'Missed last time',
     rvPractice: 'Practise these',
     rvMore: '{n} more',
+    groupPt: '{n} points',
 
     niTitle: 'Ni Haixia formulas',
     niHint: 'Condensed from the public 《人紀·針灸》 lecture notes: the condition as it was raised in class, the points named, and the section/page. No needling method and no efficacy claim — for lineage revision only.',
@@ -321,6 +322,7 @@ const S = {
     rvLastWrong: '上次答错',
     rvPractice: '练这些',
     rvMore: '还有 {n} 张',
+    groupPt: '{n} 点',
 
     niTitle: '倪师针方',
     niHint: '摘自《人纪·针灸》公开整理稿：课上提出的病症条件、点名的穴、所在节与页。未收进针角度深度，也不作疗效陈述，仅供师承复习。',

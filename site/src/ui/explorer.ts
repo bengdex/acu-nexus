@@ -144,7 +144,9 @@ export class Explorer {
   private annoMode: 'off' | 'point' | 'through' | 'ref' | 'lineage' = 'off'; // 標註模式：關閉／單穴／透針／參考點／門派穴
   /** 雙側：落一個點時自動在鏡像側補一點；正中線與參考點不適用。 */
   private annoBilateral = true;
-  private annoSel: string | null = null; // 正在編輯的單穴 id
+  private annoSel: string | null = null;
+  /** 奇穴整組隔離：只顯示這個教材穴碼的所有落點（八邪、十宣、夾脊…）。 */
+  private annoGroup: string | null = null; // 正在編輯的單穴 id
   /** 刪除門派需二次確認：記錄已按下第一次 × 的門派 id。 */
   private linArmedFor: string | null = null;
   /** 刪除單穴需二次確認：記錄已按下第一次刪除的穴 id。 */
@@ -555,7 +557,8 @@ export class Explorer {
           id: p.id, name: p.name, ...(p.code ? { code: p.code } : {}),
           ...(pointLineages(p).length ? { lineageName: pointLineages(p).map((x) => lineageById(this.annoDoc, x)?.name ?? '').filter(Boolean).join('、') } : {}),
         })),
-      (id) => this.pickAnno(id));
+      (id) => this.pickAnno(id),
+      (code) => this.showExtraGroup(code));
     $('#search-slot').append(this.search.el);
 
     // meridian list
@@ -575,7 +578,11 @@ export class Explorer {
     mlist.addEventListener('pointerleave', () => { this.hoverMer = null; this.refresh(); });
     mlist.addEventListener('focusin', (e) => { const b = (e.target as HTMLElement).closest('button[data-mer]') as HTMLElement | null; this.hoverMer = b?.dataset.mer || null; this.refresh(); });
     mlist.addEventListener('focusout', () => { this.hoverMer = null; this.refresh(); });
-    $('[data-showall]', this.panel).addEventListener('click', () => { this.isolate = null; this.refresh(); });
+    $('[data-showall]', this.panel).addEventListener('click', () => {
+      this.isolate = null;
+      if (this.annoGroup) { this.annoGroup = null; this.renderAnnos(); }
+      this.refresh();
+    });
     $('.nav-sec', this.panel).addEventListener('click', (e) => {
       const t = e.target as HTMLElement;
       const fb = t.closest('button[data-face]') as HTMLElement | null;
@@ -1584,6 +1591,37 @@ export class Explorer {
     this.search?.close();
   }
 
+  /**
+   * 一次顯示一個奇穴組的全部落點：八邪八點、十宣十點、夾脊十七對。
+   * 只留這一組在畫面上，並把整組框進視野；再按「顯示全部」或跳別的穴就解除。
+   */
+  private showExtraGroup(code: string) {
+    const pts = this.annoDoc.points.filter((p) => p.code === code && !p.hidden);
+    if (!pts.length) return;
+    const base = pts[0].name.split(/[·・]/)[0].replace(/[左右]$/, '');
+    this.annoGroup = code;
+    this.annoSel = null;
+    this.renderAnnos();
+    // 取景：左右雙側組只框一側（另一側的點仍亮著），否則整組跨身會退到全身距離
+    const left = pts.filter((p) => p.side === 'L');
+    const scope = left.length ? left : pts;
+    const box = new THREE.Box3();
+    for (const p of scope) box.expandByPoint(new THREE.Vector3(p.pos[0], p.pos[1], p.pos[2]));
+    const size = box.getSize(new THREE.Vector3());
+    const grow = Math.max(0, 200 - Math.max(size.x, size.y, size.z)) / 2;
+    if (grow > 0) box.expandByScalar(grow);
+    // 朝向用這組點在體表上的平均法線：背後（夾脊、腰眼）就自動轉到背面看
+    let nx = 0, ny = 0, nz = 0, n = 0;
+    for (const p of scope) {
+      const no = this.v.body.normalAt(new THREE.Vector3(p.pos[0], p.pos[1], p.pos[2]));
+      if (no) { nx += no.x; ny += no.y; nz += no.z; n++; }
+    }
+    const dir = n ? new THREE.Vector3(nx / n, ny / n, nz / n) : undefined;
+    this.v.focusBox(box, { margin: 1.6, minDist: 380, ...(dir ? { dir } : {}) });
+    this.showAnnoMsg(`${base}（${pts.length}）`);
+    this.search?.close();
+  }
+
   /** 點區域標註：把整塊區域框進畫面（夾脊帶這種長條會退到看得見全帶）。 */
   private focusArea(i: number) {
     const areas = (this.annoDoc.areas ?? []).filter((a) => !a.hidden);
@@ -1644,7 +1682,10 @@ export class Explorer {
     let slot = 0;
     // 面板的門派篩選同時決定 3D 顯隱：不符篩選的點與其透針連線一起收起來。
     const visible = new Set(
-      this.annoDoc.points.filter((p) => !p.hidden && pointMatchesFilter(p, this.annoFilter)).map((p) => p.id),
+      this.annoDoc.points
+        .filter((p) => !p.hidden && pointMatchesFilter(p, this.annoFilter))
+        .filter((p) => !this.annoGroup || p.code === this.annoGroup)
+        .map((p) => p.id),
     );
     this.v.annoMarkers.set(this.annoDoc.points.filter((p) => visible.has(p.id)).map((p) => {
       // 已歸門派者用該門派色（雙側兩點同色）；未歸派沿用 V1 的配對配色。
@@ -2472,6 +2513,8 @@ export class Explorer {
 
   // ------------------------------------------------------------------ selection
   select(p: Point | null, fly = false, animate = true) {
+    // 選任何一顆 361 穴就解除奇穴整組隔離，免得畫面上只剩一組奇穴卻跳到別處
+    if (this.annoGroup) { this.annoGroup = null; this.renderAnnos(); }
     this.sel = p;
     this.rxIdxAll = false;        // 換穴時「見於這些方」回到 3 條
     if (!p) this.nearbyRadius = 0; // 關卡後重置，下次開卡從關閉開始

@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.11.0 (2026-12-24)
+
+- Multi-point extra points are now one search result instead of a scatter of single points. Typing 八邪 lists a single row — **8 點 八邪 EX-UE9** — above the per-point detail; the same holds for 十宣 (10), 四縫 (8), 八風 (8), 二白 (2), 腰痛點 (2), 太陽 and every other paired or grouped point. Clicking that row shows the whole group at once: every member stays lit while the camera frames it, and points sitting on the back (夾脊, 腰眼, 痞根) swing the view around to the back instead of staring at the chest.
+- Framing is taken from one side only for bilateral groups, so 夾脊 shows its 17 pairs along the spine and 八邪 shows the four web points of one hand at close range; the count in the row and in the panel message ("八邪（8）") still reports the full set.
+- Per-point detail is capped at twelve rows once a group row exists, so 夾脊's 46 points no longer push everything else out of the list. 「顯示全部」, picking any of the 361 points, or starting a new search clears the group isolation.
+- The 《針灸學》 extra-point worksheet (39 entries, 40 rows with 金津／玉液 split, five regions, pages 114–122) was checked against the live data: all 40 rows present, 主治 and page identical, 41 groups / 153 points on the site (the extra one is 印堂, kept as its own entry by request). No data change was needed — this version only changes how the groups are reached.
+- Traditional self-check: 597 nodes, 0 simplified leftovers; the new 「N 點」 badge renders 點 in Traditional Chinese.
+
 ## 1.10.0 (2026-12-24)
 
 - Wrong answers now leave a trail. The panel keeps two lists beside the review section: **未掌握** — cards that have been missed and are still sitting in the first box — and **上次答錯** — cards whose most recent answer was wrong, even if the card has since climbed back up. A card appears in both until it is answered right once, then leaves both.

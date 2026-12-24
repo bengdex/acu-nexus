@@ -57,7 +57,8 @@ export class SearchBox {
     private extraRef: () => { id: string; name: string }[] = () => [],
     private onPickRef: (id: string) => void = () => {},
     private extraPt: () => { id: string; name: string; code?: string; lineageName?: string }[] = () => [],
-    private onPickPt: (id: string) => void = () => {}) {
+    private onPickPt: (id: string) => void = () => {},
+    private onPickPtGroup: (code: string) => void = () => {}) {
     this.el = document.createElement('div');
     this.el.className = 'search';
     this.el.innerHTML = `<label class="search-box"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5 5"/></svg>
@@ -73,6 +74,8 @@ export class SearchBox {
     this.input.addEventListener('blur', () => setTimeout(() => this.close(), 120));
     this.list.addEventListener('mousedown', (e) => e.preventDefault());
     this.list.addEventListener('click', (e) => {
+      const grpli = (e.target as HTMLElement).closest('li[data-exgrp]') as HTMLElement | null;
+      if (grpli) { this.onPickPtGroup(grpli.dataset.exgrp!); return; }
       const ptli = (e.target as HTMLElement).closest('li[data-pt]') as HTMLElement | null;
       if (ptli) { this.onPickPt(ptli.dataset.pt!); return; }
       const refli = (e.target as HTMLElement).closest('li[data-ref]') as HTMLElement | null;
@@ -121,10 +124,27 @@ export class SearchBox {
     const ptHits = needle
       ? this.extraPt().filter((x) => fold(foldZh(`${x.name} ${x.code ?? ''} ${x.lineageName ?? ''}`)).includes(needle))
       : [];
+    // 多點穴組：同一教材穴碼在站上有兩個以上落點（八邪八點、十宣十點、夾脊十七對…），
+    // 先把「整組」列成一條，點一條就一次顯示整組；逐點明細排在後面。
+    const grpBase = (nm: string) => nm.split(/[·・]/)[0].replace(/[左右]$/, '');
+    const grpMap = new Map<string, { name: string; n: number }>();
+    for (const x of ptHits) {
+      if (!x.code) continue;
+      const g = grpMap.get(x.code) ?? { name: grpBase(x.name), n: 0 };
+      g.n += 1;
+      grpMap.set(x.code, g);
+    }
+    const grpHits = [...grpMap.entries()].filter(([, g]) => g.n > 1);
+    const grpHtml = grpHits.map(([code, g]) =>
+      `<li class="rx-result pt-result pt-group" role="option" data-exgrp="${esc(code)}">` +
+      `<span class="rx-badge pt-badge">${esc(t().groupPt.replace('{n}', String(g.n)))}</span>` +
+      `<span class="nm">${esc(lang === 'en' ? code : zhDisplay(g.name, lang))}<i class="pt-code">${esc(code)}</i></span></li>`).join('');
     const refHits = this.extraRef()
       .filter((x) => refAll || fold(foldZh(x.name)).includes(foldZh(q)))
       .map((x) => ({ id: x.id, name: x.name }));
-    const ptHtml = ptHits.map((x) =>
+    // 已聚合成組的穴，逐點明細只留前十二筆，避免夾脊四十六點把清單撐爆
+    const ptDetail = grpHits.length ? ptHits.slice(0, 12) : ptHits;
+    const ptHtml = ptDetail.map((x) =>
       `<li class="rx-result pt-result" role="option" data-pt="${x.id}"><span class="rx-badge pt-badge">${esc(t().annoLineageBadge)}</span>` +
       `<span class="nm">${esc(lang === 'en' ? x.name : zhDisplay(x.name, lang))}` +
       `${x.code ? `<i class="pt-code">${esc(x.code)}</i>` : ''}` +
@@ -145,8 +165,8 @@ export class SearchBox {
     }).join('');
     // 輸入的是穴名／穴碼時，穴位結果優先，教材方排在其後；其餘情況方在前
     const parts = hitCode
-      ? [ptHtml, refHtml, rxHtml, codeHtml, tbHtml]
-      : [ptHtml, refHtml, rxHtml, tbHtml, codeHtml];
+      ? [grpHtml, ptHtml, refHtml, rxHtml, codeHtml, tbHtml]
+      : [grpHtml, ptHtml, refHtml, rxHtml, tbHtml, codeHtml];
     const any = this.items.length || rxHits.length || tbHits.length || refHits.length || ptHits.length;
     this.list.innerHTML = any ? parts.join('') : `<li class="empty" role="option" aria-disabled="true">${esc(t().noResults)}</li>`;
     this.list.hidden = false;
