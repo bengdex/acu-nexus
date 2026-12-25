@@ -47,6 +47,8 @@ export interface AnnoPoint {
   lineages?: string[];
   /** 穴組名（如「腕順」）；批量匯入時帶入，供分組瀏覽，不參與 3D 呈現。 */
   grp?: string;
+  /** 教材分區鍵（head_neck／chest_abdomen／back／upper_limb／lower_limb）；內建奇穴才有。 */
+  block?: string;
   /** 主治：自訂穴的常見主治，多條以「；」分隔；正經穴不填，沿用資料集。 */
   ind?: string;
   /** V2：自訂穴代號（非 361 WHO 穴碼，例如 WX1）。正經穴沿用正規穴碼，不填此欄。 */

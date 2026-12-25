@@ -746,3 +746,14 @@ html[data-theme="dark"] .ref-badge { background: #3a332b; color: #cbb89a; }
 }
 .rv-chip:hover, .rv-chip:focus-visible { border-color: var(--ink, #2a2622); color: var(--ink, #2a2622); }
 .rv-more { font-size: 11px; color: var(--muted, #8a8279); align-self: center; }
+
+/* 奇穴分區鈕：頭頸／胸腹／背／上肢／下肢 */
+.blk-row { display: flex; flex-wrap: wrap; gap: 4px; margin: 2px 0 8px; }
+.blk-btn {
+  font: inherit; font-size: 11.5px; padding: 2px 7px; border: 1px solid var(--line, #d9d2c6);
+  border-radius: 4px; background: #fff; color: var(--ink-2, #5b544c); cursor: pointer; display: inline-flex; gap: 4px; align-items: baseline;
+}
+.blk-btn i { font-style: normal; font-size: 10.5px; color: var(--muted, #8a8279); font-family: var(--mono, monospace); }
+.blk-btn:hover, .blk-btn:focus-visible { border-color: var(--ink, #2a2622); color: var(--ink, #2a2622); }
+.blk-btn.on { background: var(--ink, #2a2622); border-color: var(--ink, #2a2622); color: #fff; }
+.blk-btn.on i { color: #d8d2c8; }

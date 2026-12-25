@@ -7,6 +7,7 @@ import { SITE_URL } from '../config';
 import { parseRxHash, rxHashOf, rxUrlOf } from './rx-hash';
 import { Viewer, VIEW_DIR, type View } from '../viewer/viewer';
 import { SearchBox, searchCodes } from './search';
+import { blockOfPart, EXTRA_BLOCKS } from './extra-blocks';
 import { zhDisplay, zhLangAttr, isZh, toHant, foldZh } from './zh';
 import { locationText, boneZh, mmToCun, MM_PER_CUN } from './bone';
 import { nearbyIndices, NEARBY_RADII_CUN } from './nearby';
@@ -146,7 +147,9 @@ export class Explorer {
   private annoBilateral = true;
   private annoSel: string | null = null;
   /** 奇穴整組隔離：只顯示這個教材穴碼的所有落點（八邪、十宣、夾脊…）。 */
-  private annoGroup: string | null = null; // 正在編輯的單穴 id
+  private annoGroup: string | null = null;
+  /** 奇穴分區篩選：null 為全部，否則只顯示該教材分區（頭頸、胸腹、背、上肢、下肢）。 */
+  private annoBlock: string | null = null; // 正在編輯的單穴 id
   /** 刪除門派需二次確認：記錄已按下第一次 × 的門派 id。 */
   private linArmedFor: string | null = null;
   /** 刪除單穴需二次確認：記錄已按下第一次刪除的穴 id。 */
@@ -216,6 +219,7 @@ export class Explorer {
       const now = Date.now();
       let added = 0;
       for (const it of items) {
+        const block = blockOfPart(it.part) ?? '';
         for (const m of it.members) {
           const id = `ep-${it.num}-${m.side}-${m.label}`;
           // 成員名一律帶組名（八邪·第1蹼、夾脊·T5左），搜組名時整組成員一起列出
@@ -224,7 +228,7 @@ export class Explorer {
           this.annoDoc.points.push({
             id, kind: 'point', name: label, side: m.side, pos: m.pos,
             refs: [], note: it.ind, source: `${src}，第 ${it.page} 頁`,
-            hidden: false, origin: 'builtin', grp: it.name,
+            hidden: false, origin: 'builtin', grp: it.name, ...(block ? { block } : {}),
             ...(it.code && it.code !== '教材未列' ? { code: it.code } : {}),
             ind: it.ind, lineages: lin ? [lin.id] : [], createdAt: now, updatedAt: now,
           });
@@ -531,6 +535,15 @@ export class Explorer {
     // 複習：開始、作答、下一題、結束、匯出
     this.panel.addEventListener('click', (e) => {
       const el = e.target as HTMLElement;
+      const blk = el.closest<HTMLElement>('[data-anno-block]');
+      if (blk) {
+        const k = blk.dataset.annoBlock || null;
+        this.annoBlock = this.annoBlock === k ? null : k;
+        this.annoGroup = null; this.annoSel = null;
+        this.renderAnnos();
+        if (this.annoBlock) this.frameExtraBlock(this.annoBlock); // 切到某區就把它框進視野
+        return;
+      }
       if (el.closest('[data-rv-start]')) { this.startRv(); return; }
       const chip = el.closest<HTMLElement>('[data-rv-card]');
       if (chip) { this.rvJump(chip.dataset.rvCard!); return; }
@@ -580,7 +593,7 @@ export class Explorer {
     mlist.addEventListener('focusout', () => { this.hoverMer = null; this.refresh(); });
     $('[data-showall]', this.panel).addEventListener('click', () => {
       this.isolate = null;
-      if (this.annoGroup) { this.annoGroup = null; this.renderAnnos(); }
+      if (this.annoGroup || this.annoBlock) { this.annoGroup = null; this.annoBlock = null; this.renderAnnos(); }
       this.refresh();
     });
     $('.nav-sec', this.panel).addEventListener('click', (e) => {
@@ -1604,13 +1617,27 @@ export class Explorer {
     this.renderAnnos();
     // 取景：左右雙側組只框一側（另一側的點仍亮著），否則整組跨身會退到全身距離
     const left = pts.filter((p) => p.side === 'L');
-    const scope = left.length ? left : pts;
+    this.framePoints(left.length ? left : pts);
+    this.showAnnoMsg(`${base}（${pts.length}）`);
+    this.search?.close();
+  }
+
+  /** 把某個教材分區的奇穴整體框進視野；左右雙側只框一側，背面自動轉背面。 */
+  private frameExtraBlock(block: string) {
+    const pts = this.annoDoc.points.filter((p) => p.block === block && !p.hidden);
+    if (!pts.length) return;
+    const left = pts.filter((p) => p.side === 'L');
+    this.framePoints(left.length ? left : pts);
+  }
+
+  /** 共用取景：包圍盒取景＋用點的平均法線決定從哪一面看。 */
+  private framePoints(scope: { pos: [number, number, number] }[]) {
+    if (!scope.length) return;
     const box = new THREE.Box3();
     for (const p of scope) box.expandByPoint(new THREE.Vector3(p.pos[0], p.pos[1], p.pos[2]));
     const size = box.getSize(new THREE.Vector3());
     const grow = Math.max(0, 200 - Math.max(size.x, size.y, size.z)) / 2;
     if (grow > 0) box.expandByScalar(grow);
-    // 朝向用這組點在體表上的平均法線：背後（夾脊、腰眼）就自動轉到背面看
     let nx = 0, ny = 0, nz = 0, n = 0;
     for (const p of scope) {
       const no = this.v.body.normalAt(new THREE.Vector3(p.pos[0], p.pos[1], p.pos[2]));
@@ -1618,8 +1645,6 @@ export class Explorer {
     }
     const dir = n ? new THREE.Vector3(nx / n, ny / n, nz / n) : undefined;
     this.v.focusBox(box, { margin: 1.6, minDist: 380, ...(dir ? { dir } : {}) });
-    this.showAnnoMsg(`${base}（${pts.length}）`);
-    this.search?.close();
   }
 
   /** 點區域標註：把整塊區域框進畫面（夾脊帶這種長條會退到看得見全帶）。 */
@@ -1685,6 +1710,7 @@ export class Explorer {
       this.annoDoc.points
         .filter((p) => !p.hidden && pointMatchesFilter(p, this.annoFilter))
         .filter((p) => !this.annoGroup || p.code === this.annoGroup)
+        .filter((p) => !this.annoBlock || p.block === this.annoBlock)
         .map((p) => p.id),
     );
     this.v.annoMarkers.set(this.annoDoc.points.filter((p) => visible.has(p.id)).map((p) => {
@@ -1757,7 +1783,26 @@ export class Explorer {
       this.annoDoc.lineages.map((l) => opt(l.id, l.name, countPointsInLineage(this.annoDoc.points, l.id))).join('') +
       `</select>`;
 
-    const visible = filterPoints(this.annoDoc, this.annoFilter);
+    // 分區鈕與門派篩選可疊加：先看門派，再看教材分區
+    const blockPts = this.annoDoc.points.filter((p) => !!p.block);
+    const blockBtns = blockPts.length
+      ? (() => {
+        const labelOf: Record<string, string> = {
+          head_neck: s.blockHeadNeck, chest_abdomen: s.blockChestAbdomen,
+          back: s.blockBack, upper_limb: s.blockUpperLimb, lower_limb: s.blockLowerLimb,
+        };
+        const order: Array<[string | null, string]> = [
+          [null, s.blockAll], ...EXTRA_BLOCKS.map((b) => [b, labelOf[b]] as [string, string]),
+        ];
+        const nOf = (k: string | null) => (k ? blockPts.filter((p) => p.block === k).length : blockPts.length);
+        return `<div class="anno-lbl">${esc(s.blockTitle)}</div><div class="blk-row">` +
+          order.map(([k, label]) =>
+            `<button type="button" class="blk-btn${this.annoBlock === k ? ' on' : ''}" data-anno-block="${k ?? ''}" ` +
+            `aria-pressed="${this.annoBlock === k}">${esc(label)}<i>${nOf(k)}</i></button>`).join('') + '</div>';
+      })()
+      : '';
+    const visible = filterPoints(this.annoDoc, this.annoFilter)
+      .filter((p) => !this.annoBlock || p.block === this.annoBlock);
     const ptRows = visible.length
       ? visible.map((p) => row(p.id, p.tag === 'ref' ? `${s.annoModeRef}-${p.name}` : p.name, p.pairId ? `${p.side}+${mirrorSide(p.side)}` : p.side)).join('')
       : `<li class="anno-empty">${esc(this.annoDoc.points.length ? s.annoFilterEmpty : s.annoEmpty)}</li>`;
@@ -1862,6 +1907,7 @@ export class Explorer {
       `<button type="button" class="btn" data-lin-add>${esc(s.annoLineageAdd)}</button></div></div>`;
 
     body.innerHTML = `<datalist id="anno-ep-dl">${dl}</datalist>` +
+      blockBtns +
       linBlock +
       filterSel +
       `<p class="anno-legend"><span class="lg-disc"></span>${esc(s.annoLegendDisc)}` +
@@ -1936,6 +1982,7 @@ export class Explorer {
       else if (el.matches('[data-lin-name]')) this.renameLineageById(el.dataset.linName ?? '', el.value);
       else if (el.matches('[data-lin-color]')) this.recolorLineage(el.dataset.linColor ?? '', el.value);
       else if (el.matches('[data-lin-filter]')) { this.annoFilter = el.value as LineageFilter; this.renderAnnos(); }
+
       else if (el.matches('[data-anno-kind]') && this.annoMode !== 'off') this.startAnno(el.value as 'point' | 'through' | 'ref' | 'lineage');
     });
   }

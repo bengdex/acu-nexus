@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.12.0 (2026-12-24)
+
+- The annotation panel now opens the extra points by region, in the textbook's own five blocks: 頭頸 27 points, 胸腹 4, 背 56, 上肢 46, 下肢 20 — 153 in all, counted next to each button. One tap keeps only that region on the model *and* in the single-point list, and frames it; the view swings to the back for 背 and stays put when you return to 全部. Tapping the active region again clears it, as does 「顯示全部」.
+- The mapping lives in `site/src/ui/extra-blocks.ts` (細部位 → 五區), shared by the panel, the 3D visibility filter and the tests, so a new part in the data file can never silently land in the wrong block: an unknown part maps to null and the point simply stays out of every region.
+- Region and lineage filters stack: pick 奇穴 then 下肢 and you get the 20 lower-limb points; the group isolation from 1.11.0 (八邪's eight points) still works inside a region.
+- Tests: new `tests/test_extra_blocks.ts`, 26 assertions — block order, every part mapped, no part mapping outside the five blocks, all 41 items assigned, per-block counts 14/2/7/11/7 by entry (27/4/56/46/20 by point), and the awkward entries (夾承漿, 三角灸, 肩前, 印堂) landing where the textbook puts them. 20 test files.
+- Traditional self-check: 609 nodes whole page, 237 nodes in the panel, 0 simplified leftovers — the region buttons, the counts and the 奇穴分區 label all render in Traditional Chinese.
+
 ## 1.11.0 (2026-12-24)
 
 - Multi-point extra points are now one search result instead of a scatter of single points. Typing 八邪 lists a single row — **8 點 八邪 EX-UE9** — above the per-point detail; the same holds for 十宣 (10), 四縫 (8), 八風 (8), 二白 (2), 腰痛點 (2), 太陽 and every other paired or grouped point. Clicking that row shows the whole group at once: every member stays lit while the camera frames it, and points sitting on the back (夾脊, 腰眼, 痞根) swing the view around to the back instead of staring at the chest.
