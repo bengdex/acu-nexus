@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.13.0 (2026-12-25)
+
+- A **private formula section** for formulas the user dictates himself, kept off the public site by construction rather than by discipline. The data lives in `site/private/tcm-rx.local.ts`, a directory excluded from version control; the app reaches it only through the `virtual:private-rx` module that `site/vite.config.ts` fills in when that file exists. A public build — CI, GitHub Pages, any fresh clone — resolves the module to an empty list, and the whole section is not generated: no empty section, no dead row, no name in the HTML.
+- So the site ships the *mechanism* and none of the *content*. A local build (`npm run build` on a machine that has the private file) has the section; the deployed site never does. Deleting the file is the off switch, and it needs no code change.
+- The section opens with a row per formula; tapping one isolates the point, draws a through-needle and an entry-region patch on the model, and shows a formula card: main point, needle direction, entry region, side rule, a note, and the source line.
+- The card states only what was dictated — where to enter, which way to push, which side. It says in as many words that depth, retention time and outcome were **not** recorded, so nothing is filled in on the user's behalf.
+- The side rule is a switch, not a sentence: two buttons rebuild the overlay on the other foot, with one side as the default.
+- The entry region is a twelve-sided patch 22 mm across, lifted 2.5 mm above the skin at the point — a region, not a new point, so no code is invented for it. The needle is a two-segment line lifted clear of the concave border of the foot (a straight line would have run under the skin and been invisible), tapering to an arrowhead at the far end. `anno-links` learned `via` (polyline via-points) and a per-link radius for this.
+- Leaving is symmetrical: picking any of the 361 points, another formula or 「顯示全部」 clears the overlay and restores the 153 extra-point markers.
+- Tests: new `tests/test_tcm_rx.ts` — the test build uses a stub for the virtual module, so the suite asserts the public list is **empty** (a private formula leaking into a public build fails CI), that an unknown id resolves to nothing, and, when a private file is present on the machine, that its fields are complete and declare depth/outcome unrecorded. 21 test files.
+- Traditional self-check: 629 nodes whole page with the private build, 0 simplified leftovers; the public build has no section to check.
+
 ## 1.12.0 (2026-12-24)
 
 - The annotation panel now opens the extra points by region, in the textbook's own five blocks: 頭頸 27 points, 胸腹 4, 背 56, 上肢 46, 下肢 20 — 153 in all, counted next to each button. One tap keeps only that region on the model *and* in the single-point list, and frames it; the view swings to the back for 背 and stays put when you return to 全部. Tapping the active region again clears it, as does 「顯示全部」.

@@ -757,3 +757,13 @@ html[data-theme="dark"] .ref-badge { background: #3a332b; color: #cbb89a; }
 .blk-btn:hover, .blk-btn:focus-visible { border-color: var(--ink, #2a2622); color: var(--ink, #2a2622); }
 .blk-btn.on { background: var(--ink, #2a2622); border-color: var(--ink, #2a2622); color: #fff; }
 .blk-btn.on i { color: #d8d2c8; }
+
+/* 新中醫針方：方卡與側別鈕 */
+.tcm-card { border: 1px solid var(--line, #d9d2c6); border-radius: 5px; padding: 8px; margin-top: 6px; display: grid; gap: 5px; }
+.tcm-card[hidden] { display: none; }
+.tcm-head { display: flex; align-items: baseline; gap: 6px; }
+.tcm-head b { font-size: 13.5px; }
+.tcm-head .mk { font-size: 10.5px; color: var(--muted, #8a8279); border: 1px solid var(--line, #d9d2c6); border-radius: 3px; padding: 0 4px; }
+.tcm-line { margin: 0; font-size: 11.5px; line-height: 1.6; color: var(--ink-2, #5b544c); display: flex; flex-wrap: wrap; gap: 4px; align-items: baseline; }
+.tcm-k { font-size: 10.5px; color: var(--muted, #8a8279); min-width: 4.5em; }
+.tcm-src { font-size: 10.5px; color: var(--muted, #8a8279); }

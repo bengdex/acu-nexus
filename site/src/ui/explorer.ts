@@ -8,6 +8,7 @@ import { parseRxHash, rxHashOf, rxUrlOf } from './rx-hash';
 import { Viewer, VIEW_DIR, type View } from '../viewer/viewer';
 import { SearchBox, searchCodes } from './search';
 import { blockOfPart, EXTRA_BLOCKS } from './extra-blocks';
+import { TCM_RX, tcmRxById, type TcmRx } from './tcm-rx';
 import { zhDisplay, zhLangAttr, isZh, toHant, foldZh } from './zh';
 import { locationText, boneZh, mmToCun, MM_PER_CUN } from './bone';
 import { nearbyIndices, NEARBY_RADII_CUN } from './nearby';
@@ -149,7 +150,10 @@ export class Explorer {
   /** 奇穴整組隔離：只顯示這個教材穴碼的所有落點（八邪、十宣、夾脊…）。 */
   private annoGroup: string | null = null;
   /** 奇穴分區篩選：null 為全部，否則只顯示該教材分區（頭頸、胸腹、背、上肢、下肢）。 */
-  private annoBlock: string | null = null; // 正在編輯的單穴 id
+  private annoBlock: string | null = null;
+  /** 新中醫針方：目前打開的方與男方／女方側別（男左女右）。 */
+  private tcmId: string | null = null;
+  private tcmSide: 'L' | 'R' = 'L'; // 正在編輯的單穴 id
   /** 刪除門派需二次確認：記錄已按下第一次 × 的門派 id。 */
   private linArmedFor: string | null = null;
   /** 刪除單穴需二次確認：記錄已按下第一次刪除的穴 id。 */
@@ -451,6 +455,15 @@ export class Explorer {
       `<input class="rx-q" type="search" data-q="ni" autocomplete="off">` +
       `<p class="anno-hint" data-t="niHint"></p>` +
       `<ul class="grp-list ni-list">${niRows}</ul></section>`;
+    // 新中醫針方：站主口述的私版方，一條一列，點了隔離取穴並畫透針
+    // 私有針方不上公開站：沒有資料就整節不生成，免得留一個空殼引人去點
+    const tcmSection = TCM_RX.length === 0 ? '' : `<section class="psec tcm-sec"><h3><span data-t="tcmTitle"></span>` +
+      `<span class="mk">${TCM_RX.length}</span></h3>` +
+      `<p class="anno-hint" data-t="tcmHint"></p>` +
+      `<ul class="grp-list tcm-list">${TCM_RX.map((r) =>
+        `<li class="grp-row"><button type="button" class="grp-btn" data-grp="tcm:${esc(r.id)}" data-tcm="${esc(r.id)}">` +
+        `<span>${esc(r.name)}</span><span class="mk">${esc(r.school)}</span></button></li>`).join('')}</ul>` +
+      `<div class="tcm-card" data-tcm-card hidden></div></section>`;
     // 人工標註：V1-2 先做「點表面落一個標記」的最小閉環，清單與編輯留到下一段
     // 複習：每日十題，箱式間隔排程（1/3/5/7/14/28 天），統計存本機
     const reviewSection = `<section class="psec review-sec"><h3><span data-t="rvTitle"></span>` +
@@ -497,6 +510,7 @@ export class Explorer {
         ${rxSection}
         ${tbSection}
         ${niSection}
+        ${tcmSection}
         ${customSection}
         ${reviewSection}
         ${groupSection}
@@ -535,6 +549,10 @@ export class Explorer {
     // 複習：開始、作答、下一題、結束、匯出
     this.panel.addEventListener('click', (e) => {
       const el = e.target as HTMLElement;
+      const tcmRow = el.closest<HTMLElement>('[data-tcm]');
+      if (tcmRow) { this.selectTcmRx(tcmRow.dataset.tcm!); return; }
+      const tcmSide = el.closest<HTMLElement>('[data-tcm-side]');
+      if (tcmSide && this.tcmId) { this.selectTcmRx(this.tcmId, tcmSide.dataset.tcmSide as 'L' | 'R'); return; }
       const blk = el.closest<HTMLElement>('[data-anno-block]');
       if (blk) {
         const k = blk.dataset.annoBlock || null;
@@ -837,6 +855,7 @@ export class Explorer {
   }
 
   private relang() {
+    this.renderTcmCard();
     const lang: Lang = getLang();
     // 星號按鈕文案隨收藏狀態（data-t 先對齊，relabel 才會填對字）
     this.panel.querySelectorAll<HTMLElement>('[data-fav-rx]').forEach((e) => {
@@ -1183,6 +1202,130 @@ export class Explorer {
     return [...groups[0], ...groups[1], ...groups[2]];
   }
 
+  /**
+   * 新中醫針方在 3D 上的疊層：進針點、腳跟終點、一支透針、起針區小圈。
+   * 只借標注層的三個容器畫，不寫進 annoDoc，所以不會污染使用者的標註存檔。
+   */
+  private tcmOverlay() {
+    const r = this.tcmId ? tcmRxById(this.tcmId) : undefined;
+    if (!r) return null;
+    const main = this.atlas.byId.get(`${r.main[0]}_${this.tcmSide}`) ?? this.atlas.byId.get(`${r.main[0]}_L`);
+    if (!main) return null;
+    const ink = new THREE.Color('#8a3b2b');
+    const pos = main.pos as [number, number, number];
+    const markers: { pos: [number, number, number]; color: THREE.Color; ring?: boolean; size?: number }[] =
+      [{ pos, color: ink, ring: true, size: 1.3 }];
+    const links: { a: [number, number, number]; b: [number, number, number]; via?: [number, number, number][]; radius?: number }[] = [];
+    const heel = this.tcmHeel(r);
+    if (heel) {
+      markers.push({ pos: heel, color: ink, ring: true, size: 1.15 });
+      // 足內側是凹面，直線會整支埋在皮下看不到；沿法線抬起、中段再加抬，畫成貼著足弓走的折線
+      const n0 = this.v.body.normalAt(new THREE.Vector3(pos[0], pos[1], pos[2]));
+      const n1 = this.v.body.normalAt(new THREE.Vector3(heel[0], heel[1], heel[2]));
+      const lift = (q: [number, number, number], n: THREE.Vector3 | null, mm: number): [number, number, number] =>
+        n ? [q[0] + n.x * mm, q[1] + n.y * mm, q[2] + n.z * mm] : q;
+      const a = lift(pos, n0, 6);
+      const b = lift(heel, n1, 6);
+      const mid: [number, number, number] = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
+      const nm = this.v.body.normalAt(new THREE.Vector3(mid[0], mid[1], mid[2]));
+      links.push({ a, b, via: [lift(mid, nm, 14)], radius: 2.2 });
+    }
+    const areas: { shape: 'polygon'; pts: [number, number, number][]; color?: string; opacity?: number }[] = [];
+    const rr = r.through?.areaRadius ?? 0;
+    if (rr > 0) {
+      const n = this.v.body.normalAt(new THREE.Vector3(pos[0], pos[1], pos[2]));
+      if (n) {
+        // 以穴位為心、在切平面上畫十二邊形，再沿法線抬 2.5 mm 貼皮
+        const seed = Math.abs(n.y) > 0.9 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0);
+        const t1 = new THREE.Vector3().crossVectors(n, seed).normalize();
+        const t2 = new THREE.Vector3().crossVectors(n, t1).normalize();
+        const ring: [number, number, number][] = [];
+        for (let i = 0; i < 12; i++) {
+          const a = (i / 12) * Math.PI * 2;
+          const cx = pos[0] + (t1.x * Math.cos(a) + t2.x * Math.sin(a)) * rr + n.x * 2.5;
+          const cy = pos[1] + (t1.y * Math.cos(a) + t2.y * Math.sin(a)) * rr + n.y * 2.5;
+          const cz = pos[2] + (t1.z * Math.cos(a) + t2.z * Math.sin(a)) * rr + n.z * 2.5;
+          ring.push([cx, cy, cz]);
+        }
+        areas.push({ shape: 'polygon', pts: ring, color: '#8a3b2b', opacity: 0.22 });
+      }
+    }
+    return { markers, links, areas };
+  }
+
+  /** 打開一條新中醫針方：隔離取穴、畫透針與起針區，並在面板顯示方卡。 */
+  private selectTcmRx(id: string, side?: 'L' | 'R') {
+    const r = tcmRxById(id);
+    if (!r) return;
+    this.tcmId = id;
+    this.tcmSide = side ?? 'L';   // 男左女右：預設男方取左，卡片上可切
+    this.isolate = null;
+    this.annoGroup = null;
+    this.annoBlock = null;
+    // 群組鍵沿用針方的隔離機制，讓「只亮這一方」與清單列狀態一致
+    this.groupSel = `tcm:${id}`;
+    this.renderTcmCard();
+    this.renderAnnos();      // 重畫標注層：只放這一方的透針、終點與起針區
+    this.refresh();          // 重算 361 穴（隔離到主穴）
+    this.frameTcmRx(r);
+  }
+
+  /** 方卡：名稱、取穴、透針、起針區、男左女右切換、說明與來源。 */
+  private renderTcmCard() {
+    const box = this.panel.querySelector<HTMLElement>('[data-tcm-card]');
+    if (!box) return;
+    const r = this.tcmId ? tcmRxById(this.tcmId) : undefined;
+    if (!r) { box.hidden = true; box.innerHTML = ''; return; }
+    const s = t();
+    const lang = getLang();
+    const pts = r.main.map((c) => this.atlas.byId.get(`${c}_${this.tcmSide}`) || this.atlas.byId.get(`${c}_L`))
+      .filter((p): p is NonNullable<typeof p> => !!p);
+    const chips = pts.map((p) => `<button type="button" class="rv-chip" data-mod-code="${esc(p.code)}">` +
+      `${esc(zhDisplay(p.name_zh, lang))}<i class="pt-code">${esc(p.code)}</i></button>`).join('');
+    box.hidden = false;
+    box.innerHTML =
+      `<div class="tcm-head"><b>${esc(r.name)}</b><span class="mk">${esc(r.school)}</span></div>` +
+      `<p class="tcm-line"><span class="tcm-k">${esc(s.rxTbMain)}</span>${chips}</p>` +
+      `<p class="tcm-line"><span class="tcm-k">${esc(s.tcmThrough)}</span>${esc(r.needle)}</p>` +
+      `<p class="tcm-line"><span class="tcm-k">${esc(s.tcmArea)}</span>${esc(r.area)}</p>` +
+      `<p class="tcm-line"><span class="tcm-k">${esc(s.tcmSide)}</span>` +
+      `<button type="button" class="blk-btn${this.tcmSide === 'L' ? ' on' : ''}" data-tcm-side="L">${esc(s.tcmMale)}</button>` +
+      `<button type="button" class="blk-btn${this.tcmSide === 'R' ? ' on' : ''}" data-tcm-side="R">${esc(s.tcmFemale)}</button></p>` +
+      `<p class="anno-hint">${esc(r.note)}</p>` +
+      `<p class="anno-hint tcm-src">${esc(r.source)}</p>`;
+  }
+
+  /** 取景：連同透針終點一起框，讓整支針入鏡。 */
+  private frameTcmRx(r: TcmRx) {
+    const pts: { pos: [number, number, number] }[] = [];
+    for (const c of r.main) {
+      const p = this.atlas.byId.get(`${c}_${this.tcmSide}`) || this.atlas.byId.get(`${c}_M`) || this.atlas.byId.get(`${c}_L`);
+      if (p) pts.push({ pos: [p.pos[0], p.pos[1], p.pos[2]] });
+    }
+    const heel = this.tcmHeel(r);
+    if (heel) pts.push({ pos: heel });
+    // 一支針要看得懂：視幅至少一隻足的大小，退遠一點，別貼在皮膚上
+    this.framePoints(pts, { margin: 2.2, minDist: 620, minSpan: 240, dirOf: 0 });
+  }
+
+  /**
+   * 透針終點：同側腳後跟。
+   * 取崑崙（BL60，跟腱外側）與太溪（KI3，跟腱內側前方）的中點，往後（離開足底方向）推 4 mm，
+   * 落在跟腱正中；模型沒有單獨的「腳跟」標記，只能用兩個既有穴夾出來。
+   */
+  private tcmHeel(r: TcmRx): [number, number, number] | null {
+    if (r.through?.to !== 'heel') return null;
+    const a = this.atlas.byId.get(`BL60_${this.tcmSide}`);
+    const b = this.atlas.byId.get(`KI3_${this.tcmSide}`);
+    if (!a || !b) return null;
+    const x = (a.pos[0] + b.pos[0]) / 2;
+    const y = (a.pos[1] + b.pos[1]) / 2;
+    const z = (a.pos[2] + b.pos[2]) / 2;
+    const n = this.v.body.normalAt(new THREE.Vector3(x, y, z));
+    const push = 4;
+    return n ? [x + n.x * push, y + n.y * push, z + n.z * push] : [x, y, z];
+  }
+
   /** 清單上的卡片：穴位跳到 3D 並開卡，針方跳到該方並隔離。 */
   private rvJump(id: string) {
     if (id.startsWith('p:')) {
@@ -1354,6 +1497,10 @@ export class Explorer {
     if (sel.startsWith('tb:')) {
       const r = TEXTBOOK_RX.find((x) => x.id === sel.slice(3));
       return r ? [...r.main, ...r.adjunct] : [];
+    }
+    if (sel.startsWith('tcm:')) {
+      const r = tcmRxById(sel.slice(4));
+      return r ? r.main : [];
     }
     if (sel.startsWith('ni:')) {
       const r = NI_FORMULAS.find((x) => `ni:${x.id}` === sel);
@@ -1631,20 +1778,23 @@ export class Explorer {
   }
 
   /** 共用取景：包圍盒取景＋用點的平均法線決定從哪一面看。 */
-  private framePoints(scope: { pos: [number, number, number] }[]) {
+  private framePoints(scope: { pos: [number, number, number] }[], opts: { margin?: number; minDist?: number; minSpan?: number; dirOf?: number } = {}) {
     if (!scope.length) return;
     const box = new THREE.Box3();
     for (const p of scope) box.expandByPoint(new THREE.Vector3(p.pos[0], p.pos[1], p.pos[2]));
     const size = box.getSize(new THREE.Vector3());
-    const grow = Math.max(0, 200 - Math.max(size.x, size.y, size.z)) / 2;
+    const grow = Math.max(0, (opts.minSpan ?? 200) - Math.max(size.x, size.y, size.z)) / 2;
     if (grow > 0) box.expandByScalar(grow);
     let nx = 0, ny = 0, nz = 0, n = 0;
-    for (const p of scope) {
+    // dirOf 有值就只認那一點的法線：針方的起點在足內側，由它決定從哪一面看，
+    // 腳跟的法線朝後，混進來會把鏡頭拉到腳後面去，只看得到足跟。
+    const src = opts.dirOf === undefined ? scope : [scope[Math.min(opts.dirOf, scope.length - 1)]];
+    for (const p of src) {
       const no = this.v.body.normalAt(new THREE.Vector3(p.pos[0], p.pos[1], p.pos[2]));
       if (no) { nx += no.x; ny += no.y; nz += no.z; n++; }
     }
     const dir = n ? new THREE.Vector3(nx / n, ny / n, nz / n) : undefined;
-    this.v.focusBox(box, { margin: 1.6, minDist: 380, ...(dir ? { dir } : {}) });
+    this.v.focusBox(box, { margin: opts.margin ?? 1.6, minDist: opts.minDist ?? 380, ...(dir ? { dir } : {}) });
   }
 
   /** 點區域標註：把整塊區域框進畫面（夾脊帶這種長條會退到看得見全帶）。 */
@@ -1703,6 +1853,15 @@ export class Explorer {
   }
 
   private syncAnnoScene() {
+    // 新中醫針方：畫面上只留這一方（進針點、腳跟、透針線、起針區），不混奇穴與自建標註
+    if (this.tcmId) {
+      const ov = this.tcmOverlay();
+      this.v.annoMarkers.set(ov ? ov.markers : []);
+      this.v.annoLinks.set(ov ? ov.links : []);
+      this.v.annoAreas.set(ov ? ov.areas : []);
+      this.v.requestRender();
+      return;
+    }
     const colorByKey = new Map<string, THREE.Color>();
     let slot = 0;
     // 面板的門派篩選同時決定 3D 顯隱：不符篩選的點與其透針連線一起收起來。
@@ -2431,6 +2590,8 @@ export class Explorer {
 
   // ------------------------------------------------------------------ state -> scene
   refresh() {
+    // 換到別的方或選了單穴時，新中醫方的透針疊層自動收起
+    if (this.tcmId && this.groupSel !== `tcm:${this.tcmId}`) { this.tcmId = null; this.tcmSide = 'L'; this.renderAnnos(); }
     const pts = this.atlas.points, P = this.v.points, dim = this.v.dimColor;
     const c = new THREE.Color();
     // 鄰近模式：只留選取點與同側＋中線的鄰近點，其餘穴位與經脈全部隱藏
@@ -2439,7 +2600,8 @@ export class Explorer {
     const groupOn = this.groupSel !== null;
     // 針方／自訂組合隔離時把標註層（奇穴 153 點、自建點、區域）一起收起來，
     // 否則「只亮這一方」會被滿身紫圈蓋掉；解除選擇即恢復。
-    const hideAnno = !!this.groupSel && /^(tb:|tbmod:|ni(-sec)?:|rx:|custom:)/.test(this.groupSel);
+    // 新中醫針方例外：標注層要留著畫透針，內容由 syncAnnoScene 只放這一方
+    const hideAnno = !!this.groupSel && /^(tb:|tbmod:|ni(-sec)?:|rx:|custom:)/.test(this.groupSel) && !this.tcmId;
     this.v.annoMarkers.mesh.visible = !hideAnno;
     this.v.annoAreas.group.visible = !hideAnno;
     this.v.annoLinks.group.visible = !hideAnno;
@@ -2562,6 +2724,12 @@ export class Explorer {
   select(p: Point | null, fly = false, animate = true) {
     // 選任何一顆 361 穴就解除奇穴整組隔離，免得畫面上只剩一組奇穴卻跳到別處
     if (this.annoGroup) { this.annoGroup = null; this.renderAnnos(); }
+    // 也一併退出新中醫針方，否則透針疊層會一直壓在畫面上
+    if (this.tcmId) {
+      this.tcmId = null; this.tcmSide = 'L';
+      if (this.groupSel?.startsWith('tcm:')) this.groupSel = null;
+      this.renderAnnos();
+    }
     this.sel = p;
     this.rxIdxAll = false;        // 換穴時「見於這些方」回到 3 條
     if (!p) this.nearbyRadius = 0; // 關卡後重置，下次開卡從關閉開始

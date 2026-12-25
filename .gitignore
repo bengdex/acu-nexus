@@ -1,3 +1,6 @@
+# 私有針方（本機專用，不進版控）
+site/private/*.ts
+
 # site build
 site/node_modules/
 site/dist/

@@ -32,6 +32,7 @@ for (const f of files) {
     outfile: out,
     logLevel: 'silent',
     define: { 'import.meta.env.BASE_URL': '"/"' },
+    alias: { 'virtual:private-rx': join(here, 'stubs/virtual-private-rx.ts') },
   });
   console.log(`\n── ${f}`);
   const r = spawnSync(process.execPath, [out], { stdio: 'inherit' });

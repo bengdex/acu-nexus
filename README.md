@@ -8,7 +8,7 @@
   新中医团队 (New TCM) · 2026
 </p>
 
-> **Note** — ACU Nexus is a derivative front end of the Acu361 project (<https://github.com/elwyn921/acu361>), which supplies the dataset and anatomical model unchanged; the dataset keeps its original name, Acu361. On top of it ACU Nexus adds a three-language interface (English, Simplified and Traditional Chinese) with search, region-based navigation (pick a body part, jump to five random points in it, front/back views, one-click re-centre), the eleven specific-point groupings, prescriptions, nearby points and the 27 proportional bone measurements, plus manual annotation (single point, through-needle, reference point, bilateral mirroring) with JSON export and import (append or overwrite), lineage tagging and filtering, table-based batch import that creates a lineage, its point groups and points in one paste, and a daily review of ten four-choice questions scheduled on 1/3/5/7/14/28-day boxes, exportable as Anki-ready TSV.
+> **Note** — ACU Nexus is a derivative front end of the Acu361 project (<https://github.com/elwyn921/acu361>), which supplies the dataset and anatomical model unchanged; the dataset keeps its original name, Acu361. On top of it ACU Nexus adds a three-language interface (English, Simplified and Traditional Chinese) with search, region-based navigation (pick a body part, jump to five random points in it, front/back views, one-click re-centre), the eleven specific-point groupings, prescriptions, nearby points and the 27 proportional bone measurements, plus manual annotation (single point, through-needle, reference point, bilateral mirroring) with JSON export and import (append or overwrite), lineage tagging and filtering, table-based batch import that creates a lineage, its point groups and points in one paste, a daily review of ten four-choice questions scheduled on 1/3/5/7/14/28-day boxes, exportable as Anki-ready TSV, and a private formula section whose data lives outside the repository (`site/private/`, wired in through a Vite virtual module), so locally dictated formulas can be studied on a local build while the deployed site ships the mechanism and none of the content.
 
 <p align="center">
   <a href="https://bengdex.github.io/acu-nexus/"><b>Explore in 3D</b></a> ·
@@ -22,7 +22,7 @@
 <p align="center">
   <a href="LICENSE"><img alt="Data license: CC BY-SA 4.0" src="https://img.shields.io/badge/data-CC%20BY--SA%204.0-2f6f6a"></a>
   <a href="LICENSE-CODE"><img alt="Code license: MIT" src="https://img.shields.io/badge/code-MIT-2f6f6a"></a>
-  <img alt="Version 1.12.0" src="https://img.shields.io/badge/version-1.12.0-555">
+  <img alt="Version 1.13.0" src="https://img.shields.io/badge/version-1.13.0-555">
   <a href="https://doi.org/10.5281/zenodo.24448101"><img alt="DOI: 10.5281/zenodo.24448101" src="https://zenodo.org/badge/DOI/10.5281/zenodo.24448101.svg"></a>
 </p>
 

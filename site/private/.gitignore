@@ -1,0 +1,3 @@
+# 私有針方內容一律不進版控（README 例外）
+*.ts
+!README.md

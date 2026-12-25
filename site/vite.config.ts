@@ -1,5 +1,5 @@
 import { defineConfig, type Plugin } from 'vite';
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { REPO_URL, SITE_URL, VERSION, YEAR, TITLE, LAB_URL } from './src/config';
 
@@ -70,6 +70,22 @@ function fill(text: string, file: string) {
   });
 }
 
+// 私有針方：只有 site/private/tcm-rx.local.ts 存在時才把真實資料接進 bundle。
+// 公開建置（CI／Pages）沒有這個檔案，模組就回空表，站上連「新中醫針方」這一節都不出現。
+function privateRx(): Plugin {
+  const ID = 'virtual:private-rx';
+  const file = resolve(__dirname, 'private/tcm-rx.local.ts');
+  return {
+    name: 'acu-nexus-private-rx',
+    resolveId(id) { return id === ID ? '\0' + ID : null; },
+    load(id) {
+      if (id !== '\0' + ID) return null;
+      if (!existsSync(file)) return 'export const PRIVATE_RX = [];';
+      return `export { PRIVATE_RX } from ${JSON.stringify(file)};`;
+    },
+  };
+}
+
 function acuNexus(): Plugin {
   const tdir = resolve(__dirname, 'templates');
   const templates = () => readdirSync(tdir).map((n) => ({ name: n, text: fill(readFileSync(resolve(tdir, n), 'utf8'), n) }));
@@ -91,7 +107,7 @@ function acuNexus(): Plugin {
 
 export default defineConfig({
   base: process.env.SITE_BASE || './',
-  plugins: [acuNexus()],
+  plugins: [acuNexus(), privateRx()],
   build: {
     target: 'es2022',
     outDir: 'dist',
