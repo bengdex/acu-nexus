@@ -1310,8 +1310,10 @@ export class Explorer {
       const one = dbl.has(c);
       const p = get(c, one ? (bilateral ? 'L' : this.tcmSide) : 'M');
       if (!p) return '';
+      const alt = r.alias?.[c];
       return `<button type="button" class="rv-chip" data-mod-code="${esc(p.code)}">` +
-        `${esc(zhDisplay(p.name_zh, lang))}${one ? `<i class="tcm-dual">${esc(s.tcmBoth)}</i>` : ''}</button>`;
+        `${esc(zhDisplay(p.name_zh, lang))}${alt ? `<i class="tcm-alias">又名${esc(alt)}</i>` : ''}` +
+        `${one ? `<i class="tcm-dual">${esc(s.tcmBoth)}</i>` : ''}</button>`;
     }).join('');
     const sideLine = bilateral
       ? `<p class="tcm-line"><span class="tcm-k">${esc(s.tcmSide)}</span>${esc(s.tcmBilateral)}</p>`

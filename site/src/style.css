@@ -769,3 +769,4 @@ html[data-theme="dark"] .ref-badge { background: #3a332b; color: #cbb89a; }
 .tcm-src { font-size: 10.5px; color: var(--muted, #8a8279); }
 .tcm-dual { font-style: normal; font-size: 9.5px; color: var(--muted, #8a8279); margin-left: 2px; }
 .tcm-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.tcm-alias { font-style: normal; font-size: 9.5px; color: var(--ink-2, #5b544c); opacity: .75; margin-left: 3px; }

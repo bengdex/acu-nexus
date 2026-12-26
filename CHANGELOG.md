@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.13.2 (2026-12-26)
+
+- A private formula can now mark a point's second name: a point the owner calls by another name in his own notes shows that name on its chip (「水道 又名強腎」), while the chip still jumps to the same 361 point. The alias lives in the formula data (`alias`), not in the point data — a private name never leaks into the public acupoint records.
+- Tests: `tests/test_tcm_rx.ts` now 17 assertions, including that a present private file declares its aliases. 21 test files.
+
 ## 1.13.1 (2026-12-26)
 
 - Private formulas now cope with the ordinary kind of formula: several points, some of them bilateral, no through-needle at all. A formula lists its side-rule once (`bilateral`, or the male-left/female-right rule) and names which of its points are taken on both sides; the rest fall on the midline (the 任脈 points do).

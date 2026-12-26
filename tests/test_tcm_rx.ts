@@ -33,7 +33,9 @@ if (hasPriv) {
   check('私有檔有老十針', /name:\s*'老十針'/.test(src));
   check('老十針取上脘中脘下脘氣海', /main:\s*\['CV13', 'CV12', 'CV10', 'CV6'/.test(src));
   check('老十針天樞足三里內關取雙', /double:\s*\['ST25', 'ST36', 'PC6'\]/.test(src));
-  check('私有檔有強腎方（關元水道）', /'CV4'/.test(src) && /'ST28'/.test(src));
+  check('私有檔有十全大補針', /name:\s*'十全大補針'/.test(src));
+  check('十全大補針取關元與水道', /'CV4'/.test(src) && /'ST28'/.test(src));
+  check('水道標別名強腎', /alias:\s*\{\s*ST28:\s*'強腎'/.test(src));
   check('多穴方為雙側', (src.match(/sideRule:\s*'bilateral'/g) ?? []).length >= 2);
 } else {
   // 沒有私有檔也要能過：這一支測的是「不該出現」，不是「必須存在」

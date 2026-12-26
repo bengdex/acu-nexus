@@ -27,6 +27,8 @@ export interface TcmRx {
   main: string[];
   /** 其中取雙側的穴碼；沒列到的按模型中線單點處理（任脈即如此）。 */
   double?: string[];
+  /** 別名：穴碼 → 口述時用的另一個名字（如 水道 又名 強腎），方卡照樣標出來。 */
+  alias?: Record<string, string>;
   /** 透針：一支針由 from 透到 to。 */
   through?: TcmRxThrough;
   /** 側別規則：男左女右＝依性別取同側單足。 */
