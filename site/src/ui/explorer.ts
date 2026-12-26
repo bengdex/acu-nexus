@@ -1209,45 +1209,68 @@ export class Explorer {
   private tcmOverlay() {
     const r = this.tcmId ? tcmRxById(this.tcmId) : undefined;
     if (!r) return null;
-    const main = this.atlas.byId.get(`${r.main[0]}_${this.tcmSide}`) ?? this.atlas.byId.get(`${r.main[0]}_L`);
-    if (!main) return null;
     const ink = new THREE.Color('#8a3b2b');
-    const pos = main.pos as [number, number, number];
-    const markers: { pos: [number, number, number]; color: THREE.Color; ring?: boolean; size?: number }[] =
-      [{ pos, color: ink, ring: true, size: 1.3 }];
-    const links: { a: [number, number, number]; b: [number, number, number]; via?: [number, number, number][]; radius?: number }[] = [];
-    const heel = this.tcmHeel(r);
-    if (heel) {
-      markers.push({ pos: heel, color: ink, ring: true, size: 1.15 });
-      // 足內側是凹面，直線會整支埋在皮下看不到；沿法線抬起、中段再加抬，畫成貼著足弓走的折線
-      const n0 = this.v.body.normalAt(new THREE.Vector3(pos[0], pos[1], pos[2]));
-      const n1 = this.v.body.normalAt(new THREE.Vector3(heel[0], heel[1], heel[2]));
-      const lift = (q: [number, number, number], n: THREE.Vector3 | null, mm: number): [number, number, number] =>
-        n ? [q[0] + n.x * mm, q[1] + n.y * mm, q[2] + n.z * mm] : q;
-      const a = lift(pos, n0, 6);
-      const b = lift(heel, n1, 6);
-      const mid: [number, number, number] = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
-      const nm = this.v.body.normalAt(new THREE.Vector3(mid[0], mid[1], mid[2]));
-      links.push({ a, b, via: [lift(mid, nm, 14)], radius: 2.2 });
+    const dbl = new Set(r.double ?? []);
+    // 雙側穴在雙側方裡取左右兩邊；單側方（男左女右）只取當前那一側；任脈等中線穴取 _M
+    const sidesOf = (c: string, bilateral: boolean): ('L' | 'R' | 'M')[] => {
+      if (!dbl.has(c)) return ['M'];
+      if (bilateral) return ['L', 'R'];
+      return [this.tcmSide];
+    };
+    const get = (c: string, sd: string) => this.atlas.byId.get(`${c}_${sd}`)
+      ?? this.atlas.byId.get(`${c}_M`) ?? this.atlas.byId.get(`${c}_L`) ?? this.atlas.byId.get(`${c}_R`);
+
+    const bilateral = r.sideRule === 'bilateral';
+    const markers: { pos: [number, number, number]; color: THREE.Color; ring?: boolean; size?: number }[] = [];
+    const seen = new Set<string>();
+    for (const c of r.main) {
+      for (const sd of sidesOf(c, bilateral)) {
+        const p = get(c, sd);
+        if (!p || seen.has(`${c}_${sd}`)) continue;
+        seen.add(`${c}_${sd}`);
+        const isDbl = dbl.has(c) && bilateral;
+        markers.push({ pos: [p.pos[0], p.pos[1], p.pos[2]], color: ink, ring: true, size: isDbl ? 1.2 : 1.3 });
+      }
     }
+
+    const links: { a: [number, number, number]; b: [number, number, number]; via?: [number, number, number][]; radius?: number }[] = [];
     const areas: { shape: 'polygon'; pts: [number, number, number][]; color?: string; opacity?: number }[] = [];
-    const rr = r.through?.areaRadius ?? 0;
-    if (rr > 0) {
-      const n = this.v.body.normalAt(new THREE.Vector3(pos[0], pos[1], pos[2]));
-      if (n) {
-        // 以穴位為心、在切平面上畫十二邊形，再沿法線抬 2.5 mm 貼皮
-        const seed = Math.abs(n.y) > 0.9 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0);
-        const t1 = new THREE.Vector3().crossVectors(n, seed).normalize();
-        const t2 = new THREE.Vector3().crossVectors(n, t1).normalize();
-        const ring: [number, number, number][] = [];
-        for (let i = 0; i < 12; i++) {
-          const a = (i / 12) * Math.PI * 2;
-          const cx = pos[0] + (t1.x * Math.cos(a) + t2.x * Math.sin(a)) * rr + n.x * 2.5;
-          const cy = pos[1] + (t1.y * Math.cos(a) + t2.y * Math.sin(a)) * rr + n.y * 2.5;
-          const cz = pos[2] + (t1.z * Math.cos(a) + t2.z * Math.sin(a)) * rr + n.z * 2.5;
-          ring.push([cx, cy, cz]);
+    // 透針與起針區只在有寫的方上畫：多穴方是各穴直刺，沒有「一支針穿過去」這回事
+    const fromP = r.through ? get(r.through.from, bilateral ? 'M' : this.tcmSide) : undefined;
+    if (r.through && fromP) {
+      const pos = fromP.pos as [number, number, number];
+      const heel = this.tcmHeel(r);
+      if (heel) {
+        markers.push({ pos: heel, color: ink, ring: true, size: 1.15 });
+        // 足內側是凹面，直線會整支埋在皮下看不到；沿法線抬起、中段再加抬，畫成貼著足弓走的折線
+        const n0 = this.v.body.normalAt(new THREE.Vector3(pos[0], pos[1], pos[2]));
+        const n1 = this.v.body.normalAt(new THREE.Vector3(heel[0], heel[1], heel[2]));
+        const lift = (q: [number, number, number], n: THREE.Vector3 | null, mm: number): [number, number, number] =>
+          n ? [q[0] + n.x * mm, q[1] + n.y * mm, q[2] + n.z * mm] : q;
+        const a = lift(pos, n0, 6);
+        const b = lift(heel, n1, 6);
+        const mid: [number, number, number] = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
+        const nm = this.v.body.normalAt(new THREE.Vector3(mid[0], mid[1], mid[2]));
+        links.push({ a, b, via: [lift(mid, nm, 14)], radius: 2.2 });
+      }
+      const rr = r.through.areaRadius ?? 0;
+      if (rr > 0) {
+        const n = this.v.body.normalAt(new THREE.Vector3(pos[0], pos[1], pos[2]));
+        if (n) {
+          // 以穴位為心、在切平面上畫十二邊形，再沿法線抬 2.5 mm 貼皮
+          const seed = Math.abs(n.y) > 0.9 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0);
+          const t1 = new THREE.Vector3().crossVectors(n, seed).normalize();
+          const t2 = new THREE.Vector3().crossVectors(n, t1).normalize();
+          const ring: [number, number, number][] = [];
+          for (let i = 0; i < 12; i++) {
+            const a = (i / 12) * Math.PI * 2;
+            const cx = pos[0] + (t1.x * Math.cos(a) + t2.x * Math.sin(a)) * rr + n.x * 2.5;
+            const cy = pos[1] + (t1.y * Math.cos(a) + t2.y * Math.sin(a)) * rr + n.y * 2.5;
+            const cz = pos[2] + (t1.z * Math.cos(a) + t2.z * Math.sin(a)) * rr + n.z * 2.5;
+            ring.push([cx, cy, cz]);
+          }
+          areas.push({ shape: 'polygon', pts: ring, color: '#8a3b2b', opacity: 0.22 });
         }
-        areas.push({ shape: 'polygon', pts: ring, color: '#8a3b2b', opacity: 0.22 });
       }
     }
     return { markers, links, areas };
@@ -1270,7 +1293,7 @@ export class Explorer {
     this.frameTcmRx(r);
   }
 
-  /** 方卡：名稱、取穴、透針、起針區、男左女右切換、說明與來源。 */
+  /** 方卡：名稱、取穴、透針、起針區、側別、說明與來源。缺的欄位不顯示，不留空格。 */
   private renderTcmCard() {
     const box = this.panel.querySelector<HTMLElement>('[data-tcm-card]');
     if (!box) return;
@@ -1278,34 +1301,52 @@ export class Explorer {
     if (!r) { box.hidden = true; box.innerHTML = ''; return; }
     const s = t();
     const lang = getLang();
-    const pts = r.main.map((c) => this.atlas.byId.get(`${c}_${this.tcmSide}`) || this.atlas.byId.get(`${c}_L`))
-      .filter((p): p is NonNullable<typeof p> => !!p);
-    const chips = pts.map((p) => `<button type="button" class="rv-chip" data-mod-code="${esc(p.code)}">` +
-      `${esc(zhDisplay(p.name_zh, lang))}<i class="pt-code">${esc(p.code)}</i></button>`).join('');
+    const bilateral = r.sideRule === 'bilateral';
+    const dbl = new Set(r.double ?? []);
+    const get = (c: string, sd: string) => this.atlas.byId.get(`${c}_${sd}`)
+      ?? this.atlas.byId.get(`${c}_M`) ?? this.atlas.byId.get(`${c}_L`) ?? this.atlas.byId.get(`${c}_R`);
+    // 取穴只寫中文穴名，不帶代號：方卡是給人看的，不是給程式看的
+    const chips = r.main.map((c) => {
+      const one = dbl.has(c);
+      const p = get(c, one ? (bilateral ? 'L' : this.tcmSide) : 'M');
+      if (!p) return '';
+      return `<button type="button" class="rv-chip" data-mod-code="${esc(p.code)}">` +
+        `${esc(zhDisplay(p.name_zh, lang))}${one ? `<i class="tcm-dual">${esc(s.tcmBoth)}</i>` : ''}</button>`;
+    }).join('');
+    const sideLine = bilateral
+      ? `<p class="tcm-line"><span class="tcm-k">${esc(s.tcmSide)}</span>${esc(s.tcmBilateral)}</p>`
+      : `<p class="tcm-line"><span class="tcm-k">${esc(s.tcmSide)}</span>` +
+        `<button type="button" class="blk-btn${this.tcmSide === 'L' ? ' on' : ''}" data-tcm-side="L">${esc(s.tcmMale)}</button>` +
+        `<button type="button" class="blk-btn${this.tcmSide === 'R' ? ' on' : ''}" data-tcm-side="R">${esc(s.tcmFemale)}</button></p>`;
     box.hidden = false;
     box.innerHTML =
       `<div class="tcm-head"><b>${esc(r.name)}</b><span class="mk">${esc(r.school)}</span></div>` +
-      `<p class="tcm-line"><span class="tcm-k">${esc(s.rxTbMain)}</span>${chips}</p>` +
-      `<p class="tcm-line"><span class="tcm-k">${esc(s.tcmThrough)}</span>${esc(r.needle)}</p>` +
-      `<p class="tcm-line"><span class="tcm-k">${esc(s.tcmArea)}</span>${esc(r.area)}</p>` +
-      `<p class="tcm-line"><span class="tcm-k">${esc(s.tcmSide)}</span>` +
-      `<button type="button" class="blk-btn${this.tcmSide === 'L' ? ' on' : ''}" data-tcm-side="L">${esc(s.tcmMale)}</button>` +
-      `<button type="button" class="blk-btn${this.tcmSide === 'R' ? ' on' : ''}" data-tcm-side="R">${esc(s.tcmFemale)}</button></p>` +
-      `<p class="anno-hint">${esc(r.note)}</p>` +
+      `<p class="tcm-line"><span class="tcm-k">${esc(s.rxTbMain)}</span><span class="tcm-chips">${chips}</span></p>` +
+      (r.needle ? `<p class="tcm-line"><span class="tcm-k">${esc(r.through ? s.tcmThrough : s.tcmNeedle)}</span>${esc(r.needle)}</p>` : '') +
+      (r.area ? `<p class="tcm-line"><span class="tcm-k">${esc(s.tcmArea)}</span>${esc(r.area)}</p>` : '') +
+      sideLine +
+      (r.note ? `<p class="anno-hint">${esc(r.note)}</p>` : '') +
       `<p class="anno-hint tcm-src">${esc(r.source)}</p>`;
   }
 
-  /** 取景：連同透針終點一起框，讓整支針入鏡。 */
+  /** 取景：有透針就連終點一起框（要看清整支針）；多穴方框全部主穴即可。 */
   private frameTcmRx(r: TcmRx) {
+    const bilateral = r.sideRule === 'bilateral';
+    const get = (c: string, sd: string) => this.atlas.byId.get(`${c}_${sd}`)
+      ?? this.atlas.byId.get(`${c}_M`) ?? this.atlas.byId.get(`${c}_L`) ?? this.atlas.byId.get(`${c}_R`);
     const pts: { pos: [number, number, number] }[] = [];
     for (const c of r.main) {
-      const p = this.atlas.byId.get(`${c}_${this.tcmSide}`) || this.atlas.byId.get(`${c}_M`) || this.atlas.byId.get(`${c}_L`);
+      const p = get(c, bilateral ? 'L' : this.tcmSide);
       if (p) pts.push({ pos: [p.pos[0], p.pos[1], p.pos[2]] });
     }
     const heel = this.tcmHeel(r);
     if (heel) pts.push({ pos: heel });
-    // 一支針要看得懂：視幅至少一隻足的大小，退遠一點，別貼在皮膚上
-    this.framePoints(pts, { margin: 2.2, minDist: 620, minSpan: 240, dirOf: 0 });
+    if (r.through) {
+      // 一支針要看得懂：視幅至少一隻足的大小，退遠一點，別貼在皮膚上
+      this.framePoints(pts, { margin: 2.2, minDist: 620, minSpan: 240, dirOf: 0 });
+    } else {
+      this.framePoints(pts, { margin: 1.9, minDist: 460, minSpan: 300 });
+    }
   }
 
   /**

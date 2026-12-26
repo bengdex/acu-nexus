@@ -767,3 +767,5 @@ html[data-theme="dark"] .ref-badge { background: #3a332b; color: #cbb89a; }
 .tcm-line { margin: 0; font-size: 11.5px; line-height: 1.6; color: var(--ink-2, #5b544c); display: flex; flex-wrap: wrap; gap: 4px; align-items: baseline; }
 .tcm-k { font-size: 10.5px; color: var(--muted, #8a8279); min-width: 4.5em; }
 .tcm-src { font-size: 10.5px; color: var(--muted, #8a8279); }
+.tcm-dual { font-style: normal; font-size: 9.5px; color: var(--muted, #8a8279); margin-left: 2px; }
+.tcm-chips { display: flex; flex-wrap: wrap; gap: 4px; }

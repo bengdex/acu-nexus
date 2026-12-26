@@ -116,6 +116,9 @@ const S = {
     tcmSide: 'Side rule',
     tcmThrough: 'Through needle',
     tcmArea: 'Entry area',
+    tcmBoth: 'both',
+    tcmBilateral: 'Both sides',
+    tcmNeedle: 'Needling',
 
     niTitle: 'Ni Haixia formulas',
     niHint: 'Condensed from the public 《人紀·針灸》 lecture notes: the condition as it was raised in class, the points named, and the section/page. No needling method and no efficacy claim — for lineage revision only.',
@@ -351,6 +354,9 @@ const S = {
     tcmSide: '侧别',
     tcmThrough: '透针',
     tcmArea: '起针区',
+    tcmBoth: '双',
+    tcmBilateral: '双侧',
+    tcmNeedle: '针法',
 
     niTitle: '倪师针方',
     niHint: '摘自《人纪·针灸》公开整理稿：课上提出的病症条件、点名的穴、所在节与页。未收进针角度深度，也不作疗效陈述，仅供师承复习。',

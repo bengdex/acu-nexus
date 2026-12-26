@@ -23,8 +23,10 @@ export interface TcmRx {
   id: string;
   name: string;
   school: string;
-  /** 主要取穴（361 穴碼）。 */
+  /** 主要取穴（361 穴碼），照方的書寫順序。 */
   main: string[];
+  /** 其中取雙側的穴碼；沒列到的按模型中線單點處理（任脈即如此）。 */
+  double?: string[];
   /** 透針：一支針由 from 透到 to。 */
   through?: TcmRxThrough;
   /** 側別規則：男左女右＝依性別取同側單足。 */

@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.13.1 (2026-12-26)
+
+- Private formulas now cope with the ordinary kind of formula: several points, some of them bilateral, no through-needle at all. A formula lists its side-rule once (`bilateral`, or the male-left/female-right rule) and names which of its points are taken on both sides; the rest fall on the midline (the 任脈 points do).
+- The 3D overlay marks every point of the formula — 10 rings for a seven-point formula with three bilateral pairs, 14 for a nine-point one with five — instead of only the first point. The through-needle and the entry patch are drawn **only** when the formula actually has them, so a plain multi-point formula no longer shows a stray needle.
+- The card lists all points as chips (Chinese point names only, no codes), tags the bilateral ones with 「雙」, drops the through-needle and entry-area rows when the formula has none, and shows 「雙側」 instead of the male/female switch for a bilateral formula.
+- Framing follows the formula: a through-needle formula still frames the foot closely enough to read the needle; a multi-point formula frames all its points (one-sided for bilateral ones, so the camera does not sit at an angle).
+- Tests: `tests/test_tcm_rx.ts` grew to 15 assertions, including that the private file (when present) declares the bilateral points and the side rule, and that the suite still asserts the public build carries no formula at all. 21 test files.
+
 ## 1.13.0 (2026-12-25)
 
 - A **private formula section** for formulas the user dictates himself, kept off the public site by construction rather than by discipline. The data lives in `site/private/tcm-rx.local.ts`, a directory excluded from version control; the app reaches it only through the `virtual:private-rx` module that `site/vite.config.ts` fills in when that file exists. A public build — CI, GitHub Pages, any fresh clone — resolves the module to an empty list, and the whole section is not generated: no empty section, no dead row, no name in the HTML.

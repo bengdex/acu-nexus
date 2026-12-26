@@ -2,8 +2,7 @@
 // 這裡只驗資料與檔案內容，不打進 Vite 的虛擬模組（單元測試環境沒有它）。
 
 import { existsSync, readFileSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { resolve } from 'node:path';
 import { TCM_RX, tcmRxById } from '../site/src/ui/tcm-rx';
 
 let pass = 0;
@@ -13,8 +12,8 @@ function check(name: string, ok: boolean, got?: unknown) {
   else fails.push(`${name}${got === undefined ? '' : ` → ${JSON.stringify(got)}`}`);
 }
 
-const here = dirname(fileURLToPath(import.meta.url));
-const priv = resolve(here, '../site/private/tcm-rx.local.ts');
+// 測試檔會被打包到 /tmp 執行，import.meta.url 不指向 repo；run.mjs 已把 cwd 設在 repo 根
+const priv = resolve(process.cwd(), 'site/private/tcm-rx.local.ts');
 const hasPriv = existsSync(priv);
 
 check('TCM_RX 是陣列', Array.isArray(TCM_RX));
@@ -31,6 +30,11 @@ if (hasPriv) {
   check('私有檔男左女右', /sideRule:\s*'maleLeftFemaleRight'/.test(src));
   check('私有檔聲明未記深度與療效', /深度/.test(src) && /療效/.test(src));
   check('私有檔有來源', /source:/.test(src));
+  check('私有檔有老十針', /name:\s*'老十針'/.test(src));
+  check('老十針取上脘中脘下脘氣海', /main:\s*\['CV13', 'CV12', 'CV10', 'CV6'/.test(src));
+  check('老十針天樞足三里內關取雙', /double:\s*\['ST25', 'ST36', 'PC6'\]/.test(src));
+  check('私有檔有強腎方（關元水道）', /'CV4'/.test(src) && /'ST28'/.test(src));
+  check('多穴方為雙側', (src.match(/sideRule:\s*'bilateral'/g) ?? []).length >= 2);
 } else {
   // 沒有私有檔也要能過：這一支測的是「不該出現」，不是「必須存在」
   check('無私有檔時略過內容檢查', true);
