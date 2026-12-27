@@ -145,3 +145,41 @@ export function weakIds(stats: Stats, ids: string[]): string[] {
 export function lastWrongIds(stats: Stats, ids: string[]): string[] {
   return ids.filter((id) => stats[id]?.lastOk === false);
 }
+
+/**
+ * 一輪十題的類型配額：卡池有多種題型（穴位、奇穴、針方…）時，
+ * 單純照到期順序取前十會整輪都是同一類，所以按類型輪替取牌。
+ *
+ * 類內順序不動，因此「上次答錯 → 未掌握 → 其他」的優先序仍然有效；
+ * 某一類抽完就跳過，不會卡住。
+ */
+const MIX_ORDER = ['p', 'x', 'xa', 'r', 'rm'];
+
+function kindOf(id: string): string {
+  const i = id.indexOf(':');
+  return i > 0 ? id.slice(0, i) : 'p';
+}
+
+export function mixDeck(ids: string[], n: number, order: string[] = MIX_ORDER): string[] {
+  const buckets = new Map<string, string[]>();
+  for (const id of ids) {
+    const k = kindOf(id);
+    const arr = buckets.get(k);
+    if (arr) arr.push(id); else buckets.set(k, [id]);
+  }
+  const keys = [...order.filter((k) => buckets.has(k)), ...[...buckets.keys()].filter((k) => !order.includes(k))];
+  const out: string[] = [];
+  while (out.length < n) {
+    let moved = false;
+    for (const k of keys) {
+      const arr = buckets.get(k)!;
+      const next = arr.shift();
+      if (next === undefined) continue;
+      out.push(next);
+      moved = true;
+      if (out.length >= n) break;
+    }
+    if (!moved) break;
+  }
+  return out;
+}

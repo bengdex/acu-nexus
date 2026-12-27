@@ -1,4 +1,4 @@
-import { INTERVALS, MAX_BOX, emptyStat, loadStats, saveStats, dueIds, grade, seedOf, rng, buildOptions, weakIds, lastWrongIds } from '../site/src/ui/review';
+import { INTERVALS, MAX_BOX, emptyStat, loadStats, saveStats, dueIds, grade, seedOf, rng, buildOptions, weakIds, lastWrongIds, mixDeck } from '../site/src/ui/review';
 
 let pass = 0;
 const fails: string[] = [];
@@ -86,3 +86,14 @@ check('saveStats 不拋錯', saved);
 export const result = { pass, fails };
 console.log(`review: ${pass} 項通過${fails.length ? `，${fails.length} 項失敗` : ''}`);
 if (fails.length) { for (const f of fails) console.log('  FAIL', f); process.exitCode = 1; }
+
+// 混合抽題：按類型輪替，類內順序不變
+const deckIds = ['p:A', 'p:B', 'p:C', 'x:1', 'x:2', 'r:R1', 'rm:R1', 'xa:1'];
+const deck6 = mixDeck(deckIds, 6);
+check('混合抽題長度', deck6.length === 6, deck6);
+check('混合抽題三類都出現', new Set(deck6.map((i) => i.slice(0, i.indexOf(':')))).size >= 3, deck6);
+check('混合抽題不重複', new Set(deck6).size === 6, deck6);
+check('第一題是穴位類', deck6[0] === 'p:A', deck6);
+check('類內保持原序', deck6.filter((i) => i.startsWith('p:')).join(',') === 'p:A,p:B', deck6);
+check('牌少不補空', mixDeck(['p:A', 'x:1'], 10).length === 2);
+check('空池回空', mixDeck([], 10).length === 0);

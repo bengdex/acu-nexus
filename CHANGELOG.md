@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.14.0 (2026-12-27)
+
+- **The daily ten questions now cover five kinds of card, not two.** A point can be asked two ways (which channel, which region for an extra point), an extra point can be asked by what it treats, and a textbook formula can be asked by the points it uses or by its modifications. 361 points + 41 extra points × 2 + 42 formulas × 2 = 497 cards.
+- **A round of ten mixes the kinds.** Before, the ten came off the due queue in order, so a streak of due points filled an entire round and a formula card never appeared. `mixDeck` now deals round-robin by kind while keeping the order *inside* each kind, so a missed card still comes first and a whole round is never one kind: a 30-question check came out 6 + 6 + 6 + 6 + 6.
+- **Formula answers read as point names, not codes.** The 取穴 answer used to come out as 「CV8、ST25、BL25…」; it now reads 「神闕、天樞、大腸俞…」. Codes were the one thing that had to be looked up elsewhere to make sense of.
+- **The modifications card only asks real modifications.** Twelve of the 42 formulas carry an actual 「某症加某穴」 rule; the rest of the `modify` field holds editorial notes about the textbook's own branches (「教材此处以…」), which are not questions. Only the sentences containing 加 become cards, and the answer text is converted to the display language before it is clipped.
+- Fixed: the custom-formula dropdown and the point datalist kept the language they were built in, so switching to 繁中 left 「补肾三针（经穴版）」 simplified in the panel. Option text is now refilled on every language switch.
+- Traditional self-check: whole page in 繁中, 0 simplified leftovers, including the two option lists above.
+- Tests: `tests/test_review.ts` grew to 37 assertions (mixDeck: length, kind coverage, no duplicates, first-kind order, short pools, empty pool). 21 test files, all green.
+
 ## 1.13.2 (2026-12-26)
 
 - A private formula can now mark a point's second name: a point the owner calls by another name in his own notes shows that name on its chip (「水道 又名強腎」), while the chip still jumps to the same 361 point. The alias lives in the formula data (`alias`), not in the point data — a private name never leaks into the public acupoint records.

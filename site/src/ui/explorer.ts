@@ -19,7 +19,7 @@ import { TEXTBOOK_RX, TEXTBOOK_DISEASES, type TextbookRx } from './rx-textbook';
 import { rxIndexSlices, rxTitle } from './rx-index';
 import { NI_FORMULAS, niCodes, type NiFormula } from './ni-formulas';
 import { splitModify, type ModifyDictEntry } from './rx-modify';
-import { buildOptions, dueIds, grade, lastWrongIds, loadStats, rng, saveStats, seedOf, weakIds, type Stats } from './review';
+import { buildOptions, dueIds, grade, lastWrongIds, loadStats, mixDeck, rng, saveStats, seedOf, weakIds, type Stats } from './review';
 import { loadFavs, persistFavs, toggleFav } from './rx-fav';
 import { loadCustomRx, persistCustomRx, mergeCodes, newCustomId, type CustomRx } from './custom-rx';
 import { loadDoc, persistDoc, distMm, newAnnoId, exportJSON, importJSON, appendDoc, mirrorSide, emptyDoc, ANNO_BACKUP_KEY, type AnnoDoc, type AnnoPoint, type AnnoSide, type AnnoEndpoint, type Vec3 } from './annotate';
@@ -133,6 +133,7 @@ export class Explorer {
   private groupSel: string | null = null;
   private rvStats: Stats = loadStats();
   private rvDeck: string[] = [];
+  private rvCodeNames?: Map<string, string>;
   private rvIdx = -1;
   private rvPicked: number | null = null;
   private rxFavs: string[] = loadFavs(); // 收藏的教材方 id（加入序） // 特定穴分組/針方選擇 id（'shu'、'shu:LU'、simple id、'rx:<id>'、'custom:<id>'），null＝未選
@@ -261,6 +262,8 @@ export class Explorer {
       }
       if (added) { persistDoc(this.annoDoc); this.renderAnnos(); }
       this.syncTbExtra();
+      // 奇穴是複習卡池的一部分，載入後要把到期數一起重算（否則會少算 41 張）
+      this.renderReview();
     } catch {
       /* 檔案缺失或離線時靜默略過，不影響 361 穴主功能 */
     }
@@ -892,6 +895,14 @@ export class Explorer {
       }
       e.textContent = (s as unknown as Record<string, string>)[`group_${key}`];
     });
+    // 下拉選單的選項文字是建立時就固定的，切換語言要就地重填（否則繁中會留簡體針方名）
+    this.panel.querySelectorAll<HTMLOptionElement>('select.draft-rx option').forEach((o) => {
+      const rx = PRESCRIPTIONS.find((p) => p.id === o.value);
+      o.textContent = rx ? (lang === 'en' ? rx.name : zhDisplay(rx.name, lang)) : o.value;
+    });
+    this.panel.querySelectorAll<HTMLOptionElement>('#draft-point-dl option').forEach((o) => {
+      o.textContent = this.codeName(o.value);
+    });
     // 針方名與類別篩選標籤
     this.panel.querySelectorAll<HTMLElement>('[data-rxname]').forEach((e) => {
       const rx = PRESCRIPTIONS.find((p) => p.id === e.dataset.rxname);
@@ -1047,15 +1058,67 @@ export class Explorer {
     });
   }
 
-  /** 複習卡池：361 穴（問所屬經脈）＋教材 42 方（問取穴）。 */
+  /** 複習卡池：361 穴（問所屬經脈）＋教材奇穴（問所在分區）＋教材 42 方（問取穴）。 */
   private rvPool(): string[] {
     const codes = [...new Set(this.atlas.points.map((p) => p.code))];
-    return [...codes.map((c) => `p:${c}`), ...TEXTBOOK_RX.map((r) => `r:${r.id}`)];
+    return [
+      ...codes.map((c) => `p:${c}`),
+      ...this.rvExtraGroups().map((g) => `x:${g.num}`),
+      ...this.rvExtraGroups().filter((g) => g.ind.trim()).map((g) => `xa:${g.num}`),
+      ...TEXTBOOK_RX.map((r) => `r:${r.id}`),
+      ...TEXTBOOK_RX.filter((r) => r.modify.includes('加')).map((r) => `rm:${r.id}`),
+    ];
+  }
+
+  /** 穴碼轉中文穴名（針灸內容一律寫穴名，不寫 LU5 這類代號）；查不到才退回代號。 */
+  private codeName(code: string): string {
+    if (!this.rvCodeNames) {
+      this.rvCodeNames = new Map();
+      for (const p of this.atlas.points) if (!this.rvCodeNames.has(p.code)) this.rvCodeNames.set(p.code, p.name_zh);
+    }
+    return zhDisplay(this.rvCodeNames.get(code) ?? code, getLang());
+  }
+
+  /** 分區鍵轉目前語言的區名（head_neck → blockHeadNeck）。 */
+  private blockLabel(block: string): string {
+    const s = t() as unknown as Record<string, string>;
+    const key = 'block' + block.split('_').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join('');
+    return s[key] ?? block;
+  }
+
+  /** 內建奇穴按「組」去重（一個穴組一張卡，不按成員拆開）。 */
+  private rvExtraGroups(): { num: string; name: string; ind: string; block: string }[] {
+    const map = new Map<string, { num: string; name: string; ind: string; block: string }>();
+    for (const p of this.annoDoc.points) {
+      if (p.origin !== 'builtin' || !p.grp) continue;
+      const num = p.id.split('-')[1] ?? '';
+      if (!num || map.has(num)) continue;
+      map.set(num, { num, name: p.grp, ind: p.ind ?? '', block: p.block ?? '' });
+    }
+    return [...map.values()];
   }
 
   /** 一張卡的題幹、選項與正解；資料缺漏回 null，呼叫端跳過。 */
   private rvQuestion(id: string): { id: string; prompt: string; options: string[]; answer: number } | null {
     const lang = getLang(); const s = t();
+    if (id.startsWith('xa:')) {
+      const all = this.rvExtraGroups().filter((g) => g.ind.trim());
+      const g = all.find((x) => x.num === id.slice(3));
+      if (!g) return null;
+      const clip = (text: string) => (text.length > 24 ? `${text.slice(0, 24)}…` : text);
+      const ans = clip(g.ind.trim());
+      const pool = all.map((x) => clip(x.ind.trim()));
+      const o = buildOptions(ans, pool, 4, seedOf(id));
+      return { id, prompt: `${zhDisplay(g.name, lang)} · ${s.rvQind}`, options: o.options, answer: o.answer };
+    }
+    if (id.startsWith('x:')) {
+      const g = this.rvExtraGroups().find((x) => x.num === id.slice(2));
+      if (!g || !g.block) return null;
+      const ans = this.blockLabel(g.block);
+      const pool = EXTRA_BLOCKS.map((b) => this.blockLabel(b));
+      const o = buildOptions(ans, pool, 4, seedOf(id));
+      return { id, prompt: `${zhDisplay(g.name, lang)} · ${s.rvQpart}`, options: o.options, answer: o.answer };
+    }
     if (id.startsWith('p:')) {
       const code = id.slice(2);
       const p = this.atlas.points.find((x) => x.code === code);
@@ -1065,11 +1128,25 @@ export class Explorer {
       const o = buildOptions(ans, pool, 4, seedOf(id));
       return { id, prompt: `${zhDisplay(p.name_zh, lang)} · ${s.rvQmer}`, options: o.options, answer: o.answer };
     }
+    if (id.startsWith('rm:')) {
+      // 只收真正的加減法（原文「某症加某穴」）；教材註記式的說明（「教材此处以…」）不出題
+      const all = TEXTBOOK_RX.filter((r) => r.modify.includes('加'));
+      const one = all.find((r) => r.id === id.slice(3));
+      if (!one) return null;
+      const clip = (text: string) => {
+        const shown = zhDisplay(text.trim(), lang);
+        return shown.length > 26 ? `${shown.slice(0, 26)}…` : shown;
+      };
+      const ans = clip(one.modify);
+      const o = buildOptions(ans, all.map((r) => clip(r.modify)), 4, seedOf(id));
+      const head = one.pattern.trim() ? `${zhDisplay(one.disease, lang)} · ${zhDisplay(one.pattern, lang)}` : zhDisplay(one.disease, lang);
+      return { id, prompt: `${head} — ${s.rvQmod}`, options: o.options, answer: o.answer };
+    }
     const rx = TEXTBOOK_RX.find((r) => r.id === id.slice(2));
     if (!rx || !rx.main.length) return null;
-    const ans = rx.main.map((n) => zhDisplay(n, lang)).join('、');
+    const ans = rx.main.map((n) => this.codeName(n)).join('、');
     const pool = TEXTBOOK_RX.filter((r) => r.main.length)
-      .map((r) => r.main.map((n) => zhDisplay(n, lang)).join('、'));
+      .map((r) => r.main.map((n) => this.codeName(n)).join('、'));
     const o = buildOptions(ans, pool, 4, seedOf(id));
     return { id, prompt: `${zhDisplay(rx.disease, lang)} · ${zhDisplay(rx.pattern, lang)} — ${s.rvQrx}`, options: o.options, answer: o.answer };
   }
@@ -1095,12 +1172,18 @@ export class Explorer {
   /** 卡片的顯示名：穴位給穴名，針方給「病症·證型」。 */
   private rvCardLabel(id: string): string {
     const lang = getLang();
+    if (id.startsWith('x')) {
+      const num = id.slice(id.indexOf(':') + 1);
+      const g = this.rvExtraGroups().find((x) => x.num === num);
+      return g ? zhDisplay(g.name, lang) : num;
+    }
     if (id.startsWith('p:')) {
       const p = this.atlas.points.find((x) => x.code === id.slice(2));
       return p ? zhDisplay(p.name_zh, lang) : id.slice(2);
     }
-    const r = TEXTBOOK_RX.find((x) => x.id === id.slice(2));
-    return r ? `${zhDisplay(r.disease, lang)}·${zhDisplay(r.pattern, lang)}` : id.slice(2);
+    const rid = id.slice(id.indexOf(':') + 1);
+    const r = TEXTBOOK_RX.find((x) => x.id === rid);
+    return r ? `${zhDisplay(r.disease, lang)}·${zhDisplay(r.pattern, lang)}` : rid;
   }
 
   /** 把一份卡片 id 清單畫成小標籤；超過十二張只畫前十二張，其餘給數字。 */
@@ -1393,7 +1476,7 @@ export class Explorer {
       if (box) { box.hidden = false; box.innerHTML = `<p class="rv-q">${esc(s.rvEmpty)}</p>`; }
       return;
     }
-    this.rvDeck = this.rvOrder(due).slice(0, 10);
+    this.rvDeck = mixDeck(this.rvOrder(due), 10);
     this.rvIdx = 0;
     this.rvPicked = null;
     this.renderRvQuestion();
@@ -1405,7 +1488,7 @@ export class Explorer {
     for (const id of this.rvPool()) {
       const q = this.rvQuestion(id);
       if (!q) continue;
-      const tag = id.startsWith('p:') ? t().rvTagMer : t().rvTagRx;
+      const tag = id.startsWith('p:') ? t().rvTagMer : id.startsWith('x') ? t().rvTagEx : t().rvTagRx;
       rows.push(`${q.prompt.replace(/[\t\r\n]+/g, ' ')}\t${q.options[q.answer]}\tacu-nexus ${tag}`);
     }
     const blob = new Blob([rows.join('\n')], { type: 'text/tab-separated-values;charset=utf-8' });
