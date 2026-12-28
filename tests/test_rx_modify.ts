@@ -1,5 +1,5 @@
 // 「加減」穴位切分（site/src/ui/rx-modify.ts）
-// 驗：基本切分、最長匹配、六經名排除、奇穴標記、實方抽樣、全 42 方覆蓋率
+// 驗：基本切分、最長匹配、六經名排除、奇穴標記、實方抽樣、全 73 方覆蓋率
 import { readFileSync } from 'node:fs';
 import { splitModify, foldName, type ModifyDictEntry } from '../site/src/ui/rx-modify';
 import { TEXTBOOK_RX } from '../site/src/ui/rx-textbook';
@@ -41,7 +41,7 @@ ok(exPart.extra === true && exPart.code === 'EX-HN5', '奇穴標 extra 並帶 EX
 ok(splitModify('', dict).length === 0, '空字串回空陣列');
 ok(foldName(' 足三里穴 ') === '足三里', 'foldName 去空白與尾「穴」');
 
-// 實際資料：42 方逐一切，字典用 points.json + extra-points.json
+// 實際資料：73 方逐一切，字典用 points.json + extra-points.json
 const pts = JSON.parse(readFileSync('data/points.json', 'utf-8')).points as { name_zh: string; code: string }[];
 const exs = JSON.parse(readFileSync('data/extra-points.json', 'utf-8')).items as { name: string; code: string }[];
 const fullDict: ModifyDictEntry[] = [

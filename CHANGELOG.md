@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.16.0 (2026-12-28)
+
+- **Thirty-one more textbook formulas, from two sources the owner supplied.** The 中風 chapter (print 206–208) contributes eight: the five 中經絡 patterns on one shared six-point base, 中臟腑 閉證 and 脫證 on the three-point base, and the 附節 假性延髓麻痺. The 常見針方 v2 sheet contributes twenty-three from seven diseases — 面癱 3, 痹證 4, 頸椎病（項痹）3, 落枕 2, 月經不調 6, 耳鳴耳聾 3, 鬱證 2 — split by pattern exactly as the textbook splits them, so the pool goes 42 → 73 formulas, 11 → 19 diseases, 4 → 6 sections (婦兒科 and 五官科 are new).
+- **Shared bases are stored once, not repeated per row.** 中風's five 中經絡 cards all point at the same 水溝、內關、三陰交、極泉、尺澤、委中; only the 辨證配穴 differ. 月經不調 keeps the textbook's 後期／先期／先後無定期 bases and splits the 實寒／虛寒 and 實熱／虛熱 branches into their own cards, as the sheet does.
+- **Where the textbook has no fixed location, the card says so instead of inventing one.** 痹證's base is 阿是穴 plus 局部經穴: both are locationless, so the four 痹證 cards carry no main points, list only the pattern's adjunct points, and show 「主穴原為阿是穴（無固定位置），已剔除。」 — the same treatment the two ankle-sprain cards already had. 項痹 and 落枕 lose their 阿是穴 the same way and keep 夾脊、天柱、後溪、申脈、外勞宮. 中風's 附節 lists 咽後壁 in its flags only, since the model has no such point.
+- 十二井穴 for 閉證 is spelled out as its twelve points rather than left as a group name, so each one can be clicked. 神闕 in 月經不調 carries a flag that the textbook uses it as a moxa point.
+- Review pool follows the data: 361 + 41 + 41 + 73 formulas + 11 modification cards = 527 cards; the formula cards read 73 and the 加減 cards 11 (項痹's 辨經加穴 adds three).
+- Tests updated to the new counts (73 / 19 / 6; 17 cards with 阿是穴 removed, 6 with no main points), plus the reverse index now picks an unused point dynamically instead of hard-coding one. `check_data.py` passes with all 73 formulas' point names resolving.
+
 ## 1.15.1 (2026-12-28)
 
 - **The site now asks search engines to stay away.** `index.html` carries `<meta name="robots" content="noindex, nofollow">` and `public/robots.txt` disallows every crawler, so the deployed site and a local build behave the same way: readable by whoever has the address, not listed anywhere. The content is a textbook revision index plus the machinery for private formulas, which is not something to surface in search results.

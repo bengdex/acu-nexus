@@ -2,7 +2,7 @@
  "dataset": "針灸學·常見針方（教材）",
  "version": "1.0",
  "source": "梁繁榮、王華主編《針灸學》新世紀第五版，中國中醫藥出版社 2021，下篇針灸治療",
- "note": "教材方照錄；概略頁碼為紙本／掃描PDF。未收刺法深度與操作處置，不作臨床針刺指引。 阿是穴無固定位置，已自方表剔除，原方有者記於該方 flags。",
+ "note": "教材方照錄；概略頁碼為紙本／掃描PDF。未收刺法深度與操作處置，不作臨床針刺指引。 阿是穴無固定位置，已自方表剔除，原方有者記於該方 flags。v1.1：加入中風（含附節假性延髓麻痺）與常見針方 v2 的七病二十卡。",
  "fields": [
   "id",
   "section",
@@ -16,8 +16,8 @@
   "page_pdf"
  ],
  "counts": {
-  "items": 42,
-  "diseases": 11
+  "items": 73,
+  "diseases": 19
  },
  "items": [
   {
@@ -1309,6 +1309,930 @@
    "tiers": {
     "main": [
      "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-043",
+   "section": "內科",
+   "disease": "中風",
+   "pattern": "中經絡·肝陽暴亢",
+   "main": [
+    "水溝",
+    "內關",
+    "三陰交",
+    "極泉",
+    "尺澤",
+    "委中"
+   ],
+   "adjunct": [
+    "太沖",
+    "太溪"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "206",
+   "page_pdf": "231",
+   "flags": [
+    "教材主穴為上列六穴，各證型只換配穴"
+   ],
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-044",
+   "section": "內科",
+   "disease": "中風",
+   "pattern": "中經絡·風痰阻絡",
+   "main": [
+    "水溝",
+    "內關",
+    "三陰交",
+    "極泉",
+    "尺澤",
+    "委中"
+   ],
+   "adjunct": [
+    "豐隆",
+    "風池"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "206",
+   "page_pdf": "231",
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-045",
+   "section": "內科",
+   "disease": "中風",
+   "pattern": "中經絡·痰熱腑實",
+   "main": [
+    "水溝",
+    "內關",
+    "三陰交",
+    "極泉",
+    "尺澤",
+    "委中"
+   ],
+   "adjunct": [
+    "曲池",
+    "內庭",
+    "豐隆"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "206",
+   "page_pdf": "231",
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-046",
+   "section": "內科",
+   "disease": "中風",
+   "pattern": "中經絡·氣虛血瘀",
+   "main": [
+    "水溝",
+    "內關",
+    "三陰交",
+    "極泉",
+    "尺澤",
+    "委中"
+   ],
+   "adjunct": [
+    "足三里",
+    "氣海"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "206",
+   "page_pdf": "231",
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-047",
+   "section": "內科",
+   "disease": "中風",
+   "pattern": "中經絡·陰虛風動",
+   "main": [
+    "水溝",
+    "內關",
+    "三陰交",
+    "極泉",
+    "尺澤",
+    "委中"
+   ],
+   "adjunct": [
+    "太溪",
+    "風池"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "206",
+   "page_pdf": "231",
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-048",
+   "section": "內科",
+   "disease": "中風",
+   "pattern": "中臟腑·閉證",
+   "main": [
+    "水溝",
+    "百會",
+    "內關"
+   ],
+   "adjunct": [
+    "少商",
+    "商陽",
+    "中衝",
+    "關衝",
+    "少衝",
+    "少澤",
+    "隱白",
+    "大敦",
+    "湧泉",
+    "足竅陰",
+    "厲兌",
+    "至陰",
+    "合谷",
+    "太沖"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "206",
+   "page_pdf": "231",
+   "flags": [
+    "教材配穴寫「十二井穴」，此處逐穴列出以便點選"
+   ],
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-049",
+   "section": "內科",
+   "disease": "中風",
+   "pattern": "中臟腑·脫證",
+   "main": [
+    "水溝",
+    "百會",
+    "內關"
+   ],
+   "adjunct": [
+    "關元",
+    "氣海",
+    "神闕"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "206",
+   "page_pdf": "231",
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-050",
+   "section": "內科",
+   "disease": "中風",
+   "pattern": "附·假性延髓麻痺",
+   "main": [
+    "水溝",
+    "廉泉",
+    "金津",
+    "玉液",
+    "風池",
+    "翳風"
+   ],
+   "adjunct": [],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "207",
+   "page_pdf": "232",
+   "flags": [
+    "教材主穴另列「咽後壁」，模型無此落點，僅記於此"
+   ],
+   "tiers": {
+    "main": [
+     "361",
+     "extra"
+    ],
+    "adjunct": []
+   }
+  },
+  {
+   "id": "RX-TB-051",
+   "section": "內科",
+   "disease": "面癱",
+   "pattern": "風寒證",
+   "main": [
+    "陽白",
+    "顴髎",
+    "頰車",
+    "地倉",
+    "翳風",
+    "合谷"
+   ],
+   "adjunct": [
+    "風池",
+    "列缺"
+   ],
+   "modify_raw": "人中溝歪斜配水溝；鼻唇溝淺配迎香；頦唇溝歪斜配承漿；眼閉不全配攢竹、崑崙；流淚配承泣；舌麻、味覺減退配廉泉；聽覺過敏配聽宮、中渚。",
+   "modify_points": [],
+   "page_print": "212",
+   "page_pdf": "237",
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-052",
+   "section": "內科",
+   "disease": "面癱",
+   "pattern": "風熱證",
+   "main": [
+    "陽白",
+    "顴髎",
+    "頰車",
+    "地倉",
+    "翳風",
+    "合谷"
+   ],
+   "adjunct": [
+    "外關",
+    "曲池"
+   ],
+   "modify_raw": "人中溝歪斜配水溝；鼻唇溝淺配迎香；頦唇溝歪斜配承漿；眼閉不全配攢竹、崑崙；流淚配承泣；舌麻、味覺減退配廉泉；聽覺過敏配聽宮、中渚。",
+   "modify_points": [],
+   "page_print": "212",
+   "page_pdf": "237",
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-053",
+   "section": "內科",
+   "disease": "面癱",
+   "pattern": "氣血不足",
+   "main": [
+    "陽白",
+    "顴髎",
+    "頰車",
+    "地倉",
+    "翳風",
+    "合谷"
+   ],
+   "adjunct": [
+    "足三里",
+    "氣海"
+   ],
+   "modify_raw": "人中溝歪斜配水溝；鼻唇溝淺配迎香；頦唇溝歪斜配承漿；眼閉不全配攢竹、崑崙；流淚配承泣；舌麻、味覺減退配廉泉；聽覺過敏配聽宮、中渚。",
+   "modify_points": [],
+   "page_print": "212",
+   "page_pdf": "237",
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-054",
+   "section": "內科",
+   "disease": "痹證",
+   "pattern": "行痹（風痹）",
+   "main": [],
+   "adjunct": [
+    "膈俞",
+    "血海"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "213",
+   "page_pdf": "238",
+   "flags": [
+    "教材主穴為阿是穴與局部經穴，兩者均無固定位置；此方只列辨證配穴"
+   ],
+   "tiers": {
+    "main": [],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-055",
+   "section": "內科",
+   "disease": "痹證",
+   "pattern": "痛痹（寒痹）",
+   "main": [],
+   "adjunct": [
+    "腎俞",
+    "腰陽關"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "213",
+   "page_pdf": "238",
+   "flags": [
+    "教材主穴為阿是穴與局部經穴，兩者均無固定位置；此方只列辨證配穴"
+   ],
+   "tiers": {
+    "main": [],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-056",
+   "section": "內科",
+   "disease": "痹證",
+   "pattern": "著痹（濕痹）",
+   "main": [],
+   "adjunct": [
+    "陰陵泉",
+    "足三里"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "213",
+   "page_pdf": "238",
+   "flags": [
+    "教材主穴為阿是穴與局部經穴，兩者均無固定位置；此方只列辨證配穴"
+   ],
+   "tiers": {
+    "main": [],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-057",
+   "section": "內科",
+   "disease": "痹證",
+   "pattern": "熱痹",
+   "main": [],
+   "adjunct": [
+    "大椎",
+    "曲池"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "213",
+   "page_pdf": "238",
+   "flags": [
+    "教材主穴為阿是穴與局部經穴，兩者均無固定位置；此方只列辨證配穴"
+   ],
+   "tiers": {
+    "main": [],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-058",
+   "section": "內科",
+   "disease": "頸椎病（項痹）",
+   "pattern": "風寒痹阻",
+   "main": [
+    "夾脊",
+    "天柱",
+    "後溪",
+    "申脈"
+   ],
+   "adjunct": [
+    "風門",
+    "大椎"
+   ],
+   "modify_raw": "附辨經加穴：督脈、足太陽經證配風府、崑崙；手太陽經證配小海、少澤；手陽明經證配肩髃、曲池、合谷。兼症：頭暈頭痛配百會、風池；噁心嘔吐配中脘、內關；耳鳴耳聾配聽宮、外關。",
+   "modify_points": [],
+   "page_print": "271",
+   "page_pdf": "296",
+   "flags": [
+    "教材主穴含阿是穴（無固定位置，已剔除）與頸夾脊；頸夾脊目前以夾脊組承載"
+   ],
+   "tiers": {
+    "main": [
+     "361",
+     "extra"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-059",
+   "section": "內科",
+   "disease": "頸椎病（項痹）",
+   "pattern": "勞傷血瘀",
+   "main": [
+    "夾脊",
+    "天柱",
+    "後溪",
+    "申脈"
+   ],
+   "adjunct": [
+    "膈俞",
+    "合谷"
+   ],
+   "modify_raw": "附辨經加穴：督脈、足太陽經證配風府、崑崙；手太陽經證配小海、少澤；手陽明經證配肩髃、曲池、合谷。兼症：頭暈頭痛配百會、風池；噁心嘔吐配中脘、內關；耳鳴耳聾配聽宮、外關。",
+   "modify_points": [],
+   "page_print": "271",
+   "page_pdf": "296",
+   "flags": [
+    "教材主穴含阿是穴（無固定位置，已剔除）與頸夾脊；頸夾脊目前以夾脊組承載"
+   ],
+   "tiers": {
+    "main": [
+     "361",
+     "extra"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-060",
+   "section": "內科",
+   "disease": "頸椎病（項痹）",
+   "pattern": "肝腎虧虛",
+   "main": [
+    "夾脊",
+    "天柱",
+    "後溪",
+    "申脈"
+   ],
+   "adjunct": [
+    "肝俞",
+    "腎俞"
+   ],
+   "modify_raw": "附辨經加穴：督脈、足太陽經證配風府、崑崙；手太陽經證配小海、少澤；手陽明經證配肩髃、曲池、合谷。兼症：頭暈頭痛配百會、風池；噁心嘔吐配中脘、內關；耳鳴耳聾配聽宮、外關。",
+   "modify_points": [],
+   "page_print": "271",
+   "page_pdf": "296",
+   "flags": [
+    "教材主穴含阿是穴（無固定位置，已剔除）與頸夾脊；頸夾脊目前以夾脊組承載"
+   ],
+   "tiers": {
+    "main": [
+     "361",
+     "extra"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-061",
+   "section": "內科",
+   "disease": "落枕",
+   "pattern": "督脈、太陽經證",
+   "main": [
+    "天柱",
+    "外勞宮"
+   ],
+   "adjunct": [
+    "後溪",
+    "崑崙"
+   ],
+   "modify_raw": "兼症：肩痛配肩髃，背痛配天宗。",
+   "modify_points": [],
+   "page_print": "273",
+   "page_pdf": "298",
+   "flags": [
+    "教材主穴含阿是穴（無固定位置，已剔除）"
+   ],
+   "tiers": {
+    "main": [
+     "361",
+     "extra"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-062",
+   "section": "內科",
+   "disease": "落枕",
+   "pattern": "少陽經證",
+   "main": [
+    "天柱",
+    "外勞宮"
+   ],
+   "adjunct": [
+    "肩井",
+    "外關"
+   ],
+   "modify_raw": "兼症：肩痛配肩髃，背痛配天宗。",
+   "modify_points": [],
+   "page_print": "273",
+   "page_pdf": "298",
+   "flags": [
+    "教材主穴含阿是穴（無固定位置，已剔除）"
+   ],
+   "tiers": {
+    "main": [
+     "361",
+     "extra"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-063",
+   "section": "婦兒科",
+   "disease": "月經不調",
+   "pattern": "月經後期·實寒（寒凝）",
+   "main": [
+    "氣海",
+    "三陰交",
+    "歸來"
+   ],
+   "adjunct": [
+    "天樞",
+    "神闕",
+    "子宮"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "245",
+   "page_pdf": "270",
+   "flags": [
+    "神闕在教材此處為艾灸穴，不作針刺"
+   ],
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361",
+     "extra"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-064",
+   "section": "婦兒科",
+   "disease": "月經不調",
+   "pattern": "月經後期·虛寒",
+   "main": [
+    "氣海",
+    "三陰交",
+    "歸來"
+   ],
+   "adjunct": [
+    "命門",
+    "關元"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "245",
+   "page_pdf": "270",
+   "flags": [
+    "同上卡補辨分支；神闕為艾灸穴"
+   ],
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-065",
+   "section": "婦兒科",
+   "disease": "月經不調",
+   "pattern": "月經先期·實熱",
+   "main": [
+    "關元",
+    "血海",
+    "三陰交",
+    "地機"
+   ],
+   "adjunct": [
+    "曲池",
+    "太沖"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "245",
+   "page_pdf": "270",
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-066",
+   "section": "婦兒科",
+   "disease": "月經不調",
+   "pattern": "月經先期·虛熱",
+   "main": [
+    "關元",
+    "血海",
+    "三陰交",
+    "地機"
+   ],
+   "adjunct": [
+    "太溪"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "245",
+   "page_pdf": "270",
+   "flags": [
+    "同上卡補辨分支"
+   ],
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-067",
+   "section": "婦兒科",
+   "disease": "月經不調",
+   "pattern": "月經先期·氣虛",
+   "main": [
+    "關元",
+    "血海",
+    "三陰交",
+    "地機"
+   ],
+   "adjunct": [
+    "足三里",
+    "氣海",
+    "脾俞"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "245",
+   "page_pdf": "270",
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-068",
+   "section": "婦兒科",
+   "disease": "月經不調",
+   "pattern": "先後無定期·肝鬱",
+   "main": [
+    "關元",
+    "三陰交",
+    "肝俞"
+   ],
+   "adjunct": [
+    "期門",
+    "太沖"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "245",
+   "page_pdf": "270",
+   "flags": [
+    "教材另列腎虛配腎俞、太溪；脾虛配脾俞、足三里；月經過多配隱白，均為附註，不另立卡"
+   ],
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-069",
+   "section": "五官科",
+   "disease": "耳鳴耳聾",
+   "pattern": "肝膽火旺（實證）",
+   "main": [
+    "聽會",
+    "翳風",
+    "中渚",
+    "俠溪"
+   ],
+   "adjunct": [
+    "行間",
+    "丘墟"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "284",
+   "page_pdf": "309",
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-070",
+   "section": "五官科",
+   "disease": "耳鳴耳聾",
+   "pattern": "腎精虧虛（虛證）",
+   "main": [
+    "聽宮",
+    "翳風",
+    "太溪",
+    "腎俞"
+   ],
+   "adjunct": [],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "284",
+   "page_pdf": "309",
+   "flags": [
+    "教材此證未另列固定配穴"
+   ],
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": []
+   }
+  },
+  {
+   "id": "RX-TB-071",
+   "section": "五官科",
+   "disease": "耳鳴耳聾",
+   "pattern": "外感風邪（實證）",
+   "main": [
+    "聽會",
+    "翳風",
+    "中渚",
+    "俠溪"
+   ],
+   "adjunct": [
+    "風池",
+    "外關"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "284",
+   "page_pdf": "309",
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-072",
+   "section": "內科",
+   "disease": "鬱證",
+   "pattern": "肝氣鬱結",
+   "main": [
+    "百會",
+    "印堂",
+    "神門",
+    "太沖",
+    "內關",
+    "膻中"
+   ],
+   "adjunct": [
+    "期門",
+    "肝俞"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "223",
+   "page_pdf": "248",
+   "flags": [
+    "教材另有氣鬱化火、痰氣鬱結、心神失養、肝腎虧虛，此版只取兩分支"
+   ],
+   "tiers": {
+    "main": [
+     "361",
+     "extra"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-073",
+   "section": "內科",
+   "disease": "鬱證",
+   "pattern": "心脾兩虛",
+   "main": [
+    "百會",
+    "印堂",
+    "神門",
+    "太沖",
+    "內關",
+    "膻中"
+   ],
+   "adjunct": [
+    "心俞",
+    "脾俞"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "223",
+   "page_pdf": "248",
+   "flags": [
+    "同上卡另一分支"
+   ],
+   "tiers": {
+    "main": [
+     "361",
+     "extra"
     ],
     "adjunct": [
      "361"

@@ -15,18 +15,18 @@ const src = JSON.parse(readFileSync(root + '/data/rx-textbook.v1.json', 'utf8'))
 let pass = 0;
 const ok = (name: string, fn: () => void) => { fn(); pass++; console.log('✓', name); };
 
-ok('42 方、id 唯一、與來源檔方數一致', () => {
-  assert.equal(TEXTBOOK_RX.length, 42);
+ok('73 方、id 唯一、與來源檔方數一致', () => {
+  assert.equal(TEXTBOOK_RX.length, 73);
   assert.equal(TEXTBOOK_RX.length, src.items.length);
-  assert.equal(new Set(TEXTBOOK_RX.map((r) => r.id)).size, 42);
+  assert.equal(new Set(TEXTBOOK_RX.map((r) => r.id)).size, 73);
   for (const id of src.items.map((i: { id: string }) => i.id)) {
     assert.ok(TEXTBOOK_RX.some((r) => r.id === id), `缺 ${id}`);
   }
 });
 
-ok('11 病、4 科，分組清單與方一致', () => {
-  assert.equal(TEXTBOOK_DISEASES.length, 11);
-  assert.equal(TEXTBOOK_SECTIONS.length, 4);
+ok('19 病、6 科，分組清單與方一致', () => {
+  assert.equal(TEXTBOOK_DISEASES.length, 19);
+  assert.equal(TEXTBOOK_SECTIONS.length, 6);
   for (const d of TEXTBOOK_DISEASES) assert.ok(TEXTBOOK_RX.some((r) => r.disease === d), d);
   for (const r of TEXTBOOK_RX) {
     assert.ok(TEXTBOOK_DISEASES.includes(r.disease), r.id);
@@ -52,8 +52,10 @@ ok('阿是穴已剔除：穴表不含阿是，原方有者以旗標記錄', () =
     const parts = [...r.main, ...r.adjunct, ...r.mainExtra.map((e) => e.name), ...r.adjunctExtra.map((e) => e.name)];
     assert.ok(!parts.some((x) => x.includes('阿是') || x === 'ashi'), `${r.id} 仍含阿是穴`);
   }
-  assert.equal(TEXTBOOK_RX.filter((r) => r.ashiRemoved).length, 8);   // 原方含阿是穴
-  assert.equal(TEXTBOOK_RX.filter((r) => !r.main.length).length, 2);   // 主穴僅阿是穴者
+  // 17＝原 42 方中 8 方＋痹證 4＋項痹 3＋落枕 2（後三者的主穴都含阿是穴）
+  assert.equal(TEXTBOOK_RX.filter((r) => r.ashiRemoved).length, 17);
+  // 6＝原 2 方＋痹證 4（主穴為「阿是穴與局部經穴」，兩者皆無固定位置）
+  assert.equal(TEXTBOOK_RX.filter((r) => !r.main.length).length, 6);
 });
 
 ok('抽樣：面痛方主穴＝四白、下關、地倉、合谷、太沖、內庭', () => {
@@ -68,10 +70,12 @@ ok('抽樣：哮喘風寒方把定喘列為奇穴而非 361 穴碼', () => {
   assert.deepEqual(r.mainExtra, [{ name: '定喘', code: 'EX-B1' }]);
 });
 
-ok('模型未收的三個穴（太阳、定喘、安眠）站內都有落點，前端可跳', () => {
+ok('方表用到的奇穴站內都有落點，前端可跳', () => {
   const names = new Set<string>();
   for (const r of TEXTBOOK_RX) for (const e of [...r.mainExtra, ...r.adjunctExtra]) names.add(e.name);
-  assert.deepEqual([...names].sort(), ['太阳', '定喘', '安眠'].sort());
+  // 太陽、定喘、安眠、印堂、外勞宮、夾脊、子宮、金津、玉液（中風與 v2 七病帶進來的整組）
+  assert.deepEqual([...names].sort(),
+    ['印堂', '外劳宫', '太阳', '夹脊', '子宫', '安眠', '定喘', '玉液', '金津'].sort());
   // 奇穴表名為繁體、生成檔存簡體，比對用互相包含
   for (const n of names) {
     const hit = extra.find((x) => foldZh(x.name) === foldZh(n));

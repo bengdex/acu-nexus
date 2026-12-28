@@ -29,7 +29,10 @@ ok('切片：前 3 條、總數與剩餘數一致', () => {
   assert.equal(s.total, rxForCode('BL13').length);
   assert.equal(s.shown.length, Math.min(3, s.total));
   assert.equal(s.more, Math.max(0, s.total - 3));
-  const none = rxIndexSlices('SI1', 3);   // 教材方未用的穴
+  // 教材方未用的穴（動態挑一個，方表擴充後也不會壞）：中風閉證收十二井穴後 SI1 已被用到
+  const used = new Set(TEXTBOOK_RX.flatMap((r) => [...r.main, ...r.adjunct]));
+  const unused = [...realCodes].find((c) => !used.has(c))!;
+  const none = rxIndexSlices(unused, 3);
   assert.equal(none.total, 0);
   assert.equal(none.more, 0);
 });
