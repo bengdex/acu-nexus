@@ -1,4 +1,3 @@
+# 站主決定不讓搜尋引擎收錄：公開站是教材複習索引與私有針方機制的載體，不宜進入檢索結果。
 User-agent: *
-Allow: /
-
-Sitemap: {{SITE_URL}}sitemap.xml
+Disallow: /

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.15.1 (2026-12-28)
+
+- **The site now asks search engines to stay away.** `index.html` carries `<meta name="robots" content="noindex, nofollow">` and `public/robots.txt` disallows every crawler, so the deployed site and a local build behave the same way: readable by whoever has the address, not listed anywhere. The content is a textbook revision index plus the machinery for private formulas, which is not something to surface in search results.
+- The Traditional Chinese README no longer lists the Hugging Face dataset mirror; the DOI line stays as the canonical dataset reference.
+- No functional change to the app; pool, review and private-formula behaviour are untouched.
+
 ## 1.15.0 (2026-12-28)
 
 - **Review shows today, and by type.** A line under the buttons reads how many cards were answered today and how many were right (a small daily counter, reset at local midnight), and a five-row table gives right/wrong over the pool for each kind of card. The row is `answered/pool` with the rate beside it, so a weak kind is visible instead of guessed at. Unanswered kinds show 「—」 rather than 0%, which would read as "always wrong".

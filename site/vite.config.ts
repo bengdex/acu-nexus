@@ -3,7 +3,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { REPO_URL, SITE_URL, VERSION, YEAR, TITLE, LAB_URL } from './src/config';
 
-// Fills {{TOKENS}} in index.html and in templates/* (llms.txt, robots.txt, sitemap.xml) from src/config.ts and from
+// Fills {{TOKENS}} in index.html and in templates/* (llms.txt, robots.txt) from src/config.ts and from
 // the dataset itself, so URLs, sizes and the example record are never typed twice.
 const root = resolve(__dirname, '..');
 const manifest = JSON.parse(readFileSync(resolve(root, 'data/manifest.json'), 'utf8'));
