@@ -183,3 +183,79 @@ export function mixDeck(ids: string[], n: number, order: string[] = MIX_ORDER): 
   }
   return out;
 }
+
+/**
+ * 每日作答計數：只記「今天答了幾題、對了幾個」，跨日自動歸零。
+ * 和排程統計分開存，因為排程是跨日的長期狀態，日計數每天都要重來。
+ */
+const DKEY = 'acu-nexus.review.daily.v1';
+
+export interface Daily {
+  /** 本地日期 YYYY-MM-DD */
+  date: string;
+  done: number;
+  right: number;
+}
+
+export function todayKey(now = Date.now()): string {
+  const d = new Date(now);
+  const p = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+
+export function loadDaily(raw?: string | null, now = Date.now()): Daily {
+  const fresh: Daily = { date: todayKey(now), done: 0, right: 0 };
+  const text = raw ?? (typeof localStorage === 'undefined' ? null : localStorage.getItem(DKEY));
+  if (!text) return fresh;
+  try {
+    const o = JSON.parse(text) as Partial<Daily>;
+    if (typeof o.date !== 'string' || o.date !== fresh.date) return fresh;
+    return { date: fresh.date, done: sane(o.done, 0), right: sane(o.right, 0) };
+  } catch {
+    return fresh;
+  }
+}
+
+export function saveDaily(d: Daily): void {
+  if (typeof localStorage === 'undefined') return;
+  localStorage.setItem(DKEY, JSON.stringify(d));
+}
+
+/** 記一題；跨日就先歸零再記。 */
+export function bumpDaily(d: Daily, ok: boolean, now = Date.now()): Daily {
+  const base = d.date === todayKey(now) ? d : { date: todayKey(now), done: 0, right: 0 };
+  return { date: base.date, done: base.done + 1, right: base.right + (ok ? 1 : 0) };
+}
+
+/** 一種題型的統計列。rate 為 null 表示這一型還沒答過，不是 0 分。 */
+export interface KindStat {
+  kind: string;
+  /** 卡池裡這一型有幾張 */
+  total: number;
+  right: number;
+  wrong: number;
+  /** 正確率 0–1；沒答過為 null */
+  rate: number | null;
+}
+
+/**
+ * 按題型統計正確率。順序照 MIX_ORDER，卡池裡沒有的型不列。
+ * 這裡用 right/wrong 而不是 seen：seen 含「出過但沒答」，會把正確率壓低。
+ */
+export function typeStats(stats: Stats, ids: string[], order: string[] = MIX_ORDER): KindStat[] {
+  const m = new Map<string, KindStat>();
+  for (const id of ids) {
+    const k = kindOf(id);
+    let row = m.get(k);
+    if (!row) { row = { kind: k, total: 0, right: 0, wrong: 0, rate: null }; m.set(k, row); }
+    row.total++;
+    const s = stats[id];
+    if (s) { row.right += s.right; row.wrong += s.wrong; }
+  }
+  for (const row of m.values()) {
+    const n = row.right + row.wrong;
+    row.rate = n > 0 ? row.right / n : null;
+  }
+  const keys = [...order.filter((k) => m.has(k)), ...[...m.keys()].filter((k) => !order.includes(k))];
+  return keys.map((k) => m.get(k)!);
+}

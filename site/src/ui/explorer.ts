@@ -19,7 +19,7 @@ import { TEXTBOOK_RX, TEXTBOOK_DISEASES, type TextbookRx } from './rx-textbook';
 import { rxIndexSlices, rxTitle } from './rx-index';
 import { NI_FORMULAS, niCodes, type NiFormula } from './ni-formulas';
 import { splitModify, type ModifyDictEntry } from './rx-modify';
-import { buildOptions, dueIds, grade, lastWrongIds, loadStats, mixDeck, rng, saveStats, seedOf, weakIds, type Stats } from './review';
+import { buildOptions, bumpDaily, dueIds, grade, lastWrongIds, loadDaily, loadStats, mixDeck, rng, saveDaily, saveStats, seedOf, typeStats, weakIds, type Daily, type Stats } from './review';
 import { loadFavs, persistFavs, toggleFav } from './rx-fav';
 import { loadCustomRx, persistCustomRx, mergeCodes, newCustomId, type CustomRx } from './custom-rx';
 import { loadDoc, persistDoc, distMm, newAnnoId, exportJSON, importJSON, appendDoc, mirrorSide, emptyDoc, ANNO_BACKUP_KEY, type AnnoDoc, type AnnoPoint, type AnnoSide, type AnnoEndpoint, type Vec3 } from './annotate';
@@ -132,10 +132,15 @@ export class Explorer {
   private nearbySet = new Set<number>();
   private groupSel: string | null = null;
   private rvStats: Stats = loadStats();
+  private rvDaily: Daily = loadDaily();
   private rvDeck: string[] = [];
   private rvCodeNames?: Map<string, string>;
   private rvIdx = -1;
   private rvPicked: number | null = null;
+  /** 只練某一型（null＝五型混合）。 */
+  private rvKind: string | null = null;
+  /** 本輪逐題結果，收尾時拿來算成績與錯卡。 */
+  private rvRound: { id: string; ok: boolean }[] = [];
   private rxFavs: string[] = loadFavs(); // 收藏的教材方 id（加入序） // 特定穴分組/針方選擇 id（'shu'、'shu:LU'、simple id、'rx:<id>'、'custom:<id>'），null＝未選
   private customRx: CustomRx[] = [];
   /** 穴位卡「見於這些方」是否已展開全部條目。 */
@@ -475,6 +480,9 @@ export class Explorer {
       `<div class="b-row rv-btns">` +
       `<button type="button" class="btn" data-rv-start data-t="rvStart"></button>` +
       `<button type="button" class="btn" data-rv-export data-t="rvExport"></button></div>` +
+      `<div class="b-row rv-kinds" data-rv-kinds></div>` +
+      `<p class="rv-today" data-rv-today></p>` +
+      `<div class="rv-types" data-rv-types></div>` +
       `<div class="rv-box" data-rv-box hidden></div>` +
       `<div class="rv-lists">` +
       `<div class="rv-list" data-rv-weak-box hidden><p class="rv-lt"><span data-t="rvWeak"></span>` +
@@ -563,6 +571,13 @@ export class Explorer {
         this.annoGroup = null; this.annoSel = null;
         this.renderAnnos();
         if (this.annoBlock) this.frameExtraBlock(this.annoBlock); // 切到某區就把它框進視野
+        return;
+      }
+      const kindBtn = el.closest<HTMLElement>('[data-rv-kind]');
+      if (kindBtn) {
+        const k = kindBtn.dataset.rvKind || '';
+        this.rvKind = k && k !== this.rvKind ? k : null;
+        this.renderRvKinds();
         return;
       }
       if (el.closest('[data-rv-start]')) { this.startRv(); return; }
@@ -1203,9 +1218,63 @@ export class Explorer {
     if (!box || !dueEl) return;
     const pool = this.rvPool();
     dueEl.textContent = String(dueIds(this.rvStats, pool, Date.now()).length);
+    this.renderRvKinds();
+    this.renderRvToday();
+    this.renderRvTypes();
     this.renderRvLists();
     if (this.rvIdx < 0) { box.hidden = true; box.innerHTML = ''; return; }
     this.renderRvQuestion();
+  }
+
+  /** 卡池 id 的前綴就是題型（p/x/xa/r/rm），只練某一型時在這裡過濾。 */
+  private kindPool(pool: string[], kind: string | null = this.rvKind): string[] {
+    if (!kind) return pool;
+    return pool.filter((id) => id.slice(0, id.indexOf(':')) === kind);
+  }
+
+  /** 五型 chips：點一下只練那一型，再點一次回到混合。chip 上帶該型到期數。 */
+  private renderRvKinds() {
+    const el = this.panel?.querySelector<HTMLElement>('[data-rv-kinds]');
+    if (!el) return;
+    const s = t();
+    const all = this.rvPool();
+    const names: Record<string, string> = { p: s.rvKp, x: s.rvKx, xa: s.rvKxa, r: s.rvKr, rm: s.rvKrm };
+    const kinds = ['p', 'x', 'xa', 'r', 'rm'].filter((k) => this.kindPool(all, k).length > 0);
+    const now = Date.now();
+    const chip = (k: string | null, label: string) => {
+      const n = dueIds(this.rvStats, this.kindPool(all, k), now).length;
+      const on = (k ?? null) === this.rvKind;
+      return `<button type="button" class="rbtn rv-kind${on ? ' on' : ''}" data-rv-kind="${esc(k ?? '')}"` +
+        ` aria-pressed="${on}">${esc(label)}<i>${n}</i></button>`;
+    };
+    el.innerHTML = chip(null, s.rvAll) + kinds.map((k) => chip(k, names[k] ?? k)).join('');
+  }
+
+  /** 今日進度：今天答了幾題、對了幾個。跨日自動歸零，所以只顯示當天。 */
+  private renderRvToday() {
+    const el = this.panel?.querySelector<HTMLElement>('[data-rv-today]');
+    if (!el) return;
+    const s = t();
+    const d = this.rvDaily;
+    const pct = d.done > 0 ? `${Math.round((d.right / d.done) * 100)}%` : '—';
+    el.textContent = `${s.rvToday.replace('{d}', String(d.done)).replace('{r}', String(d.right))} · ${pct}`;
+  }
+
+  /** 各題型正確率：看得出哪一型弱，下一輪就專門練那一型。 */
+  private renderRvTypes() {
+    const el = this.panel?.querySelector<HTMLElement>('[data-rv-types]');
+    if (!el) return;
+    const s = t();
+    const rows = typeStats(this.rvStats, this.rvPool());
+    const names: Record<string, string> = { p: s.rvKp, x: s.rvKx, xa: s.rvKxa, r: s.rvKr, rm: s.rvKrm };
+    el.innerHTML = `<p class="rv-lt">${esc(s.rvTypes)}</p><ul class="rv-type-rows">` +
+      rows.map((r) => {
+        const n = r.right + r.wrong;
+        const pct = r.rate === null ? '—' : `${Math.round(r.rate * 100)}%`;
+        return `<li><span class="rv-tk">${esc(names[r.kind] ?? r.kind)}</span>` +
+          `<span class="mk">${n}/${r.total}</span>` +
+          `<b class="rv-tp">${pct}</b></li>`;
+      }).join('') + `</ul>`;
   }
 
   private renderRvQuestion() {
@@ -1214,8 +1283,19 @@ export class Explorer {
     const s = t();
     box.hidden = false;
     if (this.rvIdx >= this.rvDeck.length) {
+      const right = this.rvRound.filter((r) => r.ok).length;
+      const wrong = this.rvRound.filter((r) => !r.ok);
+      const miss = wrong.length
+        ? `<p class="rv-lt">${esc(s.rvWrongList)}<span class="mk">${wrong.length}</span></p>` +
+          `<ul class="rv-chips">${wrong.map((r) =>
+            `<li><button type="button" class="rv-chip" data-rv-card="${esc(r.id)}">${esc(this.rvCardLabel(r.id))}</button></li>`
+          ).join('')}</ul>`
+        : '';
       box.innerHTML = `<p class="rv-q">${esc(s.rvDone)}</p>` +
-        `<div class="b-row rv-actions"><button type="button" class="btn" data-rv-quit>${esc(s.rvQuit)}</button></div>`;
+        `<p class="rv-score">${esc(s.rvRoundScore.replace('{r}', String(right)).replace('{n}', String(this.rvRound.length)))}</p>` +
+        miss +
+        `<div class="b-row rv-actions"><button type="button" class="btn" data-rv-start>${esc(s.rvStart)}</button>` +
+        `<button type="button" class="btn" data-rv-quit>${esc(s.rvQuit)}</button></div>`;
       this.rvIdx = -1;
       return;
     }
@@ -1258,10 +1338,17 @@ export class Explorer {
     const q = this.rvQuestion(id);
     if (!q) return;
     this.rvPicked = i;
-    this.rvStats = grade(this.rvStats, id, i === q.answer);
+    const ok = i === q.answer;
+    this.rvStats = grade(this.rvStats, id, ok);
     saveStats(this.rvStats);
+    this.rvRound.push({ id, ok });
+    this.rvDaily = bumpDaily(this.rvDaily, ok);
+    saveDaily(this.rvDaily);
     this.renderRvQuestion();
     this.renderRvLists();
+    this.renderRvToday();
+    this.renderRvTypes();
+    this.renderRvKinds();
   }
 
   /**
@@ -1453,21 +1540,34 @@ export class Explorer {
   }
 
   /** 清單上的卡片：穴位跳到 3D 並開卡，針方跳到該方並隔離。 */
+  /**
+   * 從複習卡跳到對應的實物：穴位卡跳 361 穴，奇穴組跳該組第一個落點並開標註卡，
+   * 針方（取穴、加減）跳那一方。奇穴以前會被當成針方 id 去開方，開出來是空的。
+   */
   private rvJump(id: string) {
-    if (id.startsWith('p:')) {
-      const code = id.slice(2);
-      const p = this.atlas.byId.get(`${code}_L`) || this.atlas.byId.get(`${code}_M`) || this.atlas.byId.get(`${code}_R`);
+    const i = id.indexOf(':');
+    const kind = i > 0 ? id.slice(0, i) : 'p';
+    const rest = i > 0 ? id.slice(i + 1) : id;
+    if (kind === 'p') {
+      const p = this.atlas.byId.get(`${rest}_L`) || this.atlas.byId.get(`${rest}_M`) || this.atlas.byId.get(`${rest}_R`);
       if (p) this.select(p, true);
       return;
     }
-    this.openRxTab(`tb:${id.slice(2)}`);
+    if (kind === 'x' || kind === 'xa') {
+      const hit = this.annoDoc.points.find((x) => x.origin === 'builtin' && x.id.split('-')[1] === rest);
+      if (!hit) return;
+      this.pickAnno(hit.id);
+      this.panel.querySelector<HTMLElement>(`[data-anno-pick="${hit.id}"]`)?.scrollIntoView({ block: 'center' });
+      return;
+    }
+    this.openRxTab(`tb:${rest}`);
   }
 
   /** 開一輪：取到期卡最多十張，順序由卡 id 決定，同一天重開順序一致。 */
   private startRv(only?: 'weak' | 'last') {
     const s = t();
     const box = this.panel.querySelector<HTMLElement>('[data-rv-box]');
-    const pool = this.rvPool();
+    const pool = this.kindPool(this.rvPool());
     const due = only === 'weak' ? weakIds(this.rvStats, pool)
       : only === 'last' ? lastWrongIds(this.rvStats, pool)
       : dueIds(this.rvStats, pool, Date.now());
@@ -1479,6 +1579,7 @@ export class Explorer {
     this.rvDeck = mixDeck(this.rvOrder(due), 10);
     this.rvIdx = 0;
     this.rvPicked = null;
+    this.rvRound = [];
     this.renderRvQuestion();
   }
 

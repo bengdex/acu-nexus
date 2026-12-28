@@ -1,4 +1,4 @@
-import { INTERVALS, MAX_BOX, emptyStat, loadStats, saveStats, dueIds, grade, seedOf, rng, buildOptions, weakIds, lastWrongIds, mixDeck } from '../site/src/ui/review';
+import { INTERVALS, MAX_BOX, emptyStat, loadStats, saveStats, dueIds, grade, seedOf, rng, buildOptions, weakIds, lastWrongIds, mixDeck, todayKey, loadDaily, bumpDaily, typeStats } from '../site/src/ui/review';
 
 let pass = 0;
 const fails: string[] = [];
@@ -82,6 +82,32 @@ check('emptyStat 立即到期', emptyStat(t0).due === t0 && emptyStat(t0).box ==
 let saved = false;
 try { saveStats({ A: emptyStat(t0) }); saved = true; } catch { saved = false; }
 check('saveStats 不拋錯', saved);
+
+// 每日計數：跨日歸零、只記當天
+const d0 = { date: todayKey(t0), done: 0, right: 0 };
+check('今日鍵是本地日期', /^\d{4}-\d{2}-\d{2}$/.test(todayKey(t0)), todayKey(t0));
+const dA = bumpDaily(d0, true, t0);
+const dB = bumpDaily(dA, false, t0 + 1000);
+check('連答兩題計數', dB.done === 2 && dB.right === 1, dB);
+check('跨日歸零', bumpDaily(dB, false, t0 + DAY).done === 1 && bumpDaily(dB, false, t0 + DAY).right === 0);
+check('壞資料當空', loadDaily('{oops', t0).done === 0);
+check('舊日期的紀錄不沿用', loadDaily(JSON.stringify({ date: '2000-01-01', done: 9, right: 9 }), t0).done === 0);
+check('同日紀錄讀得回來', loadDaily(JSON.stringify(dB), t0).right === 1);
+
+// 各型正確率：用 right/wrong 算，未答的型為 null
+const stats2 = {
+  'p:A': { box: 1, lastOk: true, due: t0, seen: 3, right: 2, wrong: 1, last: t0 },
+  'x:1': { box: 0, lastOk: false, due: t0, seen: 1, right: 0, wrong: 1, last: t0 },
+  'rm:R1': { box: 2, lastOk: true, due: t0, seen: 2, right: 2, wrong: 0, last: t0 },
+};
+const ts = typeStats(stats2, ['p:A', 'p:B', 'x:1', 'xa:1', 'r:R1', 'rm:R1']);
+check('型別順序照 MIX_ORDER', ts.map((r) => r.kind).join(',') === 'p,x,xa,r,rm', ts.map((r) => r.kind));
+check('未答型的正確率為 null', ts.find((r) => r.kind === 'xa')!.rate === null);
+check('卡數統計到池子', ts.find((r) => r.kind === 'p')!.total === 2);
+check('穴位型正確率 2/3', Math.abs(ts.find((r) => r.kind === 'p')!.rate! - 2 / 3) < 1e-9);
+check('奇穴型全錯為 0', ts.find((r) => r.kind === 'x')!.rate === 0);
+check('加減型全對為 1', ts.find((r) => r.kind === 'rm')!.rate === 1);
+check('空池回空表', typeStats({}, []).length === 0);
 
 export const result = { pass, fails };
 console.log(`review: ${pass} 項通過${fails.length ? `，${fails.length} 項失敗` : ''}`);

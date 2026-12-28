@@ -770,3 +770,21 @@ html[data-theme="dark"] .ref-badge { background: #3a332b; color: #cbb89a; }
 .tcm-dual { font-style: normal; font-size: 9.5px; color: var(--muted, #8a8279); margin-left: 2px; }
 .tcm-chips { display: flex; flex-wrap: wrap; gap: 4px; }
 .tcm-alias { font-style: normal; font-size: 9.5px; color: var(--ink-2, #5b544c); opacity: .75; margin-left: 3px; }
+
+/* 複習：今日進度與各型正確率 */
+.rv-today { margin: 0 0 4px; font-size: 11.5px; color: var(--muted, #8a8279); font-family: var(--mono, monospace); }
+.rv-types { margin: 0 0 8px; }
+.rv-type-rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.rv-type-rows li { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--ink-2, #5b544c); }
+.rv-type-rows .mk { font-size: 10.5px; color: var(--muted, #8a8279); font-family: var(--mono, monospace); }
+.rv-type-rows .rv-tp { margin-left: auto; font-weight: 600; font-size: 11.5px; color: var(--ink, #2a2622); }
+
+/* 複習：五型 chips（只練某一型） */
+.rv-kinds { margin: 2px 0 6px; }
+.rv-kind { padding: 1px 7px; font-size: 11.5px; }
+.rv-kind i { font-style: normal; margin-left: 4px; font-size: 10.5px; opacity: .7; font-family: var(--mono, monospace); }
+.rv-kind.on { background: var(--ink, #2a2622); border-color: var(--ink, #2a2622); color: #fff; }
+.rv-kind.on i { opacity: .85; color: #d8d2c8; }
+
+/* 複習：一輪收尾的成績 */
+.rv-score { margin: 0 0 6px; font-size: 12.5px; color: var(--ink, #2a2622); font-weight: 600; }
