@@ -2,7 +2,7 @@
  "dataset": "針灸學·常見針方（教材）",
  "version": "1.0",
  "source": "梁繁榮、王華主編《針灸學》新世紀第五版，中國中醫藥出版社 2021，下篇針灸治療",
- "note": "教材方照錄；概略頁碼為紙本／掃描PDF。未收刺法深度與操作處置，不作臨床針刺指引。 阿是穴無固定位置，已自方表剔除，原方有者記於該方 flags。v1.1：加入中風（含附節假性延髓麻痺）與常見針方 v2 的七病二十卡。",
+ "note": "教材方照錄；概略頁碼為紙本／掃描PDF。未收刺法深度與操作處置，不作臨床針刺指引。 阿是穴無固定位置，已自方表剔除，原方有者記於該方 flags。 v1.1：加入中風（含附節假性延髓麻痺）與常見針方 v2 的七病二十卡。 v1.2：加入第七章內科病證 208–244 頁（眩暈至高血壓、頭痛、痿證、癲狂、癇病、癡呆、顫證、消渴、脅痛、胃痛、腹痛、嘔吐、呃逆、痢疾、便秘、癃閉、陽痿、遺精、瘧疾及八個附節），並補齊感冒體虛與鬱證四型。",
  "fields": [
   "id",
   "section",
@@ -16,8 +16,8 @@
   "page_pdf"
  ],
  "counts": {
-  "items": 73,
-  "diseases": 19
+  "items": 195,
+  "diseases": 38
  },
  "items": [
   {
@@ -2229,6 +2229,3688 @@
    "flags": [
     "同上卡另一分支"
    ],
+   "tiers": {
+    "main": [
+     "361",
+     "extra"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-074",
+   "section": "內科",
+   "disease": "眩暈",
+   "pattern": "實證｜肝陽上亢",
+   "main": [
+    "百會",
+    "風池",
+    "內關",
+    "太沖"
+   ],
+   "adjunct": [
+    "行間",
+    "俠溪",
+    "太溪"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "208",
+   "page_pdf": "233",
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-075",
+   "section": "內科",
+   "disease": "眩暈",
+   "pattern": "實證｜痰濕中阻",
+   "main": [
+    "百會",
+    "風池",
+    "內關",
+    "太沖"
+   ],
+   "adjunct": [
+    "中脘",
+    "豐隆",
+    "陰陵泉"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "208",
+   "page_pdf": "233",
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-076",
+   "section": "內科",
+   "disease": "眩暈",
+   "pattern": "虛證｜腎精虧虛",
+   "main": [
+    "百會",
+    "風池",
+    "肝俞",
+    "腎俞",
+    "足三里"
+   ],
+   "adjunct": [
+    "志室",
+    "懸鐘",
+    "三陰交"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "209",
+   "page_pdf": "234",
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-077",
+   "section": "內科",
+   "disease": "眩暈",
+   "pattern": "虛證｜氣血不足",
+   "main": [
+    "百會",
+    "風池",
+    "肝俞",
+    "腎俞",
+    "足三里"
+   ],
+   "adjunct": [
+    "氣海",
+    "脾俞",
+    "腎俞"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "209",
+   "page_pdf": "234",
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-078",
+   "section": "內科",
+   "disease": "眩暈",
+   "pattern": "附·高血壓｜肝火亢盛",
+   "main": [
+    "百會",
+    "風池",
+    "太沖",
+    "合谷",
+    "曲池",
+    "三陰交"
+   ],
+   "adjunct": [
+    "行間",
+    "俠溪"
+   ],
+   "modify_raw": "頭暈頭重配太陽、頭維；心悸失眠配內關、神門。",
+   "modify_points": [],
+   "page_print": "209",
+   "page_pdf": "234",
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-079",
+   "section": "內科",
+   "disease": "眩暈",
+   "pattern": "附·高血壓｜陰虛陽亢",
+   "main": [
+    "百會",
+    "風池",
+    "太沖",
+    "合谷",
+    "曲池",
+    "三陰交"
+   ],
+   "adjunct": [
+    "肝俞",
+    "腎俞"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "209",
+   "page_pdf": "234",
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-080",
+   "section": "內科",
+   "disease": "眩暈",
+   "pattern": "附·高血壓｜痰濕壅盛",
+   "main": [
+    "百會",
+    "風池",
+    "太沖",
+    "合谷",
+    "曲池",
+    "三陰交"
+   ],
+   "adjunct": [
+    "豐隆",
+    "中脘"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "209",
+   "page_pdf": "234",
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-081",
+   "section": "內科",
+   "disease": "眩暈",
+   "pattern": "附·高血壓｜氣虛血瘀",
+   "main": [
+    "百會",
+    "風池",
+    "太沖",
+    "合谷",
+    "曲池",
+    "三陰交"
+   ],
+   "adjunct": [
+    "足三里",
+    "膈俞"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "209",
+   "page_pdf": "234",
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-082",
+   "section": "內科",
+   "disease": "眩暈",
+   "pattern": "附·高血壓｜陰陽兩虛",
+   "main": [
+    "百會",
+    "風池",
+    "太沖",
+    "合谷",
+    "曲池",
+    "三陰交"
+   ],
+   "adjunct": [
+    "關元",
+    "腎俞"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "209",
+   "page_pdf": "234",
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-083",
+   "section": "內科",
+   "disease": "頭痛",
+   "pattern": "陽明頭痛",
+   "main": [
+    "頭維",
+    "印堂",
+    "陽白",
+    "合谷",
+    "內庭"
+   ],
+   "adjunct": [],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "210",
+   "page_pdf": "235",
+   "flags": [
+    "辨證配穴見「全頭痛」卡；教材此型主穴含阿是穴",
+    "教材原方含阿是穴（無固定位置），已剔除"
+   ],
+   "tiers": {
+    "main": [
+     "361",
+     "extra"
+    ],
+    "adjunct": []
+   }
+  },
+  {
+   "id": "RX-TB-084",
+   "section": "內科",
+   "disease": "頭痛",
+   "pattern": "少陽頭痛",
+   "main": [
+    "風池",
+    "太陽",
+    "率谷",
+    "外關",
+    "足臨泣"
+   ],
+   "adjunct": [],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "210",
+   "page_pdf": "235",
+   "flags": [
+    "辨證配穴見「全頭痛」卡；教材此型主穴含阿是穴",
+    "教材原方含阿是穴（無固定位置），已剔除"
+   ],
+   "tiers": {
+    "main": [
+     "361",
+     "extra"
+    ],
+    "adjunct": []
+   }
+  },
+  {
+   "id": "RX-TB-085",
+   "section": "內科",
+   "disease": "頭痛",
+   "pattern": "太陽頭痛",
+   "main": [
+    "天柱",
+    "後頂",
+    "後溪",
+    "申脈"
+   ],
+   "adjunct": [],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "210",
+   "page_pdf": "235",
+   "flags": [
+    "辨證配穴見「全頭痛」卡；教材此型主穴含阿是穴",
+    "教材原方含阿是穴（無固定位置），已剔除"
+   ],
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": []
+   }
+  },
+  {
+   "id": "RX-TB-086",
+   "section": "內科",
+   "disease": "頭痛",
+   "pattern": "厥陰頭痛",
+   "main": [
+    "百會",
+    "四神聰",
+    "內關",
+    "太沖"
+   ],
+   "adjunct": [],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "210",
+   "page_pdf": "235",
+   "flags": [
+    "辨證配穴見「全頭痛」卡；教材此型主穴含阿是穴",
+    "教材原方含阿是穴（無固定位置），已剔除"
+   ],
+   "tiers": {
+    "main": [
+     "361",
+     "extra"
+    ],
+    "adjunct": []
+   }
+  },
+  {
+   "id": "RX-TB-087",
+   "section": "內科",
+   "disease": "頭痛",
+   "pattern": "全頭痛",
+   "main": [
+    "風池",
+    "百會",
+    "頭維",
+    "率谷",
+    "太陽",
+    "合谷"
+   ],
+   "adjunct": [],
+   "modify_raw": "外感：風寒頭痛配風門、列缺；風熱頭痛配大椎、曲池；風濕頭痛配偏歷、陰陵泉。內傷：肝陽上亢配太沖、俠溪、三陰交；腎精不足配腎俞、太溪、三陰交；氣血虧虛配氣海、足三里；痰濁上擾配中脘、豐隆；瘀阻腦絡配血海、膈俞。",
+   "modify_points": [],
+   "page_print": "210",
+   "page_pdf": "235",
+   "flags": [
+    "教材按部位分五型；本型主穴不含無固定位置穴，並同收辨外感內傷的配穴"
+   ],
+   "tiers": {
+    "main": [
+     "361",
+     "extra"
+    ],
+    "adjunct": []
+   }
+  },
+  {
+   "id": "RX-TB-088",
+   "section": "內科",
+   "disease": "頭痛",
+   "pattern": "附·偏頭痛",
+   "main": [
+    "率谷",
+    "風池",
+    "外關",
+    "足臨泣",
+    "太衝"
+   ],
+   "adjunct": [],
+   "modify_raw": "肝陽上亢配百會、行間；痰濕偏盛配中脘、豐隆；瘀血阻絡配血海、膈俞。",
+   "modify_points": [],
+   "page_print": "211",
+   "page_pdf": "236",
+   "flags": [
+    "教材原方含阿是穴（無固定位置），已剔除"
+   ],
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": []
+   }
+  },
+  {
+   "id": "RX-TB-089",
+   "section": "內科",
+   "disease": "痿證",
+   "pattern": "肺熱傷津",
+   "main": [
+    "肩髃",
+    "曲池",
+    "手三里",
+    "合谷",
+    "外關",
+    "髀關",
+    "伏兔",
+    "陽陵泉",
+    "足三里",
+    "三陰交",
+    "夾脊"
+   ],
+   "adjunct": [
+    "尺澤",
+    "肺俞"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "214",
+   "page_pdf": "239",
+   "flags": [
+    "教材主穴分上肢（肩髃、曲池、手三里、合谷、外關、頸夾脊）與下肢（髀關、伏兔、陽陵泉、足三里、三陰交、腰夾脊）兩組；頸夾脊、腰夾脊在站內都以夾脊承載"
+   ],
+   "tiers": {
+    "main": [
+     "361",
+     "extra"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-090",
+   "section": "內科",
+   "disease": "痿證",
+   "pattern": "濕熱浸淫",
+   "main": [
+    "肩髃",
+    "曲池",
+    "手三里",
+    "合谷",
+    "外關",
+    "髀關",
+    "伏兔",
+    "陽陵泉",
+    "足三里",
+    "三陰交",
+    "夾脊"
+   ],
+   "adjunct": [
+    "陰陵泉",
+    "大椎"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "214",
+   "page_pdf": "239",
+   "tiers": {
+    "main": [
+     "361",
+     "extra"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-091",
+   "section": "內科",
+   "disease": "痿證",
+   "pattern": "脾胃虛弱",
+   "main": [
+    "肩髃",
+    "曲池",
+    "手三里",
+    "合谷",
+    "外關",
+    "髀關",
+    "伏兔",
+    "陽陵泉",
+    "足三里",
+    "三陰交",
+    "夾脊"
+   ],
+   "adjunct": [
+    "脾俞",
+    "胃俞",
+    "中脘"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "214",
+   "page_pdf": "239",
+   "tiers": {
+    "main": [
+     "361",
+     "extra"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-092",
+   "section": "內科",
+   "disease": "痿證",
+   "pattern": "肝腎虧虛",
+   "main": [
+    "肩髃",
+    "曲池",
+    "手三里",
+    "合谷",
+    "外關",
+    "髀關",
+    "伏兔",
+    "陽陵泉",
+    "足三里",
+    "三陰交",
+    "夾脊"
+   ],
+   "adjunct": [
+    "肝俞",
+    "腎俞",
+    "太沖",
+    "太溪"
+   ],
+   "modify_raw": "上肢肌肉萎縮在手陽明經上多針排刺；下肢肌肉萎縮在足陽明經上多針排刺。",
+   "modify_points": [],
+   "page_print": "214",
+   "page_pdf": "239",
+   "tiers": {
+    "main": [
+     "361",
+     "extra"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-093",
+   "section": "內科",
+   "disease": "痿證",
+   "pattern": "附·小兒麻痺後遺症｜脾胃虛弱",
+   "main": [
+    "百會",
+    "大椎",
+    "身柱",
+    "命門",
+    "腰陽關",
+    "合谷",
+    "足三里",
+    "三陰交"
+   ],
+   "adjunct": [
+    "脾俞",
+    "胃俞",
+    "中脘",
+    "內關"
+   ],
+   "modify_raw": "下肢麻痹配腰夾脊、髀關、伏兔、足三里；上肢麻痹配頸夾脊、肩髃、曲池、手三里、合谷；腹肌麻痹配胸夾脊、帶脈。",
+   "modify_points": [],
+   "page_print": "215",
+   "page_pdf": "240",
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-094",
+   "section": "內科",
+   "disease": "痿證",
+   "pattern": "附·小兒麻痺後遺症｜肝腎不足",
+   "main": [
+    "百會",
+    "大椎",
+    "身柱",
+    "命門",
+    "腰陽關",
+    "合谷",
+    "足三里",
+    "三陰交"
+   ],
+   "adjunct": [
+    "肝俞",
+    "腎俞",
+    "太溪"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "215",
+   "page_pdf": "240",
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-095",
+   "section": "內科",
+   "disease": "痿證",
+   "pattern": "附·重症肌無力｜眼瞼下垂",
+   "main": [
+    "肺俞",
+    "脾俞",
+    "胃俞",
+    "肝俞",
+    "腎俞",
+    "氣海",
+    "足三里",
+    "三陰交",
+    "合谷",
+    "太沖"
+   ],
+   "adjunct": [
+    "陽白",
+    "攢竹",
+    "絲竹空",
+    "瞳子髎"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "216",
+   "page_pdf": "241",
+   "flags": [
+    "教材以症狀分支給配穴：眼瞼下垂、斜視、複視共用此組"
+   ],
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-096",
+   "section": "內科",
+   "disease": "痿證",
+   "pattern": "附·重症肌無力｜聲音低微",
+   "main": [
+    "肺俞",
+    "脾俞",
+    "胃俞",
+    "肝俞",
+    "腎俞",
+    "氣海",
+    "足三里",
+    "三陰交",
+    "合谷",
+    "太沖"
+   ],
+   "adjunct": [
+    "廉泉",
+    "扶突"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "216",
+   "page_pdf": "241",
+   "flags": [
+    "教材原文：聲音低微、嘶啞、飲水嗆咳"
+   ],
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-097",
+   "section": "內科",
+   "disease": "痿證",
+   "pattern": "附·重症肌無力｜下頜下垂",
+   "main": [
+    "肺俞",
+    "脾俞",
+    "胃俞",
+    "肝俞",
+    "腎俞",
+    "氣海",
+    "足三里",
+    "三陰交",
+    "合谷",
+    "太沖"
+   ],
+   "adjunct": [
+    "頰車",
+    "下關"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "216",
+   "page_pdf": "241",
+   "flags": [
+    "教材原文：下頜下垂、無力閉合"
+   ],
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-098",
+   "section": "內科",
+   "disease": "痿證",
+   "pattern": "附·重症肌無力｜呼吸困難",
+   "main": [
+    "肺俞",
+    "脾俞",
+    "胃俞",
+    "肝俞",
+    "腎俞",
+    "氣海",
+    "足三里",
+    "三陰交",
+    "合谷",
+    "太沖"
+   ],
+   "adjunct": [
+    "大椎",
+    "身柱"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "216",
+   "page_pdf": "241",
+   "flags": [
+    "教材原文：呼吸困難、咳嗽無力"
+   ],
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-099",
+   "section": "內科",
+   "disease": "痿證",
+   "pattern": "附·重症肌無力｜肢體無力",
+   "main": [
+    "肺俞",
+    "脾俞",
+    "胃俞",
+    "肝俞",
+    "腎俞",
+    "氣海",
+    "足三里",
+    "三陰交",
+    "合谷",
+    "太沖"
+   ],
+   "adjunct": [
+    "肩髃",
+    "曲池",
+    "梁丘",
+    "解溪"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "216",
+   "page_pdf": "241",
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-100",
+   "section": "內科",
+   "disease": "痿證",
+   "pattern": "附·脊髓空洞症｜肢體麻木不仁",
+   "main": [
+    "風池",
+    "天柱",
+    "夾脊",
+    "大椎",
+    "風府",
+    "至陽",
+    "命門",
+    "後溪",
+    "太溪",
+    "曲池",
+    "合谷",
+    "足三里",
+    "三陰交",
+    "外關"
+   ],
+   "adjunct": [
+    "肝俞",
+    "腎俞",
+    "脾俞",
+    "手三里",
+    "陽陵泉",
+    "豐隆"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "216",
+   "page_pdf": "241",
+   "flags": [
+    "教材主穴為大組穴，另按兼症加穴；此卡取肢體麻木不仁一支"
+   ],
+   "tiers": {
+    "main": [
+     "361",
+     "extra"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-101",
+   "section": "內科",
+   "disease": "痿證",
+   "pattern": "附·脊髓空洞症｜吞咽困難",
+   "main": [
+    "風池",
+    "天柱",
+    "夾脊",
+    "大椎",
+    "風府",
+    "至陽",
+    "命門",
+    "後溪",
+    "太溪",
+    "曲池",
+    "合谷",
+    "足三里",
+    "三陰交",
+    "外關"
+   ],
+   "adjunct": [
+    "廉泉",
+    "照海"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "216",
+   "page_pdf": "241",
+   "tiers": {
+    "main": [
+     "361",
+     "extra"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-102",
+   "section": "內科",
+   "disease": "癲狂",
+   "pattern": "癲證｜肝鬱氣滯",
+   "main": [
+    "百會",
+    "印堂",
+    "內關",
+    "太沖",
+    "神門",
+    "豐隆"
+   ],
+   "adjunct": [
+    "膻中",
+    "期門"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "224",
+   "page_pdf": "249",
+   "tiers": {
+    "main": [
+     "361",
+     "extra"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-103",
+   "section": "內科",
+   "disease": "癲狂",
+   "pattern": "癲證｜痰氣鬱結",
+   "main": [
+    "百會",
+    "印堂",
+    "內關",
+    "太沖",
+    "神門",
+    "豐隆"
+   ],
+   "adjunct": [
+    "中脘",
+    "膻中"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "224",
+   "page_pdf": "249",
+   "tiers": {
+    "main": [
+     "361",
+     "extra"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-104",
+   "section": "內科",
+   "disease": "癲狂",
+   "pattern": "癲證｜心脾兩虛",
+   "main": [
+    "百會",
+    "印堂",
+    "內關",
+    "太沖",
+    "神門",
+    "豐隆"
+   ],
+   "adjunct": [
+    "心俞",
+    "脾俞"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "224",
+   "page_pdf": "249",
+   "tiers": {
+    "main": [
+     "361",
+     "extra"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-105",
+   "section": "內科",
+   "disease": "癲狂",
+   "pattern": "狂證｜痰火擾神",
+   "main": [
+    "水溝",
+    "風府",
+    "神門",
+    "勞宮",
+    "大陵",
+    "豐隆"
+   ],
+   "adjunct": [
+    "中脘",
+    "內庭"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "225",
+   "page_pdf": "250",
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-106",
+   "section": "內科",
+   "disease": "癲狂",
+   "pattern": "狂證｜火盛傷陰",
+   "main": [
+    "水溝",
+    "風府",
+    "神門",
+    "勞宮",
+    "大陵",
+    "豐隆"
+   ],
+   "adjunct": [
+    "行間",
+    "太溪"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "225",
+   "page_pdf": "250",
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-107",
+   "section": "內科",
+   "disease": "癲狂",
+   "pattern": "狂證｜痰熱瘀結",
+   "main": [
+    "水溝",
+    "風府",
+    "神門",
+    "勞宮",
+    "大陵",
+    "豐隆"
+   ],
+   "adjunct": [
+    "中脘",
+    "膈俞"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "225",
+   "page_pdf": "250",
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-108",
+   "section": "內科",
+   "disease": "癇病",
+   "pattern": "發作期",
+   "main": [
+    "水溝",
+    "百會",
+    "內關",
+    "太沖",
+    "後溪"
+   ],
+   "adjunct": [],
+   "modify_raw": "大發作配十宣、涌泉；小發作配神門、神庭。",
+   "modify_points": [],
+   "page_print": "225",
+   "page_pdf": "250",
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": []
+   }
+  },
+  {
+   "id": "RX-TB-109",
+   "section": "內科",
+   "disease": "癇病",
+   "pattern": "間歇期｜風痰閉阻",
+   "main": [
+    "印堂",
+    "鳩尾",
+    "間使",
+    "太沖",
+    "豐隆",
+    "腰奇"
+   ],
+   "adjunct": [
+    "合谷",
+    "中脘",
+    "風池"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "226",
+   "page_pdf": "251",
+   "tiers": {
+    "main": [
+     "361",
+     "extra"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-110",
+   "section": "內科",
+   "disease": "癇病",
+   "pattern": "間歇期｜痰火擾神",
+   "main": [
+    "印堂",
+    "鳩尾",
+    "間使",
+    "太沖",
+    "豐隆",
+    "腰奇"
+   ],
+   "adjunct": [
+    "曲池",
+    "神門",
+    "內庭"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "226",
+   "page_pdf": "251",
+   "tiers": {
+    "main": [
+     "361",
+     "extra"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-111",
+   "section": "內科",
+   "disease": "癇病",
+   "pattern": "間歇期｜瘀阻腦絡",
+   "main": [
+    "印堂",
+    "鳩尾",
+    "間使",
+    "太沖",
+    "豐隆",
+    "腰奇"
+   ],
+   "adjunct": [
+    "百會",
+    "膈俞",
+    "內關"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "226",
+   "page_pdf": "251",
+   "tiers": {
+    "main": [
+     "361",
+     "extra"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-112",
+   "section": "內科",
+   "disease": "癇病",
+   "pattern": "間歇期｜心脾兩虛",
+   "main": [
+    "印堂",
+    "鳩尾",
+    "間使",
+    "太沖",
+    "豐隆",
+    "腰奇"
+   ],
+   "adjunct": [
+    "心俞",
+    "脾俞",
+    "足三里"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "226",
+   "page_pdf": "251",
+   "tiers": {
+    "main": [
+     "361",
+     "extra"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-113",
+   "section": "內科",
+   "disease": "癇病",
+   "pattern": "間歇期｜肝腎陰虛",
+   "main": [
+    "印堂",
+    "鳩尾",
+    "間使",
+    "太沖",
+    "豐隆",
+    "腰奇"
+   ],
+   "adjunct": [
+    "肝俞",
+    "腎俞",
+    "三陰交"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "226",
+   "page_pdf": "251",
+   "tiers": {
+    "main": [
+     "361",
+     "extra"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-114",
+   "section": "內科",
+   "disease": "癡呆",
+   "pattern": "痰濁閉竅",
+   "main": [
+    "百會",
+    "神庭",
+    "印堂",
+    "太溪",
+    "懸鐘",
+    "四神聰"
+   ],
+   "adjunct": [
+    "豐隆",
+    "中脘"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "227",
+   "page_pdf": "252",
+   "tiers": {
+    "main": [
+     "361",
+     "extra"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-115",
+   "section": "內科",
+   "disease": "癡呆",
+   "pattern": "瘀血阻絡",
+   "main": [
+    "百會",
+    "神庭",
+    "印堂",
+    "太溪",
+    "懸鐘",
+    "四神聰"
+   ],
+   "adjunct": [
+    "內關",
+    "膈俞"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "227",
+   "page_pdf": "252",
+   "tiers": {
+    "main": [
+     "361",
+     "extra"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-116",
+   "section": "內科",
+   "disease": "癡呆",
+   "pattern": "肝腎虧虛",
+   "main": [
+    "百會",
+    "神庭",
+    "印堂",
+    "太溪",
+    "懸鐘",
+    "四神聰"
+   ],
+   "adjunct": [
+    "肝俞",
+    "腎俞"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "227",
+   "page_pdf": "252",
+   "tiers": {
+    "main": [
+     "361",
+     "extra"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-117",
+   "section": "內科",
+   "disease": "癡呆",
+   "pattern": "氣血不足",
+   "main": [
+    "百會",
+    "神庭",
+    "印堂",
+    "太溪",
+    "懸鐘",
+    "四神聰"
+   ],
+   "adjunct": [
+    "足三里",
+    "氣海",
+    "血海"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "227",
+   "page_pdf": "252",
+   "tiers": {
+    "main": [
+     "361",
+     "extra"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-118",
+   "section": "內科",
+   "disease": "顫證",
+   "pattern": "風陽內動",
+   "main": [
+    "百會",
+    "四神聰",
+    "風池",
+    "合谷",
+    "太沖",
+    "陽陵泉"
+   ],
+   "adjunct": [
+    "大椎",
+    "風府",
+    "太溪"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "228",
+   "page_pdf": "253",
+   "tiers": {
+    "main": [
+     "361",
+     "extra"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-119",
+   "section": "內科",
+   "disease": "顫證",
+   "pattern": "髓海不足",
+   "main": [
+    "百會",
+    "四神聰",
+    "風池",
+    "合谷",
+    "太沖",
+    "陽陵泉"
+   ],
+   "adjunct": [
+    "腎俞",
+    "三陰交",
+    "太溪"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "228",
+   "page_pdf": "253",
+   "tiers": {
+    "main": [
+     "361",
+     "extra"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-120",
+   "section": "內科",
+   "disease": "顫證",
+   "pattern": "氣血虧虛",
+   "main": [
+    "百會",
+    "四神聰",
+    "風池",
+    "合谷",
+    "太沖",
+    "陽陵泉"
+   ],
+   "adjunct": [
+    "氣海",
+    "足三里"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "228",
+   "page_pdf": "253",
+   "tiers": {
+    "main": [
+     "361",
+     "extra"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-121",
+   "section": "內科",
+   "disease": "顫證",
+   "pattern": "陽氣虛衰",
+   "main": [
+    "百會",
+    "四神聰",
+    "風池",
+    "合谷",
+    "太沖",
+    "陽陵泉"
+   ],
+   "adjunct": [
+    "關元",
+    "腎俞"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "228",
+   "page_pdf": "253",
+   "tiers": {
+    "main": [
+     "361",
+     "extra"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-122",
+   "section": "內科",
+   "disease": "顫證",
+   "pattern": "痰熱動風",
+   "main": [
+    "百會",
+    "四神聰",
+    "風池",
+    "合谷",
+    "太沖",
+    "陽陵泉"
+   ],
+   "adjunct": [
+    "中脘",
+    "豐隆",
+    "內庭"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "228",
+   "page_pdf": "253",
+   "tiers": {
+    "main": [
+     "361",
+     "extra"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-123",
+   "section": "內科",
+   "disease": "消渴",
+   "pattern": "上消",
+   "main": [
+    "胃脘下俞",
+    "肺俞",
+    "脾俞",
+    "腎俞",
+    "三陰交",
+    "太溪"
+   ],
+   "adjunct": [
+    "太淵",
+    "少府"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "229",
+   "page_pdf": "254",
+   "tiers": {
+    "main": [
+     "361",
+     "extra"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-124",
+   "section": "內科",
+   "disease": "消渴",
+   "pattern": "中消",
+   "main": [
+    "胃脘下俞",
+    "肺俞",
+    "脾俞",
+    "腎俞",
+    "三陰交",
+    "太溪"
+   ],
+   "adjunct": [
+    "內庭",
+    "地機"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "229",
+   "page_pdf": "254",
+   "tiers": {
+    "main": [
+     "361",
+     "extra"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-125",
+   "section": "內科",
+   "disease": "消渴",
+   "pattern": "下消",
+   "main": [
+    "胃脘下俞",
+    "肺俞",
+    "脾俞",
+    "腎俞",
+    "三陰交",
+    "太溪"
+   ],
+   "adjunct": [
+    "復溜",
+    "太沖"
+   ],
+   "modify_raw": "陰陽兩虛配關元、命門；上肢疼痛或麻木配肩髃、曲池、合谷；下肢疼痛或麻木配風市、陽陵泉、解溪；皮膚瘙癢配風池、曲池、血海。",
+   "modify_points": [],
+   "page_print": "229",
+   "page_pdf": "254",
+   "tiers": {
+    "main": [
+     "361",
+     "extra"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-126",
+   "section": "內科",
+   "disease": "脅痛",
+   "pattern": "肝氣鬱結",
+   "main": [
+    "期門",
+    "太沖",
+    "支溝",
+    "陽陵泉"
+   ],
+   "adjunct": [
+    "內關",
+    "行間"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "230",
+   "page_pdf": "255",
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-127",
+   "section": "內科",
+   "disease": "脅痛",
+   "pattern": "肝膽濕熱",
+   "main": [
+    "期門",
+    "太沖",
+    "支溝",
+    "陽陵泉"
+   ],
+   "adjunct": [
+    "陰陵泉",
+    "行間"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "230",
+   "page_pdf": "255",
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-128",
+   "section": "內科",
+   "disease": "脅痛",
+   "pattern": "氣滯血瘀",
+   "main": [
+    "期門",
+    "太沖",
+    "支溝",
+    "陽陵泉"
+   ],
+   "adjunct": [
+    "膈俞",
+    "陽輔"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "230",
+   "page_pdf": "255",
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-129",
+   "section": "內科",
+   "disease": "脅痛",
+   "pattern": "肝陰不足",
+   "main": [
+    "期門",
+    "太沖",
+    "支溝",
+    "陽陵泉"
+   ],
+   "adjunct": [
+    "肝俞",
+    "腎俞"
+   ],
+   "modify_raw": "脅間神經痛配相應夾脊穴、阿是穴（阿是無固定位置，只記不列）。",
+   "modify_points": [],
+   "page_print": "230",
+   "page_pdf": "255",
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-130",
+   "section": "內科",
+   "disease": "胃痛",
+   "pattern": "寒邪犯胃",
+   "main": [
+    "足三里",
+    "中脘",
+    "內關"
+   ],
+   "adjunct": [
+    "胃俞",
+    "神闕"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "231",
+   "page_pdf": "256",
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-131",
+   "section": "內科",
+   "disease": "胃痛",
+   "pattern": "飲食傷胃",
+   "main": [
+    "足三里",
+    "中脘",
+    "內關"
+   ],
+   "adjunct": [
+    "梁門",
+    "天樞"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "231",
+   "page_pdf": "256",
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-132",
+   "section": "內科",
+   "disease": "胃痛",
+   "pattern": "肝氣犯胃",
+   "main": [
+    "足三里",
+    "中脘",
+    "內關"
+   ],
+   "adjunct": [
+    "期門",
+    "太沖"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "231",
+   "page_pdf": "256",
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-133",
+   "section": "內科",
+   "disease": "胃痛",
+   "pattern": "氣滯血瘀",
+   "main": [
+    "足三里",
+    "中脘",
+    "內關"
+   ],
+   "adjunct": [
+    "膻中",
+    "膈俞"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "231",
+   "page_pdf": "256",
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-134",
+   "section": "內科",
+   "disease": "胃痛",
+   "pattern": "脾胃虛寒",
+   "main": [
+    "足三里",
+    "中脘",
+    "內關"
+   ],
+   "adjunct": [
+    "神闕",
+    "胃俞",
+    "脾俞"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "231",
+   "page_pdf": "256",
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-135",
+   "section": "內科",
+   "disease": "胃痛",
+   "pattern": "胃陰不足",
+   "main": [
+    "足三里",
+    "中脘",
+    "內關"
+   ],
+   "adjunct": [
+    "胃俞",
+    "三陰交"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "231",
+   "page_pdf": "256",
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-136",
+   "section": "內科",
+   "disease": "腹痛",
+   "pattern": "寒邪內積",
+   "main": [
+    "足三里",
+    "天樞",
+    "關元"
+   ],
+   "adjunct": [
+    "神闕",
+    "公孫"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "232",
+   "page_pdf": "257",
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-137",
+   "section": "內科",
+   "disease": "腹痛",
+   "pattern": "濕熱壅滯",
+   "main": [
+    "足三里",
+    "天樞",
+    "關元"
+   ],
+   "adjunct": [
+    "陰陵泉",
+    "內庭"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "232",
+   "page_pdf": "257",
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-138",
+   "section": "內科",
+   "disease": "腹痛",
+   "pattern": "氣滯血瘀",
+   "main": [
+    "足三里",
+    "天樞",
+    "關元"
+   ],
+   "adjunct": [
+    "太沖",
+    "血海"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "232",
+   "page_pdf": "257",
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-139",
+   "section": "內科",
+   "disease": "腹痛",
+   "pattern": "脾陽不振",
+   "main": [
+    "足三里",
+    "天樞",
+    "關元"
+   ],
+   "adjunct": [
+    "脾俞",
+    "神闕"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "232",
+   "page_pdf": "257",
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-140",
+   "section": "內科",
+   "disease": "嘔吐",
+   "pattern": "寒邪客胃",
+   "main": [
+    "中脘",
+    "胃俞",
+    "內關",
+    "足三里"
+   ],
+   "adjunct": [
+    "上脘",
+    "公孫"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "233",
+   "page_pdf": "258",
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-141",
+   "section": "內科",
+   "disease": "嘔吐",
+   "pattern": "熱邪內蘊",
+   "main": [
+    "中脘",
+    "胃俞",
+    "內關",
+    "足三里"
+   ],
+   "adjunct": [
+    "商陽",
+    "內庭"
+   ],
+   "modify_raw": "金津、玉液點刺出血。",
+   "modify_points": [],
+   "page_print": "233",
+   "page_pdf": "258",
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-142",
+   "section": "內科",
+   "disease": "嘔吐",
+   "pattern": "痰飲內阻",
+   "main": [
+    "中脘",
+    "胃俞",
+    "內關",
+    "足三里"
+   ],
+   "adjunct": [
+    "膻中",
+    "豐隆"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "233",
+   "page_pdf": "258",
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-143",
+   "section": "內科",
+   "disease": "嘔吐",
+   "pattern": "肝氣犯胃",
+   "main": [
+    "中脘",
+    "胃俞",
+    "內關",
+    "足三里"
+   ],
+   "adjunct": [
+    "陽陵泉",
+    "太沖"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "233",
+   "page_pdf": "258",
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-144",
+   "section": "內科",
+   "disease": "嘔吐",
+   "pattern": "飲食停滯",
+   "main": [
+    "中脘",
+    "胃俞",
+    "內關",
+    "足三里"
+   ],
+   "adjunct": [
+    "梁門",
+    "天樞"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "233",
+   "page_pdf": "258",
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-145",
+   "section": "內科",
+   "disease": "嘔吐",
+   "pattern": "脾胃虛寒",
+   "main": [
+    "中脘",
+    "胃俞",
+    "內關",
+    "足三里"
+   ],
+   "adjunct": [
+    "脾俞",
+    "神闕"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "233",
+   "page_pdf": "258",
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-146",
+   "section": "內科",
+   "disease": "呃逆",
+   "pattern": "胃寒積滯",
+   "main": [
+    "膈俞",
+    "內關",
+    "中脘",
+    "足三里",
+    "膻中"
+   ],
+   "adjunct": [
+    "胃俞",
+    "建里"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "234",
+   "page_pdf": "259",
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-147",
+   "section": "內科",
+   "disease": "呃逆",
+   "pattern": "胃火上逆",
+   "main": [
+    "膈俞",
+    "內關",
+    "中脘",
+    "足三里",
+    "膻中"
+   ],
+   "adjunct": [
+    "胃俞",
+    "內庭"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "234",
+   "page_pdf": "259",
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-148",
+   "section": "內科",
+   "disease": "呃逆",
+   "pattern": "肝氣鬱滯",
+   "main": [
+    "膈俞",
+    "內關",
+    "中脘",
+    "足三里",
+    "膻中"
+   ],
+   "adjunct": [
+    "期門",
+    "太沖"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "234",
+   "page_pdf": "259",
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-149",
+   "section": "內科",
+   "disease": "呃逆",
+   "pattern": "脾胃陽虛",
+   "main": [
+    "膈俞",
+    "內關",
+    "中脘",
+    "足三里",
+    "膻中"
+   ],
+   "adjunct": [
+    "脾俞",
+    "胃俞"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "234",
+   "page_pdf": "259",
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-150",
+   "section": "內科",
+   "disease": "呃逆",
+   "pattern": "胃陰不足",
+   "main": [
+    "膈俞",
+    "內關",
+    "中脘",
+    "足三里",
+    "膻中"
+   ],
+   "adjunct": [
+    "胃俞",
+    "三陰交"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "234",
+   "page_pdf": "259",
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-151",
+   "section": "內科",
+   "disease": "呃逆",
+   "pattern": "氣滯血瘀",
+   "main": [
+    "膈俞",
+    "內關",
+    "中脘",
+    "足三里",
+    "膻中"
+   ],
+   "adjunct": [
+    "合谷",
+    "血海"
+   ],
+   "modify_raw": "便秘、腸鳴、腹脹甚者配天樞、上巨虛。",
+   "modify_points": [],
+   "page_print": "234",
+   "page_pdf": "259",
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-152",
+   "section": "內科",
+   "disease": "痢疾",
+   "pattern": "濕熱痢",
+   "main": [
+    "天樞",
+    "上巨虛",
+    "合谷",
+    "三陰交"
+   ],
+   "adjunct": [
+    "曲池",
+    "內庭"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "236",
+   "page_pdf": "261",
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-153",
+   "section": "內科",
+   "disease": "痢疾",
+   "pattern": "寒濕痢",
+   "main": [
+    "天樞",
+    "上巨虛",
+    "合谷",
+    "三陰交"
+   ],
+   "adjunct": [
+    "關元",
+    "陰陵泉"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "236",
+   "page_pdf": "261",
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-154",
+   "section": "內科",
+   "disease": "痢疾",
+   "pattern": "疫毒痢",
+   "main": [
+    "天樞",
+    "上巨虛",
+    "合谷",
+    "三陰交"
+   ],
+   "adjunct": [
+    "大椎",
+    "十宣"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "236",
+   "page_pdf": "261",
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361",
+     "extra"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-155",
+   "section": "內科",
+   "disease": "痢疾",
+   "pattern": "噤口痢",
+   "main": [
+    "天樞",
+    "上巨虛",
+    "合谷",
+    "三陰交"
+   ],
+   "adjunct": [
+    "內關",
+    "中脘"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "236",
+   "page_pdf": "261",
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-156",
+   "section": "內科",
+   "disease": "痢疾",
+   "pattern": "休息痢",
+   "main": [
+    "天樞",
+    "上巨虛",
+    "合谷",
+    "三陰交"
+   ],
+   "adjunct": [
+    "脾俞",
+    "足三里"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "236",
+   "page_pdf": "261",
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-157",
+   "section": "內科",
+   "disease": "痢疾",
+   "pattern": "久痢脫肛",
+   "main": [
+    "天樞",
+    "上巨虛",
+    "合谷",
+    "三陰交"
+   ],
+   "adjunct": [
+    "氣海",
+    "百會"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "236",
+   "page_pdf": "261",
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-158",
+   "section": "內科",
+   "disease": "便秘",
+   "pattern": "熱秘",
+   "main": [
+    "大腸俞",
+    "天樞",
+    "上巨虛",
+    "支溝",
+    "足三里"
+   ],
+   "adjunct": [
+    "合谷",
+    "內庭"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "237",
+   "page_pdf": "262",
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-159",
+   "section": "內科",
+   "disease": "便秘",
+   "pattern": "氣秘",
+   "main": [
+    "大腸俞",
+    "天樞",
+    "上巨虛",
+    "支溝",
+    "足三里"
+   ],
+   "adjunct": [
+    "中脘",
+    "太沖"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "237",
+   "page_pdf": "262",
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-160",
+   "section": "內科",
+   "disease": "便秘",
+   "pattern": "氣虛秘",
+   "main": [
+    "大腸俞",
+    "天樞",
+    "上巨虛",
+    "支溝",
+    "足三里"
+   ],
+   "adjunct": [
+    "脾俞",
+    "氣海"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "237",
+   "page_pdf": "262",
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-161",
+   "section": "內科",
+   "disease": "便秘",
+   "pattern": "血虛秘",
+   "main": [
+    "大腸俞",
+    "天樞",
+    "上巨虛",
+    "支溝",
+    "足三里"
+   ],
+   "adjunct": [
+    "脾俞",
+    "三陰交"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "237",
+   "page_pdf": "262",
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-162",
+   "section": "內科",
+   "disease": "便秘",
+   "pattern": "冷秘",
+   "main": [
+    "大腸俞",
+    "天樞",
+    "上巨虛",
+    "支溝",
+    "足三里"
+   ],
+   "adjunct": [
+    "神闕",
+    "關元"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "237",
+   "page_pdf": "262",
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-163",
+   "section": "內科",
+   "disease": "癃閉",
+   "pattern": "膀胱濕熱",
+   "main": [
+    "中極",
+    "膀胱俞",
+    "秩邊",
+    "三陰交",
+    "陰陵泉"
+   ],
+   "adjunct": [
+    "委中",
+    "行間"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "238",
+   "page_pdf": "263",
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-164",
+   "section": "內科",
+   "disease": "癃閉",
+   "pattern": "肝鬱氣滯",
+   "main": [
+    "中極",
+    "膀胱俞",
+    "秩邊",
+    "三陰交",
+    "陰陵泉"
+   ],
+   "adjunct": [
+    "蠡溝",
+    "太沖"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "238",
+   "page_pdf": "263",
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-165",
+   "section": "內科",
+   "disease": "癃閉",
+   "pattern": "瘀血阻滯",
+   "main": [
+    "中極",
+    "膀胱俞",
+    "秩邊",
+    "三陰交",
+    "陰陵泉"
+   ],
+   "adjunct": [
+    "膈俞",
+    "血海"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "238",
+   "page_pdf": "263",
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-166",
+   "section": "內科",
+   "disease": "癃閉",
+   "pattern": "脾氣虛弱",
+   "main": [
+    "中極",
+    "膀胱俞",
+    "秩邊",
+    "三陰交",
+    "陰陵泉"
+   ],
+   "adjunct": [
+    "脾俞",
+    "足三里"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "238",
+   "page_pdf": "263",
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-167",
+   "section": "內科",
+   "disease": "癃閉",
+   "pattern": "腎陽虧虛",
+   "main": [
+    "中極",
+    "膀胱俞",
+    "秩邊",
+    "三陰交",
+    "陰陵泉"
+   ],
+   "adjunct": [
+    "腎俞",
+    "命門"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "238",
+   "page_pdf": "263",
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-168",
+   "section": "內科",
+   "disease": "癃閉",
+   "pattern": "附·慢性前列腺炎｜濕熱",
+   "main": [
+    "中極",
+    "膀胱俞",
+    "陰陵泉",
+    "三陰交"
+   ],
+   "adjunct": [
+    "三焦俞",
+    "次髎",
+    "委陽"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "239",
+   "page_pdf": "264",
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-169",
+   "section": "內科",
+   "disease": "癃閉",
+   "pattern": "附·慢性前列腺炎｜氣滯血瘀",
+   "main": [
+    "中極",
+    "膀胱俞",
+    "陰陵泉",
+    "三陰交"
+   ],
+   "adjunct": [
+    "太沖",
+    "血海"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "239",
+   "page_pdf": "264",
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-170",
+   "section": "內科",
+   "disease": "癃閉",
+   "pattern": "附·慢性前列腺炎｜腎陰虛",
+   "main": [
+    "中極",
+    "膀胱俞",
+    "陰陵泉",
+    "三陰交"
+   ],
+   "adjunct": [
+    "太溪",
+    "照海"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "239",
+   "page_pdf": "264",
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-171",
+   "section": "內科",
+   "disease": "癃閉",
+   "pattern": "附·慢性前列腺炎｜腎陽虛",
+   "main": [
+    "中極",
+    "膀胱俞",
+    "陰陵泉",
+    "三陰交"
+   ],
+   "adjunct": [
+    "關元",
+    "命門"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "239",
+   "page_pdf": "264",
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-172",
+   "section": "內科",
+   "disease": "癃閉",
+   "pattern": "附·良性前列腺增生｜腎氣不足",
+   "main": [
+    "氣海",
+    "中極",
+    "秩邊",
+    "水道",
+    "三陰交",
+    "列缺"
+   ],
+   "adjunct": [
+    "三焦俞",
+    "腎俞"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "240",
+   "page_pdf": "265",
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-173",
+   "section": "內科",
+   "disease": "癃閉",
+   "pattern": "附·良性前列腺增生｜濕熱下注",
+   "main": [
+    "氣海",
+    "中極",
+    "秩邊",
+    "水道",
+    "三陰交",
+    "列缺"
+   ],
+   "adjunct": [
+    "陰陵泉",
+    "委陽"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "240",
+   "page_pdf": "265",
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-174",
+   "section": "內科",
+   "disease": "陽痿",
+   "pattern": "肝鬱氣滯",
+   "main": [
+    "關元",
+    "腎俞",
+    "太溪",
+    "三陰交",
+    "曲泉"
+   ],
+   "adjunct": [
+    "太沖",
+    "內關"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "240",
+   "page_pdf": "265",
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-175",
+   "section": "內科",
+   "disease": "陽痿",
+   "pattern": "濕熱下注",
+   "main": [
+    "關元",
+    "腎俞",
+    "太溪",
+    "三陰交",
+    "曲泉"
+   ],
+   "adjunct": [
+    "曲骨",
+    "陰陵泉"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "240",
+   "page_pdf": "265",
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-176",
+   "section": "內科",
+   "disease": "陽痿",
+   "pattern": "腎陽不足",
+   "main": [
+    "關元",
+    "腎俞",
+    "太溪",
+    "三陰交",
+    "曲泉"
+   ],
+   "adjunct": [
+    "命門"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "240",
+   "page_pdf": "265",
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-177",
+   "section": "內科",
+   "disease": "陽痿",
+   "pattern": "心脾虧虛",
+   "main": [
+    "關元",
+    "腎俞",
+    "太溪",
+    "三陰交",
+    "曲泉"
+   ],
+   "adjunct": [
+    "心俞",
+    "脾俞",
+    "足三里"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "240",
+   "page_pdf": "265",
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-178",
+   "section": "內科",
+   "disease": "陽痿",
+   "pattern": "驚恐傷腎",
+   "main": [
+    "關元",
+    "腎俞",
+    "太溪",
+    "三陰交",
+    "曲泉"
+   ],
+   "adjunct": [
+    "志室",
+    "膽俞"
+   ],
+   "modify_raw": "失眠多夢配內關、神門、心俞；食欲不振配中脘、足三里；腰膝酸軟配命門、陽陵泉。",
+   "modify_points": [],
+   "page_print": "240",
+   "page_pdf": "265",
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-179",
+   "section": "內科",
+   "disease": "陽痿",
+   "pattern": "附·性功能障礙｜腎陽不足",
+   "main": [
+    "關元",
+    "氣海",
+    "腎俞",
+    "次髎",
+    "秩邊",
+    "三陰交"
+   ],
+   "adjunct": [
+    "命門",
+    "足三里"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "241",
+   "page_pdf": "266",
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-180",
+   "section": "內科",
+   "disease": "陽痿",
+   "pattern": "附·性功能障礙｜心脾兩虛",
+   "main": [
+    "關元",
+    "氣海",
+    "腎俞",
+    "次髎",
+    "秩邊",
+    "三陰交"
+   ],
+   "adjunct": [
+    "心俞",
+    "脾俞"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "241",
+   "page_pdf": "266",
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-181",
+   "section": "內科",
+   "disease": "陽痿",
+   "pattern": "附·性功能障礙｜驚恐傷腎",
+   "main": [
+    "關元",
+    "氣海",
+    "腎俞",
+    "次髎",
+    "秩邊",
+    "三陰交"
+   ],
+   "adjunct": [
+    "心俞",
+    "膽俞",
+    "神門"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "241",
+   "page_pdf": "266",
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-182",
+   "section": "內科",
+   "disease": "陽痿",
+   "pattern": "附·性功能障礙｜濕熱下注",
+   "main": [
+    "關元",
+    "氣海",
+    "腎俞",
+    "次髎",
+    "秩邊",
+    "三陰交"
+   ],
+   "adjunct": [
+    "曲骨",
+    "陰陵泉"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "241",
+   "page_pdf": "266",
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-183",
+   "section": "內科",
+   "disease": "陽痿",
+   "pattern": "附·性功能障礙｜肝鬱氣滯",
+   "main": [
+    "關元",
+    "氣海",
+    "腎俞",
+    "次髎",
+    "秩邊",
+    "三陰交"
+   ],
+   "adjunct": [
+    "太沖",
+    "合谷"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "241",
+   "page_pdf": "266",
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-184",
+   "section": "內科",
+   "disease": "遺精",
+   "pattern": "心腎不交",
+   "main": [
+    "關元",
+    "三陰交",
+    "志室",
+    "腎俞",
+    "次髎"
+   ],
+   "adjunct": [
+    "心俞",
+    "太溪",
+    "神門"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "242",
+   "page_pdf": "267",
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-185",
+   "section": "內科",
+   "disease": "遺精",
+   "pattern": "濕熱下注",
+   "main": [
+    "關元",
+    "三陰交",
+    "志室",
+    "腎俞",
+    "次髎"
+   ],
+   "adjunct": [
+    "中極",
+    "陰陵泉"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "242",
+   "page_pdf": "267",
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-186",
+   "section": "內科",
+   "disease": "遺精",
+   "pattern": "腎氣虧損",
+   "main": [
+    "關元",
+    "三陰交",
+    "志室",
+    "腎俞",
+    "次髎"
+   ],
+   "adjunct": [
+    "氣海",
+    "命門"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "242",
+   "page_pdf": "267",
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-187",
+   "section": "內科",
+   "disease": "遺精",
+   "pattern": "陰虛火旺",
+   "main": [
+    "關元",
+    "三陰交",
+    "志室",
+    "腎俞",
+    "次髎"
+   ],
+   "adjunct": [
+    "神門",
+    "太溪",
+    "太沖"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "242",
+   "page_pdf": "267",
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-188",
+   "section": "內科",
+   "disease": "瘧疾",
+   "pattern": "溫瘧",
+   "main": [
+    "大椎",
+    "陶道",
+    "間使",
+    "中渚",
+    "後溪"
+   ],
+   "adjunct": [
+    "關沖",
+    "商陽"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "243",
+   "page_pdf": "268",
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-189",
+   "section": "內科",
+   "disease": "瘧疾",
+   "pattern": "寒瘧",
+   "main": [
+    "大椎",
+    "陶道",
+    "間使",
+    "中渚",
+    "後溪"
+   ],
+   "adjunct": [
+    "至陽",
+    "期門"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "243",
+   "page_pdf": "268",
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-190",
+   "section": "內科",
+   "disease": "瘧疾",
+   "pattern": "瘧母",
+   "main": [
+    "大椎",
+    "陶道",
+    "間使",
+    "中渚",
+    "後溪"
+   ],
+   "adjunct": [
+    "章門"
+   ],
+   "modify_raw": "嘔吐甚配內關、公孫；高熱配十宣、委中；汗出不暢配合谷；腹痛腹瀉配天樞、足三里；神昏譫語配水溝、中衝；煩熱盜汗配太溪、復溜；倦怠自汗配關元、氣海。",
+   "modify_points": [],
+   "page_print": "243",
+   "page_pdf": "268",
+   "tiers": {
+    "main": [
+     "361"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-191",
+   "section": "內科",
+   "disease": "感冒",
+   "pattern": "體虛感冒",
+   "main": [
+    "列缺",
+    "合谷",
+    "風池",
+    "太陽",
+    "外關"
+   ],
+   "adjunct": [
+    "足三里",
+    "關元"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "218",
+   "page_pdf": "243",
+   "flags": [
+    "教材感冒配穴末句：體虛感冒配足三里、關元"
+   ],
+   "tiers": {
+    "main": [
+     "361",
+     "extra"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-192",
+   "section": "內科",
+   "disease": "鬱證",
+   "pattern": "氣鬱化火",
+   "main": [
+    "百會",
+    "印堂",
+    "神門",
+    "太沖",
+    "內關",
+    "膻中"
+   ],
+   "adjunct": [
+    "行間",
+    "俠溪"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "223",
+   "page_pdf": "248",
+   "tiers": {
+    "main": [
+     "361",
+     "extra"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-193",
+   "section": "內科",
+   "disease": "鬱證",
+   "pattern": "痰氣鬱結",
+   "main": [
+    "百會",
+    "印堂",
+    "神門",
+    "太沖",
+    "內關",
+    "膻中"
+   ],
+   "adjunct": [
+    "豐隆",
+    "中脘"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "223",
+   "page_pdf": "248",
+   "tiers": {
+    "main": [
+     "361",
+     "extra"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-194",
+   "section": "內科",
+   "disease": "鬱證",
+   "pattern": "心神失養",
+   "main": [
+    "百會",
+    "印堂",
+    "神門",
+    "太沖",
+    "內關",
+    "膻中"
+   ],
+   "adjunct": [
+    "通里",
+    "心俞"
+   ],
+   "modify_raw": "咽部異物梗塞明顯者配天突、照海。",
+   "modify_points": [],
+   "page_print": "224",
+   "page_pdf": "249",
+   "tiers": {
+    "main": [
+     "361",
+     "extra"
+    ],
+    "adjunct": [
+     "361"
+    ]
+   }
+  },
+  {
+   "id": "RX-TB-195",
+   "section": "內科",
+   "disease": "鬱證",
+   "pattern": "肝腎虧虛",
+   "main": [
+    "百會",
+    "印堂",
+    "神門",
+    "太沖",
+    "內關",
+    "膻中"
+   ],
+   "adjunct": [
+    "肝俞",
+    "腎俞"
+   ],
+   "modify_raw": "",
+   "modify_points": [],
+   "page_print": "223",
+   "page_pdf": "248",
    "tiers": {
     "main": [
      "361",

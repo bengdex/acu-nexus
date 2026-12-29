@@ -37,9 +37,14 @@ assert.equal(TOC_SECTIONS.length, 6);
   const rxDis = new Set(TEXTBOOK_RX.map((r) => r.disease));
   for (const d of jump) assert.ok(rxDis.has(d), d);
   assert.ok(jump.includes('中风') && jump.includes('痹证') && jump.includes('面痛'));
-  assert.ok(!jump.includes('痿证'), '痿證站內尚無方，不應給跳轉');
+  // 1.18 之後內科 30 病全都有方，含痿證、瘧疾（原誤作疝疾）
+  assert.equal(jump.length, 30);
+  assert.ok(jump.includes('痿证') && jump.includes('疟疾'), '痿證、瘧疾應可跳轉');
+  assert.ok(!jump.includes('疝疾'), '疝疾是誤字，已改瘧疾');
   // 附節寫在同列
   assert.equal(inner.diseases.find((d) => d.name === '中风')!.extra, '附假性延髓麻痹 207');
+  assert.equal(inner.diseases.find((d) => d.name === '痿证')!.extra,
+    '附小儿麻痹后遗症 215、重症肌无力 216、脊髓空洞症 216');
   // 其餘五科目前只有科級頁碼
   for (const s of TOC_SECTIONS.slice(1)) assert.equal(s.diseases.length, 0);
   assert.deepEqual(TOC_SECTIONS.map((s) => s.page), ['206', '244', '260', '281', '290', '295']);

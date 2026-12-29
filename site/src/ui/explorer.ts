@@ -474,8 +474,8 @@ export class Explorer {
             ? `<button type="button" class="toc-dis" data-tocdis="${esc(d.name)}"><span data-toct="${esc(d.name)}"></span></button>`
             : `<span class="toc-t" data-toct="${esc(d.name)}"></span>`}` +
           `<span class="toc-p">${esc(d.page)}</span>` +
-          `${d.extra ? `<span class="toc-x" data-toct="${esc(d.extra)}"></span>` : ''}` +
-          `${d.jump ? `<span class="toc-go" data-t="tocGo"></span>` : ''}</li>`).join('')
+          `${d.jump ? `<span class="toc-go" data-t="tocGo"></span>` : ''}` +
+          `${d.extra ? `<span class="toc-x" data-toct="${esc(d.extra)}"></span>` : ''}</li>`).join('')
         : `<li class="rx-na" data-t="tocNoList"></li>`}</ul></li>`).join('');
     const tocSection = `<section class="psec rx-toc"><h3><span data-t="tocTitle"></span>` +
       `<span class="mk">${TOC_CHAPTERS.length}</span></h3>` +

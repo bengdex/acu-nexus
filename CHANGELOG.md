@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.18.0 (2026-12-29)
+
+- **The rest of 第七章 內科 is in: 122 formulas from print 208–244, transcribed page by page.** 眩暈 (with 附高血壓), 頭痛 (with 附偏頭痛), 痿證 (with 附小兒麻痺後遺症, 重症肌無力, 脊髓空洞症), 癲狂, 癇病, 癡呆, 顫證, 消渴, 脅痛, 胃痛, 腹痛, 嘔吐, 呃逆, 痢疾, 便秘, 癃閉 (with 附慢性前列腺炎, 良性前列腺增生), 陽痿 (with 附性功能障礙), 遺精 and 瘧疾. The pool goes 73 → 195 formulas and 19 → 38 diseases, and all 30 內科 diseases in the contents list now open their group instead of showing a bare page number.
+- **The chapter's own logic is kept rather than flattened.** 頭痛 splits its main points by channel (陽明／少陽／太陽／厥陰／全頭痛) and its adjuncts by 外感／內傷, so the five cards each hold the branch the book gives; the 辨證配穴 block hangs on 全頭痛 only, because the other four cards refer to it. 癲狂 keeps 癲證 and 狂證 on separate bases. 癇病 splits 發作期 (one card, with 大發作／小發作 as modifications) from 間歇期 (five pattern cards). 痿證 stores the upper- and lower-limb bases together and notes that 頸夾脊 and 腰夾脊 are both carried by the model's 夾脊 group; 重症肌無力 and 脊髓空洞症 are split by symptom, as the book splits its adjunct lists.
+- **Two gaps in the earlier batches close.** 感冒 gains 體虛感冒 (足三里、關元) and 鬱證 gains the four patterns it was missing — 氣鬱化火, 痰氣鬱結, 心神失養, 肝腎虧虛 — so the chapter's six patterns are all there.
+- **阿是穴 stays out, including in the headings.** The five 頭痛 cards and 附偏頭痛 hold the 阿是穴 the book lists in their main points as a flag and show the located points only; 脅痛 keeps 「脅間神經痛配相應夾脊穴、阿是穴」 in its modification text with the locationless point marked. 22 cards in total now carry the removed-阿是 flag.
+- **The contents list gets the chapter's pages right.** 疝疾 was a misreading of the page — print 243 is 瘧疾, and it is now spelled that way in both the contents and the data; the 附節 of 痿證, 癃閉 and 陽痿 are listed on their rows the way 中風's already were.
+- **The 37 scanned pages (print 208–244) are checked in** under `docs/textbook/scans/` by print page, and the directory README now states the full chapter range and what is still missing (婦兒科 from 244, 皮外傷科 from 260, 五官科 from 281, 急症 from 290, 其他病證 from 295).
+- Tests: `test_rx_textbook.ts` moves to 195 / 38 / 22 / 6 and to the widened extra-point set (四神聰、胃脘下俞、腰奇、十宣 join); `test_rx_toc.ts` now expects all 30 內科 diseases to be openable and 瘧疾 rather than 疝疾. 22 test files, all green.
+
 ## 1.17.0 (2026-12-28)
 
 - **中風 gets its adjunct layer.** The chapter's eight symptom rows — 口角歪斜, 上肢不遂, 下肢不遂, 頭暈, 足內翻, 便秘, 復視, 尿失禁或尿瀦留 — sit as one more row at the end of the 中風 group, each row carrying the textbook's points. They resolve to codes and click through to the model like any formula, so 復視's 球後 lands on the extra-point layer. 足內翻 keeps the textbook's 丘墟透照海 wording in a note while showing the two points separately.

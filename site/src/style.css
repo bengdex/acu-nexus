@@ -796,12 +796,15 @@ html[data-theme="dark"] .ref-badge { background: #3a332b; color: #cbb89a; }
 .rx-toc .toc-part { flex: 0 0 auto; opacity: 0.5; font-size: 0.72rem; }
 .rx-toc .toc-t { flex: 1 1 auto; min-width: 0; }
 .rx-toc .toc-p { flex: 0 0 auto; font-variant-numeric: tabular-nums; opacity: 0.65; }
-.rx-toc .toc-items .toc-item { display: flex; gap: 0.35rem; align-items: baseline; padding: 0.1rem 0; }
-.rx-toc .toc-items .toc-t { flex: 1 1 auto; min-width: 0; }
+.rx-toc .toc-items .toc-item { display: flex; flex-wrap: wrap; gap: 0 0.35rem; align-items: baseline; padding: 0.1rem 0; }
+.rx-toc .toc-items .toc-t { flex: 0 1 auto; min-width: 0; }
+/* 附節字串往下一行、整行寬，不再把病名與頁碼擠開 */
+.rx-toc .toc-items .toc-p { margin-left: auto; }
+.rx-toc .toc-x { flex: 1 0 100%; }
 .rx-toc .toc-mer, .rx-toc .toc-dis {
-  flex: 1 1 auto; min-width: 0; text-align: left; border: 0; background: none; padding: 0;
+  flex: 0 1 auto; min-width: 0; text-align: left; border: 0; background: none; padding: 0;
   font: inherit; color: inherit; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 0.15em;
 }
 .rx-toc .toc-mer:hover, .rx-toc .toc-dis:hover { color: var(--accent, #b5402f); }
-.rx-toc .toc-x { flex: 0 0 auto; font-size: 0.7rem; opacity: 0.6; }
+.rx-toc .toc-x { font-size: 0.7rem; opacity: 0.6; padding-left: 0.15rem; }
 .rx-toc .toc-go { flex: 0 0 auto; font-size: 0.7rem; opacity: 0.4; }
