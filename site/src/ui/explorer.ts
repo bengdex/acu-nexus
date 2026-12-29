@@ -15,7 +15,8 @@ import { nearbyIndices, NEARBY_RADII_CUN } from './nearby';
 import { PARTS, PART_BY_ID, partBox, samplePoints, type Face, type PartSide, type PartDef } from '../parts';
 import { SHU_SUBS, SIMPLE_GROUPS, ENDPOINT_GROUP, FIRST_POINTS, LAST_POINTS, codesOfSelection, MER_ZH_SHORT } from './groups';
 import { PRESCRIPTIONS, RX_CATEGORIES, rxPoints } from './prescriptions';
-import { TEXTBOOK_RX, TEXTBOOK_DISEASES, type TextbookRx } from './rx-textbook';
+import { TEXTBOOK_NOTES, TEXTBOOK_RX, TEXTBOOK_DISEASES, type TextbookRx } from './rx-textbook';
+import { TOC_CHAPTERS, TOC_GROUPS, TOC_SECTIONS } from './rx-toc';
 import { rxIndexSlices, rxTitle } from './rx-index';
 import { NI_FORMULAS, niCodes, type NiFormula } from './ni-formulas';
 import { splitModify, type ModifyDictEntry } from './rx-modify';
@@ -408,13 +409,34 @@ export class Explorer {
         `</li>` +
         `</ul></li>`;
     };
+    // 兼症與其他療法（V4.1）：同一病組的尾巴一列，列 8 條兼症配穴＋療法＋安全提示
+    const tbNoteRow = (d: string) => {
+      const note = TEXTBOOK_NOTES.find((n) => n.disease === d);
+      if (!note) return '';
+      const adj = note.adjuncts.map((a) =>
+        `<li class="tb-grp"><span class="tb-lbl" data-tba="${esc(a.when)}"></span><ul class="tb-chips">` +
+        `${a.codes.map(tbChip).join('')}${a.extra.map(tbExtra).join('')}` +
+        `${a.through ? `<li class="rx-na" data-tbt="${esc(a.through)}"></li>` : ''}</ul></li>`).join('');
+      const line = (key: string, arr: string[]) => (arr.length
+        ? `<li class="tb-note"><span class="tb-lbl" data-t="${key}"></span><span data-tbl="${esc(arr.join('、'))}"></span></li>`
+        : '');
+      return `<li class="grp-row"><button type="button" class="grp-btn" data-grp="tbn:${esc(d)}">` +
+        `<span data-t="rxTbAdjTitle"></span><span class="mk">${note.adjuncts.length}</span></button>` +
+        `<button type="button" class="grp-exp" data-exp="tbn:${esc(d)}" aria-expanded="false"></button>` +
+        `<ul class="grp-detail" hidden>${adj}` +
+        line('rxTbTherapy', note.therapies) + line('rxTbRehab', note.rehab) + line('rxTbPrevent', note.prevent) +
+        (note.safety ? `<li class="tb-note tb-safety"><span class="tb-lbl" data-t="rxTbSafety"></span><span data-tbs="${esc(note.safety)}"></span></li>` : '') +
+        (note.note ? `<li class="tb-note"><span class="tb-lbl" data-t="rxTbNoteLabel"></span><span data-tbn="${esc(note.note)}"></span></li>` : '') +
+        `<li class="tb-page"><span data-t="rxTbPage"></span> ${esc(note.page)}</li>` +
+        `</ul></li>`;
+    };
     const tbRows = TEXTBOOK_DISEASES.map((d) => {
       const list = TEXTBOOK_RX.filter((r) => r.disease === d);
       if (!list.length) return '';
       return `<li class="grp-row"><button type="button" class="grp-btn" data-grp="tb-dis:${esc(d)}">` +
         `<span data-tbd="${esc(d)}"></span><span class="mk">${list.length}</span></button>` +
         `<button type="button" class="grp-exp" data-exp="tb-dis:${esc(d)}" aria-expanded="false"></button>` +
-        `<ul class="grp-subs" hidden>${list.map(tbRxRow).join('')}</ul></li>`;
+        `<ul class="grp-subs" hidden>${list.map(tbRxRow).join('')}${tbNoteRow(d)}</ul></li>`;
     }).join('');
     // 常用方：只列收藏過的方，跟著方表一起重繪（fav-subs 由 renderFavList 填）
     const tbFavSection = `<li class="grp-row fav-grp" data-fav-grp${this.rxFavs.length ? '' : ' hidden'}>` +
@@ -428,6 +450,39 @@ export class Explorer {
       `<input class="rx-q" type="search" data-q="tb" autocomplete="off">` +
       `<p class="anno-hint" data-t="rxTbHint"></p>` +
       `<ul class="grp-list tb-list">${tbFavSection}${tbRows}</ul></section>`;
+    // 教材目錄（V4.2）：章級索引、章節速查、第七章各科病名→紙本頁；有方的病可一鍵跳方組
+    const tocChapterRows = TOC_CHAPTERS.map((c) =>
+      `<li class="toc-row toc-ch"><span class="toc-part" data-toct="${esc(c.part)}"></span>` +
+      `<span class="toc-t" data-toct="${esc(c.title)}"></span><span class="toc-p">${esc(c.page)}</span></li>`).join('');
+    const tocGroupRows = TOC_GROUPS.map((g, i) =>
+      `<li class="grp-row toc-row"><button type="button" class="grp-btn" data-grp="tocg:${i}">` +
+      `<span data-toct="${esc(g.title)}"></span><span class="mk">${g.items.length}</span></button>` +
+      `<button type="button" class="grp-exp" data-exp="tocg:${i}" aria-expanded="false"></button>` +
+      `<ul class="grp-detail toc-items" hidden>${g.items.map((it) =>
+        `<li class="toc-item">${it.mer
+          ? `<button type="button" class="toc-mer" data-tocmer="${esc(it.mer)}"><span data-toct="${esc(it.name)}"></span></button>`
+          : `<span class="toc-t" data-toct="${esc(it.name)}"></span>`}` +
+        `<span class="toc-p">${esc(it.page)}</span>` +
+        `${it.mer ? `<span class="toc-go" data-t="tocGo"></span>` : ''}</li>`).join('')}</ul></li>`).join('');
+    const tocSectionRows = TOC_SECTIONS.map((sec, i) =>
+      `<li class="grp-row toc-row"><button type="button" class="grp-btn" data-grp="tocs:${i}">` +
+      `<span data-toct="${esc(sec.name)}"></span><span class="mk">${esc(sec.page)}</span></button>` +
+      `<button type="button" class="grp-exp" data-exp="tocs:${i}" aria-expanded="false"></button>` +
+      `<ul class="grp-detail toc-items" hidden>${sec.diseases.length
+        ? sec.diseases.map((d) =>
+          `<li class="toc-item">${d.jump
+            ? `<button type="button" class="toc-dis" data-tocdis="${esc(d.name)}"><span data-toct="${esc(d.name)}"></span></button>`
+            : `<span class="toc-t" data-toct="${esc(d.name)}"></span>`}` +
+          `<span class="toc-p">${esc(d.page)}</span>` +
+          `${d.extra ? `<span class="toc-x" data-toct="${esc(d.extra)}"></span>` : ''}` +
+          `${d.jump ? `<span class="toc-go" data-t="tocGo"></span>` : ''}</li>`).join('')
+        : `<li class="rx-na" data-t="tocNoList"></li>`}</ul></li>`).join('');
+    const tocSection = `<section class="psec rx-toc"><h3><span data-t="tocTitle"></span>` +
+      `<span class="mk">${TOC_CHAPTERS.length}</span></h3>` +
+      `<input class="rx-q" type="search" data-q="toc" autocomplete="off">` +
+      `<p class="anno-hint" data-t="tocHint"></p>` +
+      `<ul class="grp-list toc-list"><li class="toc-head" data-t="tocChapters"></li>${tocChapterRows}` +
+      `${tocGroupRows}${tocSectionRows}</ul></section>`;
     // 倪師針方（V5）：病症條件為分組，方內列取穴分支與出處；只有摘記，沒有加減層
     const niChip = (code: string) =>
       `<li><button type="button" class="grp-jump" data-code="${code}"><span data-pname="${code}"></span><span class="mk">${code}</span></button></li>`;
@@ -520,6 +575,7 @@ export class Explorer {
         ${annoSection}
         ${rxSection}
         ${tbSection}
+        ${tocSection}
         ${niSection}
         ${tcmSection}
         ${customSection}
@@ -555,7 +611,8 @@ export class Explorer {
     // 針方篩選：輸入即過濾（教材方與倪方各一個框，事件掛在整個面板上）
     this.panel.addEventListener('input', (e) => {
       const el = e.target as HTMLInputElement;
-      if (el.matches('[data-q]')) this.filterFormulas(el.dataset.q as 'tb' | 'ni', el.value);
+      if (el.dataset.q === 'toc') this.filterToc(el.value);
+      else if (el.matches('[data-q]')) this.filterFormulas(el.dataset.q as 'tb' | 'ni', el.value);
     });
     // 複習：開始、作答、下一題、結束、匯出
     this.panel.addEventListener('click', (e) => {
@@ -758,6 +815,29 @@ export class Explorer {
       });
     });
 
+    // 教材目錄：點經名→隔離該經；點病名→開該病的教材方組
+    $('.rx-toc', this.panel).addEventListener('click', (e) => {
+      const mer = (e.target as HTMLElement).closest('[data-tocmer]') as HTMLElement | null;
+      if (mer) {
+        const code = mer.dataset.tocmer!;
+        const btn = this.panel.querySelector<HTMLElement>(`.mlist button[data-mer="${code}"]`);
+        btn?.click();
+        return;
+      }
+      const dis = (e.target as HTMLElement).closest('[data-tocdis]') as HTMLElement | null;
+      if (!dis) return;
+      const d = dis.dataset.tocdis!;
+      this.groupSel = `tb-dis:${d}`;
+      this.isolate = null;
+      this.refresh();
+      const row = this.panel.querySelector<HTMLElement>(`[data-grp="tb-dis:${d}"]`)?.closest('li');
+      const ul = row?.querySelector<HTMLElement>(':scope > ul');
+      if (row && ul) {
+        ul.hidden = false;
+        row.querySelector('.grp-exp')?.setAttribute('aria-expanded', 'true');
+        row.scrollIntoView({ block: 'center' });
+      }
+    });
     // 教材針方的奇穴：站內奇穴層有落點就跳過去（取左側），沒有就當唯讀文字
     $('.rx-tb', this.panel).addEventListener('click', (e) => {
       const btn = (e.target as HTMLElement).closest('[data-ex]') as HTMLElement | null;
@@ -928,8 +1008,9 @@ export class Explorer {
     this.panel.querySelectorAll<HTMLElement>('[data-nisec]').forEach((e) => { e.textContent = zhDisplay(e.dataset.nisec!, lang); });
     this.panel.querySelectorAll<HTMLElement>('[data-niwhen]').forEach((e) => { e.textContent = zhDisplay(e.dataset.niwhen!, lang); });
     this.panel.querySelectorAll<HTMLInputElement>('[data-q]').forEach((el) => {
-      el.placeholder = s.rxSearch;
-      el.setAttribute('aria-label', s.rxSearch);
+      const ph = el.dataset.q === 'toc' ? s.tocSearch : s.rxSearch;
+      el.placeholder = ph;
+      el.setAttribute('aria-label', ph);
     });
     const niAltDict = this.modifyDict();
     this.panel.querySelectorAll<HTMLElement>('[data-ninote]').forEach((e) => {
@@ -974,6 +1055,15 @@ export class Explorer {
     this.panel.querySelectorAll<HTMLElement>('[data-tbt]').forEach((e) => {
       e.textContent = zhDisplay(e.dataset.tbt!, lang);
     });
+    this.panel.querySelectorAll<HTMLElement>('[data-toct]').forEach((e) => {
+      e.textContent = zhDisplay(e.dataset.toct!, lang);
+    });
+    // 兼症列：證候名與療法／安全提示同樣走 zhDisplay，繁簡即時切
+    for (const attr of ['tba', 'tbl', 'tbs', 'tbn'] as const) {
+      this.panel.querySelectorAll<HTMLElement>(`[data-${attr}]`).forEach((e) => {
+        e.textContent = zhDisplay((e.dataset as Record<string, string>)[attr]!, lang);
+      });
+    }
     this.panel.querySelectorAll<HTMLElement>('[data-pname]').forEach((e) => {
       const code = e.dataset.pname!;
       const p = this.atlas.points.find((q) => q.code === code)!;
@@ -1032,6 +1122,34 @@ export class Explorer {
    * 針方面板篩選：輸入關鍵字後只留名稱或穴位含該字的方。
    * 分組列跟著可見子方顯隱；關鍵字打到分組名時該組全開。
    */
+  /** 教材目錄的過濾：命中者整條現身，命中的速查組／科同時展開。 */
+  private filterToc(qRaw: string) {
+    const q = foldZh(qRaw.trim());
+    const root = this.panel.querySelector('.toc-list');
+    if (!root) return;
+    const subs = [...root.querySelectorAll<HTMLElement>('li.grp-row')];
+    subs.forEach((row) => {
+      const ul = row.querySelector<HTMLElement>(':scope > ul');
+      const hits = [...(ul?.querySelectorAll<HTMLElement>(':scope > li') ?? [])]
+        .filter((li) => !q || foldZh(li.textContent ?? '').includes(q));
+      [...(ul?.querySelectorAll<HTMLElement>(':scope > li') ?? [])].forEach((li) => {
+        li.hidden = q ? !hits.includes(li) : false;
+      });
+      const nameHit = !!q && foldZh(row.querySelector<HTMLElement>(':scope > .grp-btn')?.textContent ?? '').includes(q);
+      if (q && nameHit) [...(ul?.querySelectorAll<HTMLElement>(':scope > li') ?? [])].forEach((li) => { li.hidden = false; });
+      const vis = hits.length || nameHit;
+      row.hidden = !!q && !vis;
+      if (ul) ul.hidden = !q || !vis;
+      row.querySelector('.grp-exp')?.setAttribute('aria-expanded', String(!!q && !!vis));
+    });
+    // 章級列只受文字比對控制
+    root.querySelectorAll<HTMLElement>('.toc-ch').forEach((li) => {
+      li.hidden = !!q && !foldZh(li.textContent ?? '').includes(q);
+    });
+    const head = root.querySelector<HTMLElement>('.toc-head');
+    if (head) head.hidden = !!q;
+  }
+
   private filterFormulas(kind: 'tb' | 'ni', qRaw: string) {
     const q = foldZh(qRaw.trim());
     const root = this.panel.querySelector(kind === 'tb' ? '.tb-list' : '.ni-list');
@@ -1744,6 +1862,11 @@ export class Explorer {
     if (sel.startsWith('tb-dis:')) {
       const d = sel.slice(7);
       return TEXTBOOK_RX.filter((x) => x.disease === d).flatMap((x) => [...x.main, ...x.adjunct]);
+    }
+    if (sel.startsWith('tbn:')) {
+      // 兼症列：把該病兼症的穴位一起亮
+      const n = TEXTBOOK_NOTES.find((x) => `tbn:${x.disease}` === sel);
+      return n ? [...new Set(n.adjuncts.flatMap((a) => a.codes))] : [];
     }
     if (sel.startsWith('custom:')) return this.customRx.find((r) => r.id === sel.slice(7))?.codes ?? [];
     const codes = codesOfSelection(sel);

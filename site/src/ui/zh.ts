@@ -23,7 +23,10 @@ const PHRASES: [string, string][] = [...S2T_PHRASES].sort((a, b) => b[0].length 
  * S2T 字表沿用 OpenCC，裡面有「床→牀」這類舊式用字；顯示時保留原字（臨床不寫成臨牀）。
  * 自檢（isSimpChar）與轉換（toHant）共用這份名單，兩邊才不會互相打臉。
  */
-const KEEP_AS_IS = new Set(['床']);
+const KEEP_AS_IS = new Set(['床', '秘']);
+
+/** 臨床用字：教材寫「吞嚥功能」，逐字轉換只會得到「吞咽」，故按詞組補回。 */
+const EXTRA_PHRASES: [string, string][] = [['吞咽', '吞嚥']];
 
 /** 這個字在繁體顯示時真的需要換掉嗎。 */
 export const isSimpChar = (ch: string) => S2T.has(ch) && !KEEP_AS_IS.has(ch);
@@ -32,6 +35,7 @@ export const isSimpChar = (ch: string) => S2T.has(ch) && !KEEP_AS_IS.has(ch);
 export function toHant(s: string): string {
   let out = s;
   for (const [a, b] of PHRASES) if (out.includes(a)) out = out.split(a).join(b);
+  for (const [a, b] of EXTRA_PHRASES) if (out.includes(a)) out = out.split(a).join(b);
   let acc = '';
   for (const ch of out) acc += KEEP_AS_IS.has(ch) ? ch : S2T.get(ch) ?? ch;
   return acc;

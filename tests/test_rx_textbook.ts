@@ -1,7 +1,7 @@
 // 教材針方（V4）驗收：數量、科病分組、穴碼有效、奇穴另列、加減原文、生成檔與來源一致
 import assert from 'node:assert';
 import { readFileSync } from 'node:fs';
-import { TEXTBOOK_RX, TEXTBOOK_DISEASES, TEXTBOOK_SECTIONS } from '../site/src/ui/rx-textbook';
+import { TEXTBOOK_NOTES, TEXTBOOK_RX, TEXTBOOK_DISEASES, TEXTBOOK_SECTIONS } from '../site/src/ui/rx-textbook';
 import type { Point } from '../site/src/data';
 import { foldZh } from '../site/src/ui/zh';
 
@@ -97,3 +97,30 @@ ok('加減原文有內容的方數＝來源檔非空筆數', () => {
 });
 
 console.log(`\n總計 ${pass} 項：通過 ${pass}，失敗 0`);
+
+// ---- 兼症與其他療法（V4.1）----
+{
+  assert.equal(TEXTBOOK_NOTES.length, 1);
+  const n = TEXTBOOK_NOTES[0];
+  assert.equal(n.disease, '中风');
+  assert.equal(n.adjuncts.length, 8);
+  const whens = n.adjuncts.map((a) => a.when);
+  assert.deepEqual(whens, ['口角歪斜', '上肢不遂', '下肢不遂', '头晕', '足内翻', '便秘', '复视', '尿失禁或尿潴留']);
+  for (const a of n.adjuncts) assert.ok(a.codes.length + a.extra.length > 0, a.when);
+  // 足內翻原書作「丘墟透照海」：兩穴照列，透針記在 through
+  const foot = n.adjuncts.find((a) => a.when === '足内翻')!;
+  assert.deepEqual(foot.codes, ['GB40', 'KI6']);
+  assert.equal(foot.through, '丘墟透照海');
+  // 復視的球後模型未收，走奇穴
+  const dipl = n.adjuncts.find((a) => a.when === '复视')!;
+  assert.ok(dipl.extra.some((e) => e.name === '球后' && e.code === 'EX-HN7'));
+  assert.equal(n.therapies.length, 3);
+  assert.ok(n.therapies.some((t) => t.includes('头针')));
+  assert.equal(n.rehab.length, 3);
+  assert.equal(n.prevent.length, 2);
+  assert.ok(n.safety.includes('不是自行施针'));
+  assert.ok(n.page.startsWith('206'));
+  // 兼症穴不得與方列重複定義同一穴碼兩套
+  const all = new Set(n.adjuncts.flatMap((a) => a.codes));
+  assert.ok(all.has('ST6') && all.has('ST4') && all.has('CV3'));
+}

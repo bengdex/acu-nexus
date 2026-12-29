@@ -101,3 +101,22 @@ export const TEXTBOOK_SECTIONS: string[] = ["内科", "妇科", "皮肤科", "�
 
 /** 病名分組（按教材出現序）。 */
 export const TEXTBOOK_DISEASES: string[] = ["面痛", "感冒", "咳嗽", "哮喘", "心悸", "不寐", "泄泻", "带下病", "斑秃", "踝关节扭伤", "慢性疲劳综合征", "中风", "面瘫", "痹证", "颈椎病（项痹）", "落枕", "月经不调", "耳鸣耳聋", "郁证"];
+
+export interface TextbookNoteAdjunct { when: string; codes: string[]; extra: TextbookExtra[]; through?: string }
+
+export interface TextbookNote {
+  disease: string;
+  section: string;
+  page: string;
+  adjuncts: TextbookNoteAdjunct[];
+  therapies: string[];
+  rehab: string[];
+  prevent: string[];
+  safety: string;
+  note: string;
+}
+
+/** 兼症配穴与其他疗法（教材照录），按病存放，面板在病组末尾显示。 */
+export const TEXTBOOK_NOTES: TextbookNote[] = [
+  { disease: "中风", section: "内科病证", page: "206–207", adjuncts: [{"when": "口角歪斜", "codes": ["ST6", "ST4"], "extra": []}, {"when": "上肢不遂", "codes": ["LI15", "LI10", "LI4"], "extra": []}, {"when": "下肢不遂", "codes": ["GB30", "GB34", "SP9", "GB31", "ST36", "ST41"], "extra": []}, {"when": "头晕", "codes": ["GB20", "GB12", "BL10"], "extra": []}, {"when": "足内翻", "codes": ["GB40", "KI6"], "extra": [], "through": "丘墟透照海"}, {"when": "便秘", "codes": ["ST25", "ST40", "TE6"], "extra": []}, {"when": "复视", "codes": ["GB20", "BL10", "BL1"], "extra": [{"name": "球后", "code": "EX-HN7"}]}, {"when": "尿失禁或尿潴留", "codes": ["CV3", "CV2", "CV4"], "extra": []}], therapies: ["头针法（顶颞前斜线、顶旁1线、顶旁2线）", "穴位注射", "电针"], rehab: ["运动功能康复", "语言功能康复", "吞咽功能康复"], prevent: ["控制高血压", "改善饮食"], safety: "教材复习用，不是自行施针或急救指引。突发口歪、单侧无力、语言障碍或意识改变应立即就医，不可因针灸延误中风急救。", note: "“足内翻”原书作“丘墟透照海”，模型以丘墟、照海两穴标示，不画透针线。" },
+];

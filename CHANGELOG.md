@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.17.0 (2026-12-28)
+
+- **中風 gets its adjunct layer.** The chapter's eight symptom rows — 口角歪斜, 上肢不遂, 下肢不遂, 頭暈, 足內翻, 便秘, 復視, 尿失禁或尿瀦留 — sit as one more row at the end of the 中風 group, each row carrying the textbook's points. They resolve to codes and click through to the model like any formula, so 復視's 球後 lands on the extra-point layer. 足內翻 keeps the textbook's 丘墟透照海 wording in a note while showing the two points separately.
+- **Other methods and the safety line travel with them.** 頭針法（頂顳前斜線、頂旁1線、頂旁2線）, 穴位注射 and 電針, plus the text's rehab and prevention lines, are listed under the same row; so is a plain sentence that this is revision material, not first-aid guidance, and that sudden facial droop or one-sided weakness means hospital first.
+- **A contents section, so a page number can be looked up without the book.** Chapters 1–11 with print pages, then quick reference groups for 經絡腧穴各論 (the twelve channels open that meridian on the model), 刺灸法各論 and 針灸治療總論, and the 第七章 disease list of 30 內科 conditions with print pages. A disease that already has formulas opens that group; 痿證 and the rest stay as page numbers until their chapter is excerpted. The five other 科 show their section page only.
+- **Data files:** `rx-notes.v1.json` (8 adjunct rows) and `textbook-toc.v1.json` (12 chapters, 3 groups, 30 diseases), each with its own generator (`build_rx_static.py` extends, `build_toc_static.py` is new) and test.
+- **The 14 scanned pages now live in `docs/textbook/scans/`** by print page, with a short README stating what they are for (checking the transcription) and what they are not (needling instructions). Index stays noindex.
+- Two 繁中 用字 fixes on the way: 便秘 stays 秘 (OpenCC maps it to 祕), and 吞咽 is written 吞嚥 in the rehab line.
+
 ## 1.16.0 (2026-12-28)
 
 - **Thirty-one more textbook formulas, from two sources the owner supplied.** The 中風 chapter (print 206–208) contributes eight: the five 中經絡 patterns on one shared six-point base, 中臟腑 閉證 and 脫證 on the three-point base, and the 附節 假性延髓麻痺. The 常見針方 v2 sheet contributes twenty-three from seven diseases — 面癱 3, 痹證 4, 頸椎病（項痹）3, 落枕 2, 月經不調 6, 耳鳴耳聾 3, 鬱證 2 — split by pattern exactly as the textbook splits them, so the pool goes 42 → 73 formulas, 11 → 19 diseases, 4 → 6 sections (婦兒科 and 五官科 are new).
