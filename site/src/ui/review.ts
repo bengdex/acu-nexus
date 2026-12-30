@@ -7,12 +7,25 @@
 
 export const INTERVALS = [1, 3, 5, 7, 14, 28] as const;
 export const MAX_BOX = INTERVALS.length - 1;
+export const MASTER_STREAK = 2;
+
+/** 配穴題難度三檔，依日期三天一循環（易→中→難）。 */
+export const RA_TIERS = ['easy', 'mid', 'hard'] as const;
+export type RaTier = (typeof RA_TIERS)[number];
+
+/** 今天該出哪一檔，只看日期，同一天重開不變。 */
+export function raTierOfDay(now = Date.now()): RaTier {
+  const day = Math.floor(now / 86400000);
+  return RA_TIERS[((day % 3) + 3) % 3];
+}
 const KEY = 'acu-nexus.review.v1';
 const DAY = 86400000;
 
 export interface Stat {
   /** 目前在第幾箱（0 起） */
   box: number;
+  /** 連續答對次數；答錯歸零。用來判「已掌握」，與箱號分開記 */
+  streak: number;
   /** 上一次作答是否正確；舊資料沒有這個欄位時視為 true，免得全部被列進「上次答錯」 */
   lastOk: boolean;
   /** 下次到期時間（毫秒） */
@@ -27,7 +40,7 @@ export interface Stat {
 export type Stats = Record<string, Stat>;
 
 export function emptyStat(now = Date.now()): Stat {
-  return { box: 0, lastOk: true, due: now, seen: 0, right: 0, wrong: 0, last: 0 };
+  return { box: 0, streak: 0, lastOk: true, due: now, seen: 0, right: 0, wrong: 0, last: 0 };
 }
 
 function sane(n: unknown, fallback: number): number {
@@ -47,6 +60,8 @@ export function loadStats(raw?: string | null): Stats {
     const o = v as Record<string, unknown>;
     out[id] = {
       box: Math.min(MAX_BOX, Math.floor(sane(o.box, 0))),
+      // 舊資料沒有 streak：從箱號推回（已升過箱視為已達標），寧可少列、不多列
+      streak: typeof o.streak === 'number' ? Math.min(99, Math.floor(sane(o.streak, 0))) : Math.min(MASTER_STREAK, Math.floor(sane(o.box, 0))),
       lastOk: o.lastOk === false ? false : true,
       due: sane(o.due, 0),
       seen: Math.floor(sane(o.seen, 0)),
@@ -78,8 +93,10 @@ export function dueIds(stats: Stats, ids: string[], now = Date.now()): string[] 
 export function grade(stats: Stats, id: string, ok: boolean, now = Date.now()): Stats {
   const prev = stats[id] ?? emptyStat(now);
   const box = ok ? Math.min(MAX_BOX, prev.box + 1) : 0;
+  const streak = ok ? Math.min(99, prev.streak + 1) : 0;
   const next: Stat = {
     box,
+    streak,
     lastOk: ok,
     due: now + INTERVALS[box] * DAY,
     seen: prev.seen + 1,
@@ -131,13 +148,13 @@ export function buildOptions(answer: string, pool: string[], n: number, seed: nu
 }
 
 /**
- * 未掌握：答錯過、而且還在第 0 箱（還沒答對過一次）。
- * 一旦答對升到第 1 箱就離開這份名單，回到正常複習節奏。
+ * 未掌握：答錯過、而且還沒連對兩次。
+ * 連對兩次（streak 到 MASTER_STREAK）才離開名單，但卡片照箱式間隔繼續複習，不畢業。
  */
 export function weakIds(stats: Stats, ids: string[]): string[] {
   return ids.filter((id) => {
     const s = stats[id];
-    return !!s && s.wrong > 0 && s.box === 0;
+    return !!s && s.wrong > 0 && s.streak < MASTER_STREAK;
   });
 }
 
@@ -153,7 +170,7 @@ export function lastWrongIds(stats: Stats, ids: string[]): string[] {
  * 類內順序不動，因此「上次答錯 → 未掌握 → 其他」的優先序仍然有效；
  * 某一類抽完就跳過，不會卡住。
  */
-const MIX_ORDER = ['p', 'pl', 'x', 'xa', 'r', 'ra', 'rm'];
+const MIX_ORDER = ['p', 'pl', 'x', 'xl', 'xa', 'r', 'ra', 'rm'];
 
 function kindOf(id: string): string {
   const i = id.indexOf(':');

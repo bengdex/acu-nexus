@@ -808,3 +808,10 @@ html[data-theme="dark"] .ref-badge { background: #3a332b; color: #cbb89a; }
 .rx-toc .toc-mer:hover, .rx-toc .toc-dis:hover { color: var(--accent, #b5402f); }
 .rx-toc .toc-x { font-size: 0.7rem; opacity: 0.6; padding-left: 0.15rem; }
 .rx-toc .toc-go { flex: 0 0 auto; font-size: 0.7rem; opacity: 0.4; }
+
+/* 奇穴定位句（標註卡）與配穴難度列 */
+.anno-loc { margin: 6px 0; padding: 6px 8px; border-radius: 6px; background: rgba(142, 63, 191, 0.12); font-size: 12px; line-height: 1.5; }
+.anno-loc .anno-lbl { color: #8e3fbf; margin-right: 6px; }
+.rv-tier { flex-wrap: wrap; gap: 6px; align-items: center; }
+.rv-tier-lbl { font-size: 12px; opacity: 0.75; margin-right: 4px; }
+.rv-tier-btn { font-size: 12px; padding: 2px 8px; }

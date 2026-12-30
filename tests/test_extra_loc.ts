@@ -1,0 +1,60 @@
+/**
+ * 奇穴位置句（data/extra-points.json 的 loc 欄）：條數、來源、寫法一致。
+ * 資料層只存簡體；顯示由 zhDisplay 轉繁，所以這裡不比對繁體寫法。
+ */
+import { readFileSync } from 'node:fs';
+
+let pass = 0;
+const fails: string[] = [];
+function check(name: string, ok: boolean, got?: unknown) {
+  if (ok) pass++;
+  else fails.push(`${name}${got === undefined ? '' : ` → ${JSON.stringify(got)}`}`);
+}
+
+type Item = {
+  num: number; name: string; code: string; kind: 'one' | 'group'; part: string; fen: string;
+  ind: string; page: string; loc?: string; partLabel?: string; locSource?: string;
+  members: { label: string; side: string; pos: [number, number, number] }[];
+};
+
+const doc = JSON.parse(readFileSync('data/extra-points.json', 'utf8')) as {
+  version: string; source?: string; note?: string; items: Item[];
+};
+const items = doc.items;
+
+check('奇穴 41 條目', items.length === 41, items.length);
+
+const noLoc = items.filter((it) => !it.loc || !it.loc.trim()).map((it) => it.name);
+check('每條都有位置句', noLoc.length === 0, noLoc);
+
+const badEnd = items.filter((it) => it.loc && !it.loc.trim().endsWith('。')).map((it) => it.name);
+check('位置句以句號收尾', badEnd.length === 0, badEnd);
+
+const tooShort = items.filter((it) => it.loc && it.loc.trim().length < 5).map((it) => it.name);
+check('位置句不短於 5 字', tooShort.length === 0, tooShort);
+
+const l = items.map((it) => (it.loc ?? '').trim());
+check('位置句不重複', new Set(l).size === l.length, l.length - new Set(l).size);
+
+const noLabel = items.filter((it) => !it.partLabel).map((it) => it.name);
+check('每條都有部位標籤', noLabel.length === 0, noLabel);
+
+// 印堂：國標 EX-HN3，位置寫「兩眉頭之間中點」，不併督脈、不寫 GV29 作為穴碼
+const yt = items.find((it) => it.name === '印堂');
+check('印堂在資料裡', !!yt);
+check('印堂穴碼為 EX-HN3', yt?.code === 'EX-HN3', yt?.code);
+check('印堂位置寫兩眉頭之間', !!yt?.loc && yt.loc.includes('眉頭') && yt.loc.includes('中點'), yt?.loc);
+check('印堂為正中線單點', yt?.kind === 'one' && yt?.members.length === 1 && yt.members[0].side === 'M', yt?.members.length);
+check('印堂標國標來源', !!yt?.locSource && yt.locSource.includes('GB/T 12346'), yt?.locSource);
+
+// 來源與邊界要寫清楚：位置是讀書用概略位置，不作臨床定位
+check('note 說明概略位置與不作臨床定位', !!doc.note && doc.note.includes('不作臨床下針定位'), doc.note);
+check('source 指到教材與國標', !!doc.source && doc.source.includes('針灸學') && doc.source.includes('GB/T 12346'), doc.source);
+check('版本已升到 1.1', doc.version === '1.1', doc.version);
+
+// 每個位置的落點座標都是三個有限數（新加的條目也不能缺座標）
+const badPos = items.filter((it) => it.members.some((m) => !Array.isArray(m.pos) || m.pos.length !== 3 || m.pos.some((v) => !Number.isFinite(v)))).map((it) => it.name);
+check('落點座標齊全', badPos.length === 0, badPos);
+
+console.log(`extra-loc: ${pass} 項通過`);
+if (fails.length) { console.error(fails.join('\n')); process.exit(1); }

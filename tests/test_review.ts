@@ -1,4 +1,4 @@
-import { INTERVALS, MAX_BOX, emptyStat, loadStats, saveStats, dueIds, grade, seedOf, rng, buildOptions, weakIds, lastWrongIds, mixDeck, todayKey, loadDaily, bumpDaily, typeStats } from '../site/src/ui/review';
+import { INTERVALS, MAX_BOX, MASTER_STREAK, raTierOfDay, emptyStat, loadStats, saveStats, dueIds, grade, seedOf, rng, buildOptions, weakIds, lastWrongIds, mixDeck, todayKey, loadDaily, bumpDaily, typeStats } from '../site/src/ui/review';
 
 let pass = 0;
 const fails: string[] = [];
@@ -54,9 +54,12 @@ let w = grade({}, 'A', false, t0);
 check('答錯後進未掌握', weakIds(w, ['A', 'B']).join() === 'A', weakIds(w, ['A', 'B']));
 check('答錯後進上次錯誤', lastWrongIds(w, ['A', 'B']).join() === 'A');
 w = grade(w, 'A', true, t0 + 1);
-check('答對一次就離開未掌握', weakIds(w, ['A']).length === 0);
+check('只答對一次還在未掌握（要連對兩次）', weakIds(w, ['A']).length === 1);
 check('答對後不在上次錯誤', lastWrongIds(w, ['A']).length === 0);
-w = grade(w, 'A', false, t0 + 2);
+w = grade(w, 'A', true, t0 + 2);
+check('連對兩次才離開未掌握', weakIds(w, ['A']).length === 0);
+check('連對兩次仍在排程裡（未畢業）', w.A.box === 2 && dueIds(w, ['A'], t0 + 2 + 5 * DAY).length === 1);
+w = grade(w, 'A', false, t0 + 7);
 check('再答錯又回未掌握與上次錯誤', weakIds(w, ['A']).length === 1 && lastWrongIds(w, ['A']).length === 1);
 check('沒記錄的卡不進兩份名單', weakIds({}, ['A']).length === 0 && lastWrongIds({}, ['A']).length === 0);
 
@@ -98,12 +101,14 @@ check('同日紀錄讀得回來', loadDaily(JSON.stringify(dB), t0).right === 1)
 const stats2 = {
   'p:A': { box: 1, lastOk: true, due: t0, seen: 3, right: 2, wrong: 1, last: t0 },
   'x:1': { box: 0, lastOk: false, due: t0, seen: 1, right: 0, wrong: 1, last: t0 },
+  'xl:1': { box: 1, lastOk: true, due: t0, seen: 2, right: 2, wrong: 0, last: t0 },
   'ra:R1': { box: 1, lastOk: false, due: t0, seen: 2, right: 1, wrong: 1, last: t0 },
   'pl:LU1': { box: 2, lastOk: true, due: t0, seen: 3, right: 2, wrong: 1, last: t0 },
   'rm:R1': { box: 2, lastOk: true, due: t0, seen: 2, right: 2, wrong: 0, last: t0 },
 };
-const ts = typeStats(stats2, ['p:A', 'p:B', 'pl:LU1', 'x:1', 'xa:1', 'r:R1', 'ra:R1', 'rm:R1']);
-check('型別順序照 MIX_ORDER', ts.map((r) => r.kind).join(',') === 'p,pl,x,xa,r,ra,rm', ts.map((r) => r.kind));
+const ts = typeStats(stats2, ['p:A', 'p:B', 'pl:LU1', 'x:1', 'xl:1', 'xa:1', 'r:R1', 'ra:R1', 'rm:R1']);
+check('型別順序照 MIX_ORDER', ts.map((r) => r.kind).join(',') === 'p,pl,x,xl,xa,r,ra,rm', ts.map((r) => r.kind));
+check('奇穴定位型全對為 1', ts.find((r) => r.kind === 'xl')!.rate === 1);
 check('未答型的正確率為 null', ts.find((r) => r.kind === 'xa')!.rate === null);
 check('卡數統計到池子', ts.find((r) => r.kind === 'p')!.total === 2);
 check('穴位型正確率 2/3', Math.abs(ts.find((r) => r.kind === 'p')!.rate! - 2 / 3) < 1e-9);
@@ -112,6 +117,13 @@ check('配穴型一半', Math.abs(ts.find((r) => r.kind === 'ra')!.rate! - 0.5) 
 check('定位型 2/3', Math.abs(ts.find((r) => r.kind === 'pl')!.rate! - 2 / 3) < 1e-9);
 check('加減型全對為 1', ts.find((r) => r.kind === 'rm')!.rate === 1);
 check('空池回空表', typeStats({}, []).length === 0);
+
+// 配穴難度三檔：依日期三天一循環，同一天不變
+const cycl = [0, 1, 2].map((d) => raTierOfDay(t0 + d * DAY));
+check('三日一循環，三檔都出現', new Set(cycl).size === 3, cycl);
+check('檔位只在 easy／mid／hard 之中', cycl.every((k) => k === 'easy' || k === 'mid' || k === 'hard'), cycl);
+check('同一天同一檔', raTierOfDay(t0) === raTierOfDay(t0 + 3600 * 1000));
+check('第四天回到第一天的檔', raTierOfDay(t0 + 3 * DAY) === raTierOfDay(t0));
 
 export const result = { pass, fails };
 console.log(`review: ${pass} 項通過${fails.length ? `，${fails.length} 項失敗` : ''}`);

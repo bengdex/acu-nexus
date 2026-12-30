@@ -21,7 +21,7 @@ import { TOC_CHAPTERS, TOC_GROUPS, TOC_SECTIONS } from './rx-toc';
 import { rxIndexSlices, rxTitle } from './rx-index';
 import { NI_FORMULAS, niCodes, type NiFormula } from './ni-formulas';
 import { isModifyQuestion, splitModify, type ModifyDictEntry } from './rx-modify';
-import { buildOptions, bumpDaily, dueIds, grade, lastWrongIds, loadDaily, loadStats, mixDeck, rng, saveDaily, saveStats, seedOf, typeStats, weakIds, type Daily, type Stats } from './review';
+import { buildOptions, bumpDaily, dueIds, grade, lastWrongIds, loadDaily, loadStats, mixDeck, raTierOfDay, rng, saveDaily, saveStats, seedOf, typeStats, weakIds, type Daily, type Stats } from './review';
 import { loadFavs, persistFavs, toggleFav } from './rx-fav';
 import { loadCustomRx, persistCustomRx, mergeCodes, newCustomId, type CustomRx } from './custom-rx';
 import { loadDoc, persistDoc, distMm, newAnnoId, exportJSON, importJSON, appendDoc, mirrorSide, emptyDoc, ANNO_BACKUP_KEY, type AnnoDoc, type AnnoPoint, type AnnoSide, type AnnoEndpoint, type Vec3 } from './annotate';
@@ -139,8 +139,12 @@ export class Explorer {
   private rvCodeNames?: Map<string, string>;
   private rvIdx = -1;
   private rvPicked: number | null = null;
-  /** 只練某一型（null＝五型混合）。 */
+  /** 只練某一型（null＝八型混合）。 */
   private rvKind: string | null = null;
+  /** 奇穴組名 → 位置句與所屬分區（來源 data/extra-points.json 的 loc 欄；標註卡與複習共用）。 */
+  private extraLoc = new Map<string, { loc: string; block: string }>();
+  /** 配穴卡難度：auto 依日期三天一循環（易→中→難），或手動鎖一檔。 */
+  private raTierMode: 'auto' | 'easy' | 'mid' | 'hard' = 'auto';
   /** 本輪逐題結果，收尾時拿來算成績與錯卡。 */
   private rvRound: { id: string; ok: boolean }[] = [];
   private rxFavs: string[] = loadFavs(); // 收藏的教材方 id（加入序） // 特定穴分組/針方選擇 id（'shu'、'shu:LU'、simple id、'rx:<id>'、'custom:<id>'），null＝未選
@@ -215,13 +219,18 @@ export class Explorer {
         dataset?: string; source?: string; note?: string;
         items?: {
           num: number; name: string; code: string; kind: 'one' | 'group'; part: string;
-          fen: string; ind: string; page: string;
+          fen: string; ind: string; page: string; loc?: string; partLabel?: string;
           members: { label: string; side: 'L' | 'R' | 'M'; pos: [number, number, number] }[];
           area?: { shape: 'polygon' | 'band'; pts: [number, number, number][]; width?: number; color?: string };
         }[];
       };
       const items = data.items ?? [];
       if (!items.length) return;
+      this.extraLoc.clear();
+      for (const it of items) {
+        if (!it.loc) continue;
+        this.extraLoc.set(it.name, { loc: it.loc, block: blockOfPart(it.part) ?? '' });
+      }
       const src = `《針灸學》第十四五版·常用經外奇穴｜${data.source ?? ''}`;
       let lin = this.annoDoc.lineages.find((l) => l.name === '奇穴');
       if (!lin) {
@@ -537,6 +546,7 @@ export class Explorer {
       `<button type="button" class="btn" data-rv-start data-t="rvStart"></button>` +
       `<button type="button" class="btn" data-rv-export data-t="rvExport"></button></div>` +
       `<div class="b-row rv-kinds" data-rv-kinds></div>` +
+      `<div class="b-row rv-tier" data-rv-tier></div>` +
       `<p class="rv-today" data-rv-today></p>` +
       `<div class="rv-types" data-rv-types></div>` +
       `<div class="rv-box" data-rv-box hidden></div>` +
@@ -629,6 +639,12 @@ export class Explorer {
         this.annoGroup = null; this.annoSel = null;
         this.renderAnnos();
         if (this.annoBlock) this.frameExtraBlock(this.annoBlock); // 切到某區就把它框進視野
+        return;
+      }
+      const tierBtn = el.closest<HTMLElement>('[data-rv-tier-set]');
+      if (tierBtn) {
+        this.raTierMode = tierBtn.dataset.rvTierSet as 'auto' | 'easy' | 'mid' | 'hard';
+        this.renderRvTier();
         return;
       }
       const kindBtn = el.closest<HTMLElement>('[data-rv-kind]');
@@ -1236,6 +1252,7 @@ export class Explorer {
       ...POINT_LOC.map((p) => `pl:${p.code}`),
       ...this.rvExtraGroups().map((g) => `x:${g.num}`),
       ...this.rvExtraGroups().filter((g) => g.ind.trim()).map((g) => `xa:${g.num}`),
+      ...this.rvExtraLocIds(),
       ...TEXTBOOK_RX.map((r) => `r:${r.id}`),
       ...this.rvAdjunctCards().map((c) => `ra:${c.id}`),
       ...this.rvModifyCards().map((c) => `rm:${c.id}`),
@@ -1258,6 +1275,11 @@ export class Explorer {
     return s[key] ?? block;
   }
 
+  /** 有位置句的內建奇穴組：一組一張定位卡（第八型）。 */
+  private rvExtraLocIds(): string[] {
+    return this.rvExtraGroups().filter((g) => this.extraLoc.get(g.name)?.loc).map((g) => `xl:${g.num}`);
+  }
+
   /** 內建奇穴按「組」去重（一個穴組一張卡，不按成員拆開）。 */
   private rvExtraGroups(): { num: string; name: string; ind: string; block: string }[] {
     const map = new Map<string, { num: string; name: string; ind: string; block: string }>();
@@ -1277,11 +1299,30 @@ export class Explorer {
       const all = this.rvExtraGroups().filter((g) => g.ind.trim());
       const g = all.find((x) => x.num === id.slice(3));
       if (!g) return null;
-      const clip = (text: string) => (text.length > 24 ? `${text.slice(0, 24)}…` : text);
+      // 主治原文一長串，選項只取第一段（第一個「；」前）再截 12 字，維持單題好讀
+      const clip = (text: string) => {
+        const head = text.split('；')[0].trim() || text.trim();
+        return head.length > 12 ? `${head.slice(0, 12)}…` : head;
+      };
       const ans = clip(g.ind.trim());
       const pool = all.map((x) => clip(x.ind.trim()));
       const o = buildOptions(ans, pool, 4, seedOf(id));
       return { id, prompt: `${zhDisplay(g.name, lang)} · ${s.rvQind}`, options: o.options, answer: o.answer };
+    }
+    if (id.startsWith('xl:')) {
+      // 奇穴名→大概位置句：干擾句先取同分區（頭頸、胸腹…），不足三個才補其他區
+      const num = id.slice(3);
+      const g = this.rvExtraGroups().find((x) => x.num === num);
+      const loc = g ? this.extraLoc.get(g.name)?.loc : undefined;
+      if (!g || !loc) return null;
+      const ans = zhDisplay(loc, lang);
+      const entries = [...this.extraLoc.entries()].filter(([n, v]) => n !== g.name && !!v.loc);
+      const myBlock = this.extraLoc.get(g.name)?.block ?? '';
+      const same = entries.filter(([, v]) => myBlock && v.block === myBlock);
+      const src = same.length >= 3 ? same : entries;
+      const pool = src.map(([, v]) => zhDisplay(v.loc, lang));
+      const o = buildOptions(ans, pool, 4, seedOf(id));
+      return { id, prompt: `${zhDisplay(g.name, lang)} — ${s.rvQlocEx}`, options: o.options, answer: o.answer };
     }
     if (id.startsWith('x:')) {
       const g = this.rvExtraGroups().find((x) => x.num === id.slice(2));
@@ -1309,9 +1350,29 @@ export class Explorer {
       const namesOf = (c: { codes: string[]; extras: string[] }) =>
         [...c.codes.map((n) => this.codeName(n)), ...c.extras.map((n) => zhDisplay(n, lang))].join('、');
       const ans = namesOf(card);
-      const o = buildOptions(ans, cards.map(namesOf), 4, seedOf(id));
+      // 難度分三檔：易＝全池抽；中＝至少一個同病或同經；難＝同病同經；干擾不足自動降一檔
+      const want = this.raTier();
+      let used = want;
+      const others = cards.filter((c) => c !== card);
+      const disOf = (c: { id: string }) => TEXTBOOK_RX.find((r) => r.id === c.id)?.disease ?? '';
+      const myMer = this.merSetOf(card.codes);
+      const sameDis = others.filter((c) => disOf(c) === one.disease);
+      const sameMer = others.filter((c) => [...this.merSetOf(c.codes)].some((m) => myMer.has(m)));
+      const both = sameDis.filter((c) => sameMer.includes(c));
+      let front: string[] = [];
+      if (want === 'hard') {
+        front = [...both.map(namesOf), ...sameDis.map(namesOf)];
+        if (new Set(front).size < 3) used = 'mid';
+      }
+      if (used === 'mid') {
+        front = [...new Set([...both.map(namesOf), ...sameDis.map(namesOf), ...sameMer.map(namesOf)])];
+        if (front.length < 1) used = 'easy';
+      }
+      if (used === 'easy') front = [];
+      const o = this.optionsFront(ans, front, others.map(namesOf), id);
       const head = one.pattern.trim() ? `${zhDisplay(one.disease, lang)} · ${zhDisplay(one.pattern, lang)}` : zhDisplay(one.disease, lang);
-      return { id, prompt: `${head} — ${s.rvQadj}`, options: o.options, answer: o.answer };
+      const tail = used === want ? '' : `（${s.rvTierFallback.replace('{t}', this.raTierLabel(used))}）`;
+      return { id, prompt: `${head} — ${s.rvQadj}${tail}`, options: o.options, answer: o.answer };
     }
     if (id.startsWith('pl:')) {
       // 穴名→定位句：干擾句取同經鄰穴，答不出來時也看得出是「同經」的差別
@@ -1352,7 +1413,45 @@ export class Explorer {
     return { id, prompt: `${zhDisplay(rx.disease, lang)} · ${zhDisplay(rx.pattern, lang)} — ${s.rvQrx}`, options: o.options, answer: o.answer };
   }
 
-  /** 兩份名單：未掌握（答錯過、還在第 0 箱）與上次答錯（最近一次是錯的）。 */
+  /** 今日配穴檔位：'auto' 依日期三天一循環（易→中→難），手動就照手動。 */
+  private raTier(): 'easy' | 'mid' | 'hard' {
+    if (this.raTierMode !== 'auto') return this.raTierMode;
+    return raTierOfDay();
+  }
+
+  /** 檔位的中文名（面板與題幹降檔提示共用）。 */
+  private raTierLabel(k: 'easy' | 'mid' | 'hard'): string {
+    const s = t();
+    return k === 'easy' ? s.rvTierEasy : k === 'mid' ? s.rvTierMid : s.rvTierHard;
+  }
+
+  /** 一組穴碼涉及的經脈（穴碼去尾數字；奇穴 EX- 不計）。 */
+  private merSetOf(codes: string[]): Set<string> {
+    const out = new Set<string>();
+    for (const c of codes) {
+      const m = /^([A-Z]{2})\d+$/.exec(c.trim());
+      if (m) out.add(m[1]);
+    }
+    return out;
+  }
+
+  /** 先放指定干擾項、再從其餘補滿三個，正解插在固定位置（同題重播順序一致）。 */
+  private optionsFront(ans: string, front: string[], back: string[], id: string): { options: string[]; answer: number } {
+    const seen = new Set([ans]);
+    const picks: string[] = [];
+    for (const v of [...front, ...back]) {
+      if (picks.length >= 3) break;
+      if (!v || seen.has(v)) continue;
+      seen.add(v);
+      picks.push(v);
+    }
+    const r = rng(seedOf(id));
+    const at = Math.floor(r() * (picks.length + 1));
+    picks.splice(at, 0, ans);
+    return { options: picks, answer: at };
+  }
+
+  /** 兩份名單：未掌握（答錯過、還沒連對兩次）與上次答錯（最近一次是錯的）。 */
   private renderRvLists() {
     const pool = this.rvPool();
     const pairs: Array<[string, string, string[]]> = [
@@ -1405,6 +1504,7 @@ export class Explorer {
     const pool = this.rvPool();
     dueEl.textContent = String(dueIds(this.rvStats, pool, Date.now()).length);
     this.renderRvKinds();
+    this.renderRvTier();
     this.renderRvToday();
     this.renderRvTypes();
     this.renderRvLists();
@@ -1424,8 +1524,8 @@ export class Explorer {
     if (!el) return;
     const s = t();
     const all = this.rvPool();
-    const names: Record<string, string> = { p: s.rvKp, pl: s.rvKpl, x: s.rvKx, xa: s.rvKxa, r: s.rvKr, ra: s.rvKra, rm: s.rvKrm };
-    const kinds = ['p', 'pl', 'x', 'xa', 'r', 'ra', 'rm'].filter((k) => this.kindPool(all, k).length > 0);
+    const names: Record<string, string> = { p: s.rvKp, pl: s.rvKpl, x: s.rvKx, xl: s.rvKxl, xa: s.rvKxa, r: s.rvKr, ra: s.rvKra, rm: s.rvKrm };
+    const kinds = ['p', 'pl', 'x', 'xl', 'xa', 'r', 'ra', 'rm'].filter((k) => this.kindPool(all, k).length > 0);
     const now = Date.now();
     const chip = (k: string | null, label: string) => {
       const n = dueIds(this.rvStats, this.kindPool(all, k), now).length;
@@ -1434,6 +1534,21 @@ export class Explorer {
         ` aria-pressed="${on}">${esc(label)}<i>${n}</i></button>`;
     };
     el.innerHTML = chip(null, s.rvAll) + kinds.map((k) => chip(k, names[k] ?? k)).join('');
+  }
+
+  /** 配穴難度列：自動（今日檔位）與易／中／難三檔，點一下鎖該檔。 */
+  private renderRvTier() {
+    const el = this.panel?.querySelector<HTMLElement>('[data-rv-tier]');
+    if (!el) return;
+    const s = t();
+    const cur = this.raTier();
+    const mode = this.raTierMode;
+    const btn = (k: 'auto' | 'easy' | 'mid' | 'hard', label: string) =>
+      `<button type="button" class="rbtn rv-tier-btn${mode === k ? ' on' : ''}" data-rv-tier-set="${k}"` +
+      ` aria-pressed="${mode === k}">${esc(label)}</button>`;
+    el.innerHTML = `<span class="rv-tier-lbl">${esc(s.rvTierLabel)}</span>` +
+      btn('auto', `${s.rvTierAuto}·${this.raTierLabel(cur)}`) +
+      btn('easy', s.rvTierEasy) + btn('mid', s.rvTierMid) + btn('hard', s.rvTierHard);
   }
 
   /** 今日進度：今天答了幾題、對了幾個。跨日自動歸零，所以只顯示當天。 */
@@ -1452,7 +1567,7 @@ export class Explorer {
     if (!el) return;
     const s = t();
     const rows = typeStats(this.rvStats, this.rvPool());
-    const names: Record<string, string> = { p: s.rvKp, pl: s.rvKpl, x: s.rvKx, xa: s.rvKxa, r: s.rvKr, ra: s.rvKra, rm: s.rvKrm };
+    const names: Record<string, string> = { p: s.rvKp, pl: s.rvKpl, x: s.rvKx, xl: s.rvKxl, xa: s.rvKxa, r: s.rvKr, ra: s.rvKra, rm: s.rvKrm };
     el.innerHTML = `<p class="rv-lt">${esc(s.rvTypes)}</p><ul class="rv-type-rows">` +
       rows.map((r) => {
         const n = r.right + r.wrong;
@@ -1739,7 +1854,7 @@ export class Explorer {
       if (p) this.select(p, true);
       return;
     }
-    if (kind === 'x' || kind === 'xa') {
+    if (kind === 'x' || kind === 'xl' || kind === 'xa') {
       const hit = this.annoDoc.points.find((x) => x.origin === 'builtin' && x.id.split('-')[1] === rest);
       if (!hit) return;
       this.pickAnno(hit.id);
@@ -2420,6 +2535,8 @@ export class Explorer {
             `</select>` : ''}</div></div>` +
           `<label><span>${esc(s.annoCode)}</span><input type="text" data-anno-field="code" value="${esc(sel.code ?? '')}" placeholder="WX1" autocomplete="off"${dis}></label>`
         : '';
+      const exLoc = sel.origin === 'builtin' && sel.grp ? this.extraLoc.get(sel.grp)?.loc : undefined;
+      const locRow = exLoc ? `<p class="anno-loc"><span class="anno-lbl">${esc(s.annoLoc)}</span>${esc(exLoc)}</p>` : '';
       const grpRow = `<label><span>${esc(s.annoGroup)}</span><input type="text" data-anno-field="grp" value="${esc(sel.grp ?? '')}" autocomplete="off"${dis}></label>` +
         `<label><span>${esc(s.annoInd)}</span><input type="text" data-anno-field="ind" value="${esc(sel.ind ?? '')}" autocomplete="off"${dis}></label>`;
       const tools = ro ? '' : `<div class="b-row anno-tools">` +
@@ -2434,7 +2551,7 @@ export class Explorer {
           `${esc(doomed ? s.annoDelConfirm : s.annoDelete)}</button></div>`;
       card = `<div class="anno-card${ro ? ' is-ro' : ''}">` +
         `<label><span>${esc(s.annoName)}</span><input type="text" data-anno-field="name" value="${esc(sel.name)}" autocomplete="off"${dis}></label>` +
-        lineageRow + grpRow +
+        lineageRow + grpRow + locRow +
         `<label><span>${esc(s.annoSide)}</span><select data-anno-field="side"${dis}>` +
         sides.map((v) => `<option value="${v}"${sel.side === v ? ' selected' : ''}>${v}</option>`).join('') + `</select></label>` +
         tools +
