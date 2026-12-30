@@ -5,6 +5,7 @@ import { spawnSync } from 'node:child_process';
 import { readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, resolve } from 'node:path';
+import { tmpdir } from 'node:os';
 
 const here = dirname(fileURLToPath(import.meta.url));
 process.chdir(resolve(here, '..'));
@@ -23,7 +24,7 @@ if (files.length === 0) {
 let failed = 0;
 for (const f of files) {
   const entry = join(here, f);
-  const out = `/tmp/acu_test_${f.replace(/\.ts$/, '')}.mjs`;
+  const out = join(tmpdir(), `acu_test_${f.replace(/\.ts$/, '')}.mjs`);
   await build({
     entryPoints: [entry],
     bundle: true,
