@@ -22,7 +22,7 @@
 <p align="center">
   <a href="LICENSE"><img alt="Data license: CC BY-SA 4.0" src="https://img.shields.io/badge/data-CC%20BY--SA%204.0-2f6f6a"></a>
   <a href="LICENSE-CODE"><img alt="Code license: MIT" src="https://img.shields.io/badge/code-MIT-2f6f6a"></a>
-  <img alt="Version 1.19.0" src="https://img.shields.io/badge/version-1.19.0-555">
+  <img alt="Version 1.20.0" src="https://img.shields.io/badge/version-1.20.0-555">
   <a href="https://doi.org/10.5281/zenodo.24448101"><img alt="DOI: 10.5281/zenodo.24448101" src="https://zenodo.org/badge/DOI/10.5281/zenodo.24448101.svg"></a>
 </p>
 
@@ -162,7 +162,7 @@ The meridian lines were computed from the points. Between consecutive points a l
 | V6           | Tung's extra points              | Common extra points as single annotations, then point groups (e.g. Wan Shun 1/2/3) |
 | V7           | Tung-style prescription import   | The site can import Tung-style prescriptions once the points exist; it ships the format and the annotation, **not** the prescription contents |
 | V9+          | Flashcard export                 | Specific points first, then all 361; exportable as Anki decks                |
-| V12+         | Quiz and daily review            | In-site review queue; cards and questions link back to the 3D location       |
+| V12+         | Quiz and daily review            | In-site review queue; cards and questions link back to the 3D location. Seven kinds ask point→channel, point→location sentence, extra point→region and →indications, formula→points, formula→adjuncts and formula→modifications; the location-sentence set is the textbook's own 361 sentences, answered against same-channel neighbours. |
 
 The dividing line is content, not platform. Point locations and group names are facts and can be public; a teacher's wording of indications, case notes, handouts, screenshots and video are expression and cannot be copied. Any prescription set that belongs to a lineage stays in a local-only layer (`prescriptions.local.json`, git-ignored) and never enters the build or the deployment. Whether to include a specific lineage's prescriptions is a separate decision, to be discussed when the source and permission are clear.
 

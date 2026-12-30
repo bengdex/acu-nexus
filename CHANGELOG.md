@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.20.0 (2026-12-30)
+
+- **The seventh review kind ships: point → location sentence.** The owner's own sorting sheet 《傳統經穴與定位》 (361 entries, one sentence per point) is now the single source, so 「足三里 — 定位是」 asks the textbook's sentence and is answered by choosing it out of four. Distractors are the same channel's neighbours first (足三里 → 犢鼻、解溪、上巨虛), which is the harder and more useful contrast; a channel with fewer than three neighbours borrows the nearest ones from elsewhere. 361 sentences match the 361 codes in `data/points.json` exactly — no missing point, no extra one.
+- **Data and display are kept apart, as elsewhere in the project.** `data/point-locations.v1.json` holds 361 `{code, name, mer, loc}` items with the source and the GB/T 12346—2021 wording recorded; `scripts/build_loc_static.py` turns it into `site/src/ui/point-loc.ts`, which is what the question branch reads. Names follow the site's own 361 list (the sheet writes 譩𫍻 for 譩譆, and the site's spelling wins, with the sheet's form kept in `name_docx`). Everything is stored simplified and converted only at display time, so the 繁中 UI needed no second copy.
+- **Pool: 361 + 361 + 41 + 41 + 195 + 157 + 22 = 1178 cards, seven kinds.** The daily ten still mixes by kind and still spreads 1/3/5/7/14/28; the kind chips gain a seventh entry 「穴 → 定位」 after 「穴 → 經脈」, and a weak row drills on its own.
+- **The example page is regenerated from the shipped data**, so its three cards (足三里, 合谷, 風池) now read the same sentences the site will ask; 風池 in particular moves to the sheet's 頸後區 wording instead of the older 與風府相平 formulation.
+- 印堂 stays out of the 361 (WHO counts it under the extra points, where the site already has it) and 阿是穴 never enters: neither has a fixed located position to ask about.
+- Tests: `test_point_loc.ts` (new) checks the count, the code-by-code match against `data/points.json`, the channel split 11/20/45/21/9/19/67/27/9/23/44/14/24/28, the sentence shape (starts with 在, ends with 。, no needling depth or indications), that no two points share a sentence, and the 繁中 residue; `test_review.ts` gains the kind in the order and rate checks. 23 test files, all green.
+
 ## 1.19.0 (2026-12-30)
 
 - **The review pool gains a sixth kind: formula → adjuncts.** One card per distinct group of 辨證配穴, asked as 「某病 · 某證型 — 配穴是」 and answered with point names, not codes. Groups that repeat across formulas (肝俞＋腎俞 shows up on six) are stored once, so 185 formula cards give 157 questions instead of the same question six times. The kind table, the chips and the round mixer all know about the new kind, so a weak 「方 → 配穴」 row can be drilled alone like any other.

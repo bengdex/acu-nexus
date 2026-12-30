@@ -153,7 +153,7 @@ export function lastWrongIds(stats: Stats, ids: string[]): string[] {
  * 類內順序不動，因此「上次答錯 → 未掌握 → 其他」的優先序仍然有效；
  * 某一類抽完就跳過，不會卡住。
  */
-const MIX_ORDER = ['p', 'x', 'xa', 'r', 'ra', 'rm'];
+const MIX_ORDER = ['p', 'pl', 'x', 'xa', 'r', 'ra', 'rm'];
 
 function kindOf(id: string): string {
   const i = id.indexOf(':');

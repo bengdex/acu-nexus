@@ -16,6 +16,7 @@ import { PARTS, PART_BY_ID, partBox, samplePoints, type Face, type PartSide, typ
 import { SHU_SUBS, SIMPLE_GROUPS, ENDPOINT_GROUP, FIRST_POINTS, LAST_POINTS, codesOfSelection, MER_ZH_SHORT } from './groups';
 import { PRESCRIPTIONS, RX_CATEGORIES, rxPoints } from './prescriptions';
 import { TEXTBOOK_NOTES, TEXTBOOK_RX, TEXTBOOK_DISEASES, type TextbookRx } from './rx-textbook';
+import { POINT_LOC } from './point-loc';
 import { TOC_CHAPTERS, TOC_GROUPS, TOC_SECTIONS } from './rx-toc';
 import { rxIndexSlices, rxTitle } from './rx-index';
 import { NI_FORMULAS, niCodes, type NiFormula } from './ni-formulas';
@@ -1232,6 +1233,7 @@ export class Explorer {
     const codes = [...new Set(this.atlas.points.map((p) => p.code))];
     return [
       ...codes.map((c) => `p:${c}`),
+      ...POINT_LOC.map((p) => `pl:${p.code}`),
       ...this.rvExtraGroups().map((g) => `x:${g.num}`),
       ...this.rvExtraGroups().filter((g) => g.ind.trim()).map((g) => `xa:${g.num}`),
       ...TEXTBOOK_RX.map((r) => `r:${r.id}`),
@@ -1310,6 +1312,20 @@ export class Explorer {
       const o = buildOptions(ans, cards.map(namesOf), 4, seedOf(id));
       const head = one.pattern.trim() ? `${zhDisplay(one.disease, lang)} · ${zhDisplay(one.pattern, lang)}` : zhDisplay(one.disease, lang);
       return { id, prompt: `${head} — ${s.rvQadj}`, options: o.options, answer: o.answer };
+    }
+    if (id.startsWith('pl:')) {
+      // 穴名→定位句：干擾句取同經鄰穴，答不出來時也看得出是「同經」的差別
+      const code = id.slice(3);
+      const one = POINT_LOC.find((p) => p.code === code);
+      if (!one) return null;
+      const ans = zhDisplay(one.loc, lang);
+      const sameMer = POINT_LOC.filter((p) => p.mer === one.mer && p.code !== code);
+      // 同經至少湊得出三個干擾句就用同經，否則補其他經（心包、心經只有 9 穴也夠）
+      const others = POINT_LOC.filter((p) => p.mer !== one.mer);
+      const src = sameMer.length >= 3 ? sameMer : [...sameMer, ...others];
+      const pool = src.map((p) => zhDisplay(p.loc, lang));
+      const o = buildOptions(ans, pool, 4, seedOf(id));
+      return { id, prompt: `${zhDisplay(one.name, lang)} — ${s.rvQloc}`, options: o.options, answer: o.answer };
     }
     if (id.startsWith('rm:')) {
       // 只收真正的加減法（「某症加某穴」「某症配某穴」）；教材註記式的說明不出題，重複句只出一張
@@ -1408,8 +1424,8 @@ export class Explorer {
     if (!el) return;
     const s = t();
     const all = this.rvPool();
-    const names: Record<string, string> = { p: s.rvKp, x: s.rvKx, xa: s.rvKxa, r: s.rvKr, ra: s.rvKra, rm: s.rvKrm };
-    const kinds = ['p', 'x', 'xa', 'r', 'ra', 'rm'].filter((k) => this.kindPool(all, k).length > 0);
+    const names: Record<string, string> = { p: s.rvKp, pl: s.rvKpl, x: s.rvKx, xa: s.rvKxa, r: s.rvKr, ra: s.rvKra, rm: s.rvKrm };
+    const kinds = ['p', 'pl', 'x', 'xa', 'r', 'ra', 'rm'].filter((k) => this.kindPool(all, k).length > 0);
     const now = Date.now();
     const chip = (k: string | null, label: string) => {
       const n = dueIds(this.rvStats, this.kindPool(all, k), now).length;
@@ -1436,7 +1452,7 @@ export class Explorer {
     if (!el) return;
     const s = t();
     const rows = typeStats(this.rvStats, this.rvPool());
-    const names: Record<string, string> = { p: s.rvKp, x: s.rvKx, xa: s.rvKxa, r: s.rvKr, rm: s.rvKrm };
+    const names: Record<string, string> = { p: s.rvKp, pl: s.rvKpl, x: s.rvKx, xa: s.rvKxa, r: s.rvKr, ra: s.rvKra, rm: s.rvKrm };
     el.innerHTML = `<p class="rv-lt">${esc(s.rvTypes)}</p><ul class="rv-type-rows">` +
       rows.map((r) => {
         const n = r.right + r.wrong;
