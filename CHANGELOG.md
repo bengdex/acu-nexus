@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.21.0 (2026-12-30)
+
+- **Tung's extra points get a real home, as a 2D atlas rather than another layer on the body.** The owner's packaged atlas (94 photographed charts, 57 supplementary single-point views, 17 views, 9 working regions) is served as a self-contained page at `/dongshi/` and linked from the header and from a short section on the About page. Search by point name, group or region, switch between the original chart and the single-point supplement, and every card keeps its own deep link.
+- **It stays out of the 3D layer and out of `data/`.** The 361 WHO codes and their consensus coordinates are one system; a lineage's extra points are another. Putting the atlas beside the body instead of on it keeps the coordinate table clean and lets the charts be photographs and hand annotations, which a millimetre point cannot carry.
+- **A single self-contained file, so it works offline and can be moved whole.** Images are embedded in the page, nothing is fetched at runtime, `noindex,nofollow` is in the page itself, and `docs/dongshi-2d.md` records the SHA-256 the packaged lookup tool validates — replacing the file without updating that hash is the one way to make the search results lie.
+- The page carries the owner's own line that these are teaching photographs for reading and revision, not a needling guide; the About section repeats it next to the link.
+- Tests unchanged (23 files green); the atlas is a static page, so `check_docs.py` and the build are the only gates it passes through.
+
 ## 1.20.0 (2026-12-30)
 
 - **The seventh review kind ships: point → location sentence.** The owner's own sorting sheet 《傳統經穴與定位》 (361 entries, one sentence per point) is now the single source, so 「足三里 — 定位是」 asks the textbook's sentence and is answered by choosing it out of four. Distractors are the same channel's neighbours first (足三里 → 犢鼻、解溪、上巨虛), which is the harder and more useful contrast; a channel with fewer than three neighbours borrows the nearest ones from elsewhere. 361 sentences match the 361 codes in `data/points.json` exactly — no missing point, no extra one.
