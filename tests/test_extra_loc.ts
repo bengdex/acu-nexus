@@ -52,6 +52,28 @@ check('note 說明概略位置與不作臨床定位', !!doc.note && doc.note.inc
 check('source 指到教材與國標', !!doc.source && doc.source.includes('針灸學') && doc.source.includes('GB/T 12346'), doc.source);
 check('版本已升到 1.1', doc.version === '1.1', doc.version);
 
+// 落點離最近的 361 穴不遠：奇穴不是憑空長在體外的點，超過 120 mm 就是大落差
+// （實測最遠 58 mm：肩前→中府；頸百勞、夾脊頸段、腰奇落在部位分界線上，屬分區慣例，不算落差）
+const p361 = JSON.parse(readFileSync('data/points.json', 'utf8')) as { points: { name_zh: string; pos: [number, number, number] }[] };
+const near = (v: [number, number, number]) => {
+  let best = Infinity;
+  let who = '';
+  for (const q of p361.points) {
+    const dd = Math.hypot(q.pos[0] - v[0], q.pos[1] - v[1], q.pos[2] - v[2]);
+    if (dd < best) { best = dd; who = q.name_zh; }
+  }
+  return { best, who };
+};
+const far = items.flatMap((it) => it.members
+  .map((m) => ({ n: `${it.name}·${m.label}`, d: near(m.pos).best, who: near(m.pos).who }))
+  .filter((x) => x.d > 120));
+check('每個落點離最近 361 穴不超過 120 mm', far.length === 0, far);
+
+const outOfBody = items.flatMap((it) => it.members
+  .map((m) => ({ n: `${it.name}·${m.label}`, y: m.pos[1] }))
+  .filter((x) => x.y < 0 || x.y > 1800));
+check('落點高度在人體範圍內', outOfBody.length === 0, outOfBody);
+
 // 每個位置的落點座標都是三個有限數（新加的條目也不能缺座標）
 const badPos = items.filter((it) => it.members.some((m) => !Array.isArray(m.pos) || m.pos.length !== 3 || m.pos.some((v) => !Number.isFinite(v)))).map((it) => it.name);
 check('落點座標齊全', badPos.length === 0, badPos);
