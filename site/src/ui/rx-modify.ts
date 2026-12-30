@@ -20,6 +20,18 @@ export interface ModifyDictEntry {
   extra?: boolean;
 }
 
+/**
+ * 這句加減文字算不算一張「加減」卡。
+ * 教材加減有兩種寫法：舊章用「某症加某穴」，第七章多寫「某症配某穴」；
+ * 兩者都收。純註記（「教材此處…」「見某某卡」）與無穴位的操作說明（「點刺出血」）不收。
+ */
+export function isModifyQuestion(text: string): boolean {
+  const s = (text || '').trim();
+  if (!s) return false;
+  if (s.startsWith('教材') || s.includes('此方只列') || s.includes('見「') || s.includes('見“')) return false;
+  return s.includes('加') || s.includes('配');
+}
+
 export type ModifyPart =
   | { t: 's'; v: string }
   | { t: 'p'; v: string; code: string; extra: boolean };

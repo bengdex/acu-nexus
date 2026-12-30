@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.19.0 (2026-12-30)
+
+- **The review pool gains a sixth kind: formula → adjuncts.** One card per distinct group of 辨證配穴, asked as 「某病 · 某證型 — 配穴是」 and answered with point names, not codes. Groups that repeat across formulas (肝俞＋腎俞 shows up on six) are stored once, so 185 formula cards give 157 questions instead of the same question six times. The kind table, the chips and the round mixer all know about the new kind, so a weak 「方 → 配穴」 row can be drilled alone like any other.
+- **Modification cards now cover 「配」 as well as 「加」.** The earlier batches write 「咽痛加少商」; 第七章 writes 「頭暈頭重配太陽、頭維」. Both are real modification rules, so both make cards — and a sentence that several formulas share (面癱's three patterns, 項痹's three, 落枕's two) is asked once, not three or four times. 11 → 22 modification cards.
+- **Pool: 361 + 41 + 41 + 195 + 157 + 22 = 817 cards.** Nothing about the daily ten changed: still ten, still mixed by kind, still spaced 1/3/5/7/14/28.
+- **Scope written down instead of implied.** The remaining four 科 (婦兒科 from 244, 皮外傷科 from 260, 五官科 from 281, 急症 from 290, 其他 from 295) are not being imported: the site stays on the diseases and formulas the acupuncture chapters actually treat. Their rows stay at section-page level in the contents. The disease-summary layer that was sketched for this release is dropped for the same reason — a one-line 病機 written by us is editorial content, not the textbook's.
+- The 定位句 (name → location sentence) question type is specified but not shipped: the four-option shape and the same-channel distractor rule are settled, and a one-page example with copy buttons was handed over; it waits on the textbook's 各論 location sentences rather than on invented ones.
+- Tests: `test_review.ts` gains the adjunct kind in the order and rate checks. 22 test files, all green.
+
 ## 1.18.0 (2026-12-29)
 
 - **The rest of 第七章 內科 is in: 122 formulas from print 208–244, transcribed page by page.** 眩暈 (with 附高血壓), 頭痛 (with 附偏頭痛), 痿證 (with 附小兒麻痺後遺症, 重症肌無力, 脊髓空洞症), 癲狂, 癇病, 癡呆, 顫證, 消渴, 脅痛, 胃痛, 腹痛, 嘔吐, 呃逆, 痢疾, 便秘, 癃閉 (with 附慢性前列腺炎, 良性前列腺增生), 陽痿 (with 附性功能障礙), 遺精 and 瘧疾. The pool goes 73 → 195 formulas and 19 → 38 diseases, and all 30 內科 diseases in the contents list now open their group instead of showing a bare page number.

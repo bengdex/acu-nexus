@@ -98,14 +98,16 @@ check('同日紀錄讀得回來', loadDaily(JSON.stringify(dB), t0).right === 1)
 const stats2 = {
   'p:A': { box: 1, lastOk: true, due: t0, seen: 3, right: 2, wrong: 1, last: t0 },
   'x:1': { box: 0, lastOk: false, due: t0, seen: 1, right: 0, wrong: 1, last: t0 },
+  'ra:R1': { box: 1, lastOk: false, due: t0, seen: 2, right: 1, wrong: 1, last: t0 },
   'rm:R1': { box: 2, lastOk: true, due: t0, seen: 2, right: 2, wrong: 0, last: t0 },
 };
-const ts = typeStats(stats2, ['p:A', 'p:B', 'x:1', 'xa:1', 'r:R1', 'rm:R1']);
-check('型別順序照 MIX_ORDER', ts.map((r) => r.kind).join(',') === 'p,x,xa,r,rm', ts.map((r) => r.kind));
+const ts = typeStats(stats2, ['p:A', 'p:B', 'x:1', 'xa:1', 'r:R1', 'ra:R1', 'rm:R1']);
+check('型別順序照 MIX_ORDER', ts.map((r) => r.kind).join(',') === 'p,x,xa,r,ra,rm', ts.map((r) => r.kind));
 check('未答型的正確率為 null', ts.find((r) => r.kind === 'xa')!.rate === null);
 check('卡數統計到池子', ts.find((r) => r.kind === 'p')!.total === 2);
 check('穴位型正確率 2/3', Math.abs(ts.find((r) => r.kind === 'p')!.rate! - 2 / 3) < 1e-9);
 check('奇穴型全錯為 0', ts.find((r) => r.kind === 'x')!.rate === 0);
+check('配穴型一半', Math.abs(ts.find((r) => r.kind === 'ra')!.rate! - 0.5) < 1e-9);
 check('加減型全對為 1', ts.find((r) => r.kind === 'rm')!.rate === 1);
 check('空池回空表', typeStats({}, []).length === 0);
 

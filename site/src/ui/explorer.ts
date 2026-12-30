@@ -19,7 +19,7 @@ import { TEXTBOOK_NOTES, TEXTBOOK_RX, TEXTBOOK_DISEASES, type TextbookRx } from 
 import { TOC_CHAPTERS, TOC_GROUPS, TOC_SECTIONS } from './rx-toc';
 import { rxIndexSlices, rxTitle } from './rx-index';
 import { NI_FORMULAS, niCodes, type NiFormula } from './ni-formulas';
-import { splitModify, type ModifyDictEntry } from './rx-modify';
+import { isModifyQuestion, splitModify, type ModifyDictEntry } from './rx-modify';
 import { buildOptions, bumpDaily, dueIds, grade, lastWrongIds, loadDaily, loadStats, mixDeck, rng, saveDaily, saveStats, seedOf, typeStats, weakIds, type Daily, type Stats } from './review';
 import { loadFavs, persistFavs, toggleFav } from './rx-fav';
 import { loadCustomRx, persistCustomRx, mergeCodes, newCustomId, type CustomRx } from './custom-rx';
@@ -1191,7 +1191,43 @@ export class Explorer {
     });
   }
 
-  /** 複習卡池：361 穴（問所屬經脈）＋教材奇穴（問所在分區）＋教材 42 方（問取穴）。 */
+  /**
+   * 加減卡：一句加減原文一張卡，同一句在多張方上重複出現（面癱三型、項痹三型、落枕兩型共用）只留第一張，
+   * 免得同一題在池裡出現三、四次。教材第六章多寫「加」，第七章多寫「配」，兩者都收。
+   */
+  private rvModifyCards(): { id: string; text: string }[] {
+    const seen = new Set<string>();
+    const out: { id: string; text: string }[] = [];
+    for (const r of TEXTBOOK_RX) {
+      if (!isModifyQuestion(r.modify)) continue;
+      const key = r.modify.trim();
+      if (seen.has(key)) continue;
+      seen.add(key);
+      out.push({ id: r.id, text: key });
+    }
+    return out;
+  }
+
+  /**
+   * 配穴卡：一組辨證配穴一張卡。同一組配穴常掛在好幾張方上（肝俞＋腎俞在六張方都出現），
+   * 用配穴組去重，只留第一張，免得同一題重複出。
+   */
+  private rvAdjunctCards(): { id: string; codes: string[]; extras: string[] }[] {
+    const seen = new Set<string>();
+    const out: { id: string; codes: string[]; extras: string[] }[] = [];
+    for (const r of TEXTBOOK_RX) {
+      const codes = r.adjunct;
+      const extras = r.adjunctExtra.map((e) => e.name);
+      if (!codes.length && !extras.length) continue;
+      const key = [...codes, ...extras.map((n) => `EX:${n}`)].join(',');
+      if (seen.has(key)) continue;
+      seen.add(key);
+      out.push({ id: r.id, codes, extras });
+    }
+    return out;
+  }
+
+  /** 複習卡池：361 穴（問所屬經脈）＋教材奇穴（問所在分區）＋教材 195 方（問取穴）＋加減卡。 */
   private rvPool(): string[] {
     const codes = [...new Set(this.atlas.points.map((p) => p.code))];
     return [
@@ -1199,7 +1235,8 @@ export class Explorer {
       ...this.rvExtraGroups().map((g) => `x:${g.num}`),
       ...this.rvExtraGroups().filter((g) => g.ind.trim()).map((g) => `xa:${g.num}`),
       ...TEXTBOOK_RX.map((r) => `r:${r.id}`),
-      ...TEXTBOOK_RX.filter((r) => r.modify.includes('加')).map((r) => `rm:${r.id}`),
+      ...this.rvAdjunctCards().map((c) => `ra:${c.id}`),
+      ...this.rvModifyCards().map((c) => `rm:${c.id}`),
     ];
   }
 
@@ -1261,17 +1298,32 @@ export class Explorer {
       const o = buildOptions(ans, pool, 4, seedOf(id));
       return { id, prompt: `${zhDisplay(p.name_zh, lang)} · ${s.rvQmer}`, options: o.options, answer: o.answer };
     }
+    if (id.startsWith('ra:')) {
+      // 配穴卡：病名·證型 → 那一組辨證配穴（穴名，不寫代號）
+      const cards = this.rvAdjunctCards();
+      const card = cards.find((c) => c.id === id.slice(3));
+      if (!card) return null;
+      const one = TEXTBOOK_RX.find((r) => r.id === card.id)!;
+      const namesOf = (c: { codes: string[]; extras: string[] }) =>
+        [...c.codes.map((n) => this.codeName(n)), ...c.extras.map((n) => zhDisplay(n, lang))].join('、');
+      const ans = namesOf(card);
+      const o = buildOptions(ans, cards.map(namesOf), 4, seedOf(id));
+      const head = one.pattern.trim() ? `${zhDisplay(one.disease, lang)} · ${zhDisplay(one.pattern, lang)}` : zhDisplay(one.disease, lang);
+      return { id, prompt: `${head} — ${s.rvQadj}`, options: o.options, answer: o.answer };
+    }
     if (id.startsWith('rm:')) {
-      // 只收真正的加減法（原文「某症加某穴」）；教材註記式的說明（「教材此处以…」）不出題
-      const all = TEXTBOOK_RX.filter((r) => r.modify.includes('加'));
-      const one = all.find((r) => r.id === id.slice(3));
+      // 只收真正的加減法（「某症加某穴」「某症配某穴」）；教材註記式的說明不出題，重複句只出一張
+      const cards = this.rvModifyCards();
+      const hitCard = cards.find((c) => c.id === id.slice(3));
+      if (!hitCard) return null;
+      const one = TEXTBOOK_RX.find((r) => r.id === hitCard.id) ?? null;
       if (!one) return null;
       const clip = (text: string) => {
         const shown = zhDisplay(text.trim(), lang);
         return shown.length > 26 ? `${shown.slice(0, 26)}…` : shown;
       };
-      const ans = clip(one.modify);
-      const o = buildOptions(ans, all.map((r) => clip(r.modify)), 4, seedOf(id));
+      const ans = clip(hitCard.text);
+      const o = buildOptions(ans, cards.map((c) => clip(c.text)), 4, seedOf(id));
       const head = one.pattern.trim() ? `${zhDisplay(one.disease, lang)} · ${zhDisplay(one.pattern, lang)}` : zhDisplay(one.disease, lang);
       return { id, prompt: `${head} — ${s.rvQmod}`, options: o.options, answer: o.answer };
     }
@@ -1356,8 +1408,8 @@ export class Explorer {
     if (!el) return;
     const s = t();
     const all = this.rvPool();
-    const names: Record<string, string> = { p: s.rvKp, x: s.rvKx, xa: s.rvKxa, r: s.rvKr, rm: s.rvKrm };
-    const kinds = ['p', 'x', 'xa', 'r', 'rm'].filter((k) => this.kindPool(all, k).length > 0);
+    const names: Record<string, string> = { p: s.rvKp, x: s.rvKx, xa: s.rvKxa, r: s.rvKr, ra: s.rvKra, rm: s.rvKrm };
+    const kinds = ['p', 'x', 'xa', 'r', 'ra', 'rm'].filter((k) => this.kindPool(all, k).length > 0);
     const now = Date.now();
     const chip = (k: string | null, label: string) => {
       const n = dueIds(this.rvStats, this.kindPool(all, k), now).length;
