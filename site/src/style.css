@@ -780,7 +780,7 @@ html[data-theme="dark"] .ref-badge { background: #3a332b; color: #cbb89a; }
 .rv-type-rows .rv-tp { margin-left: auto; font-weight: 600; font-size: 11.5px; color: var(--ink, #2a2622); }
 
 /* 複習：五型 chips（只練某一型） */
-.rv-kinds { margin: 2px 0 6px; }
+.rv-kinds { margin: 2px 0 6px; flex-wrap: wrap; }
 .rv-kind { padding: 1px 7px; font-size: 11.5px; }
 .rv-kind i { font-style: normal; margin-left: 4px; font-size: 10.5px; opacity: .7; font-family: var(--mono, monospace); }
 .rv-kind.on { background: var(--ink, #2a2622); border-color: var(--ink, #2a2622); color: #fff; }

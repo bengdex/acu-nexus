@@ -7,6 +7,7 @@
 - **Pool: 361 + 361 + 41 + 41 + 195 + 157 + 22 = 1178 cards, seven kinds.** The daily ten still mixes by kind and still spreads 1/3/5/7/14/28; the kind chips gain a seventh entry 「穴 → 定位」 after 「穴 → 經脈」, and a weak row drills on its own.
 - **The example page is regenerated from the shipped data**, so its three cards (足三里, 合谷, 風池) now read the same sentences the site will ask; 風池 in particular moves to the sheet's 頸後區 wording instead of the older 與風府相平 formulation.
 - 印堂 stays out of the 361 (WHO counts it under the extra points, where the site already has it) and 阿是穴 never enters: neither has a fixed located position to ask about.
+- With seven chips the kind row no longer fits one line, so it wraps instead of running past the panel edge.
 - Tests: `test_point_loc.ts` (new) checks the count, the code-by-code match against `data/points.json`, the channel split 11/20/45/21/9/19/67/27/9/23/44/14/24/28, the sentence shape (starts with 在, ends with 。, no needling depth or indications), that no two points share a sentence, and the 繁中 residue; `test_review.ts` gains the kind in the order and rate checks. 23 test files, all green.
 
 ## 1.19.0 (2026-12-30)
