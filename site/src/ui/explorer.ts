@@ -356,6 +356,7 @@ export class Explorer {
     const rxCatButtons = RX_CATEGORIES.map((c) =>
       `<button type="button" class="rx-cat" data-rxcat-filter="${c}" aria-pressed="false" data-rxcat-label="${c}"></button>`).join('');
     const rxSection = `<section class="psec rx-sec"><h3><span data-t="rxTitle"></span></h3>` +
+      `<p class="rx-atlas"><a class="btn rx-atlas-link" href="dongshi/" target="_blank" rel="noopener" data-t="rxDongshi"></a></p>` +
       `<div class="rx-cats">${rxCatButtons}<button type="button" class="rx-cat" data-rxcat-filter="all" aria-pressed="true" data-t="rxAll"></button></div>` +
       `<ul class="grp-list rx-list">${rxRows}</ul></section>`;
     // 自訂組合：現有針方＋單穴聯集，本機保存；列出已存組合與編輯器

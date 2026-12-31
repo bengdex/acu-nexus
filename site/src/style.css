@@ -815,3 +815,7 @@ html[data-theme="dark"] .ref-badge { background: #3a332b; color: #cbb89a; }
 .rv-tier { flex-wrap: wrap; gap: 6px; align-items: center; }
 .rv-tier-lbl { font-size: 12px; opacity: 0.75; margin-right: 4px; }
 .rv-tier-btn { font-size: 12px; padding: 2px 8px; }
+
+/* 針方區：董氏 2D 圖集入口 */
+.rx-atlas { margin: 0 0 6px; }
+.rx-atlas-link { display: inline-block; text-decoration: none; font-size: 12px; padding: 3px 10px; }
