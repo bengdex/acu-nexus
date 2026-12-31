@@ -201,6 +201,34 @@ export function mixDeck(ids: string[], n: number, order: string[] = MIX_ORDER): 
   return out;
 }
 
+/** 每日牌組上限：到期回顧幾張、沒答過的新卡幾張。 */
+export const DAILY_RECALL = 30;
+export const DAILY_FRESH = 10;
+
+/**
+ * 今日牌組：到期卡（箱號小的先，同箱按到期時間）最多 DAILY_RECALL 張，
+ * 加上沒答過的新卡按當天種子洗牌最多 DAILY_FRESH 張。
+ * 已經存過 ids 就沿用它（同一天重開同一組），只濾掉卡池裡已經不存在的 id。
+ */
+export function dailyDeck(stats: Stats, ids: string[], saved: string[] = [], now = Date.now()): string[] {
+  const pool = new Set(ids);
+  const kept = saved.filter((id) => pool.has(id));
+  if (kept.length) return kept;
+  const due = ids
+    .filter((id) => { const s = stats[id]; return !!s && s.due <= now; })
+    .sort((a, b) => (stats[a].box - stats[b].box) || (stats[a].due - stats[b].due) || (a < b ? -1 : 1))
+    .slice(0, DAILY_RECALL);
+  const take = new Set(due);
+  const fresh: string[] = [];
+  const r = rng(seedOf(todayKey(now)));
+  for (const id of ids) {
+    if (stats[id] || take.has(id)) continue;
+    const j = Math.floor(r() * (fresh.length + 1));
+    fresh.splice(j, 0, id);
+  }
+  return [...due, ...fresh.slice(0, DAILY_FRESH)];
+}
+
 /**
  * 每日作答計數：只記「今天答了幾題、對了幾個」，跨日自動歸零。
  * 和排程統計分開存，因為排程是跨日的長期狀態，日計數每天都要重來。
@@ -212,6 +240,8 @@ export interface Daily {
   date: string;
   done: number;
   right: number;
+  /** 今天這一組牌的 id，存下來讓同一天重開時還是同一組 */
+  ids: string[];
 }
 
 export function todayKey(now = Date.now()): string {
@@ -221,13 +251,14 @@ export function todayKey(now = Date.now()): string {
 }
 
 export function loadDaily(raw?: string | null, now = Date.now()): Daily {
-  const fresh: Daily = { date: todayKey(now), done: 0, right: 0 };
+  const fresh: Daily = { date: todayKey(now), done: 0, right: 0, ids: [] };
   const text = raw ?? (typeof localStorage === 'undefined' ? null : localStorage.getItem(DKEY));
   if (!text) return fresh;
   try {
     const o = JSON.parse(text) as Partial<Daily>;
     if (typeof o.date !== 'string' || o.date !== fresh.date) return fresh;
-    return { date: fresh.date, done: sane(o.done, 0), right: sane(o.right, 0) };
+    const ids = Array.isArray(o.ids) ? o.ids.filter((x): x is string => typeof x === 'string') : [];
+    return { date: fresh.date, done: sane(o.done, 0), right: sane(o.right, 0), ids };
   } catch {
     return fresh;
   }
@@ -240,8 +271,8 @@ export function saveDaily(d: Daily): void {
 
 /** 記一題；跨日就先歸零再記。 */
 export function bumpDaily(d: Daily, ok: boolean, now = Date.now()): Daily {
-  const base = d.date === todayKey(now) ? d : { date: todayKey(now), done: 0, right: 0 };
-  return { date: base.date, done: base.done + 1, right: base.right + (ok ? 1 : 0) };
+  const base = d.date === todayKey(now) ? d : { date: todayKey(now), done: 0, right: 0, ids: [] };
+  return { date: base.date, done: base.done + 1, right: base.right + (ok ? 1 : 0), ids: base.ids };
 }
 
 /** 一種題型的統計列。rate 為 null 表示這一型還沒答過，不是 0 分。 */

@@ -21,7 +21,7 @@ import { TOC_CHAPTERS, TOC_GROUPS, TOC_SECTIONS } from './rx-toc';
 import { rxIndexSlices, rxTitle } from './rx-index';
 import { NI_FORMULAS, niCodes, type NiFormula } from './ni-formulas';
 import { isModifyQuestion, splitModify, type ModifyDictEntry } from './rx-modify';
-import { buildOptions, bumpDaily, dueIds, grade, lastWrongIds, loadDaily, loadStats, mixDeck, raTierOfDay, rng, saveDaily, saveStats, seedOf, typeStats, weakIds, type Daily, type Stats } from './review';
+import { buildOptions, bumpDaily, dailyDeck, dueIds, grade, lastWrongIds, loadDaily, loadStats, mixDeck, raTierOfDay, rng, saveDaily, saveStats, seedOf, typeStats, weakIds, type Daily, type Stats } from './review';
 import { loadFavs, persistFavs, toggleFav } from './rx-fav';
 import { loadCustomRx, persistCustomRx, mergeCodes, newCustomId, type CustomRx } from './custom-rx';
 import { loadDoc, persistDoc, distMm, newAnnoId, exportJSON, importJSON, appendDoc, mirrorSide, emptyDoc, ANNO_BACKUP_KEY, type AnnoDoc, type AnnoPoint, type AnnoSide, type AnnoEndpoint, type Vec3 } from './annotate';
@@ -32,6 +32,8 @@ import {
   addLineageToPoint, removeLineageFromPoint, lineageColor, pointLineageColors, type LineageFilter,
 } from './lineages';
 import type { RingSpec } from '../viewer/group-rings';
+
+interface CardsDoc { version: string; total: number; cards: { id: string; kind: string; front: string; back: string; tags: string[] }[] }
 
 const $ = <T extends HTMLElement>(sel: string, root: ParentNode = document) => root.querySelector(sel) as T;
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
@@ -545,7 +547,8 @@ export class Explorer {
       `<p class="anno-hint" data-t="rvHint"></p>` +
       `<div class="b-row rv-btns">` +
       `<button type="button" class="btn" data-rv-start data-t="rvStart"></button>` +
-      `<button type="button" class="btn" data-rv-export data-t="rvExport"></button></div>` +
+      `<button type="button" class="btn" data-rv-export data-t="rvExport"></button>` +
+      `<button type="button" class="btn" data-rv-export-json data-t="rvExportJson"></button></div>` +
       `<div class="b-row rv-kinds" data-rv-kinds></div>` +
       `<div class="b-row rv-tier" data-rv-tier></div>` +
       `<p class="rv-today" data-rv-today></p>` +
@@ -660,7 +663,8 @@ export class Explorer {
       if (chip) { this.rvJump(chip.dataset.rvCard!); return; }
       const prac = el.closest<HTMLElement>('[data-rv-prac]');
       if (prac) { this.startRv(prac.dataset.rvPrac === 'weak' ? 'weak' : 'last'); return; }
-      if (el.closest('[data-rv-export]')) { this.exportRv(); return; }
+      if (el.closest('[data-rv-export]')) { void this.exportRv(); return; }
+      if (el.closest('[data-rv-export-json]')) { void this.exportCardsJson(); return; }
       const ans = el.closest<HTMLElement>('[data-rv-ans]');
       if (ans) { this.answerRv(+ans.dataset.rvAns!); return; }
       if (el.closest('[data-rv-next]')) { this.rvIdx++; this.rvPicked = null; this.renderRvQuestion(); return; }
@@ -1870,15 +1874,21 @@ export class Explorer {
     const s = t();
     const box = this.panel.querySelector<HTMLElement>('[data-rv-box]');
     const pool = this.kindPool(this.rvPool());
+    // 平常走每日牌組（到期 30＋新卡 10，同一天重開同一組）；
+    // 從錯題或弱點按鈕進來才用另一個池，各取 10 張。
     const due = only === 'weak' ? weakIds(this.rvStats, pool)
       : only === 'last' ? lastWrongIds(this.rvStats, pool)
-      : dueIds(this.rvStats, pool, Date.now());
+      : dailyDeck(this.rvStats, pool, this.rvDaily.ids, Date.now());
     if (!due.length) {
       this.rvIdx = -1;
       if (box) { box.hidden = false; box.innerHTML = `<p class="rv-q">${esc(s.rvEmpty)}</p>`; }
       return;
     }
-    this.rvDeck = mixDeck(this.rvOrder(due), 10);
+    if (!only) {
+      this.rvDaily = { ...this.rvDaily, ids: due };
+      saveDaily(this.rvDaily);
+    }
+    this.rvDeck = mixDeck(this.rvOrder(due), only ? 10 : due.length);
     this.rvIdx = 0;
     this.rvPicked = null;
     this.rvRound = [];
@@ -1886,20 +1896,48 @@ export class Explorer {
   }
 
   /** 全部卡匯出成 Anki 可讀的 TSV（front / back / tags）。 */
-  private exportRv() {
-    const rows: string[] = ['front	back	tags'];
+  /** 取生成的記憶卡資料檔；取不到（離線或舊版）回 null，由呼叫端退回本機牌組。 */
+  private async cardsDoc(): Promise<CardsDoc | null> {
+    try {
+      const r = await fetch(url('data/cards.v1.json'));
+      if (!r.ok) return null;
+      return (await r.json()) as CardsDoc;
+    } catch { return null; }
+  }
+
+  private download(name: string, text: string, mime: string) {
+    const blob = new Blob([text], { type: mime });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+
+  /** 匯出全部記憶卡（TSV，可直接進 Anki）；取不到資料檔才退回本機牌組。 */
+  private async exportRv() {
+    const clean = (v: string) => v.replace(/[\t\r\n]+/g, ' ');
+    const doc = await this.cardsDoc();
+    if (doc) {
+      const rows = ['front\tback\ttags', ...doc.cards.map((c) => `${clean(c.front)}\t${clean(c.back)}\t${c.tags.join(' ')}`)];
+      this.download(`acu-nexus-cards-${doc.version}.txt`, rows.join('\n'), 'text/tab-separated-values;charset=utf-8');
+      return;
+    }
+    const rows: string[] = ['front\tback\ttags'];
     for (const id of this.rvPool()) {
       const q = this.rvQuestion(id);
       if (!q) continue;
       const tag = id.startsWith('p:') ? t().rvTagMer : id.startsWith('x') ? t().rvTagEx : t().rvTagRx;
       rows.push(`${q.prompt.replace(/[\t\r\n]+/g, ' ')}\t${q.options[q.answer]}\tacu-nexus ${tag}`);
     }
-    const blob = new Blob([rows.join('\n')], { type: 'text/tab-separated-values;charset=utf-8' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `acu-nexus-cards-${getLang()}.txt`;
-    a.click();
-    URL.revokeObjectURL(a.href);
+    this.download(`acu-nexus-cards-${getLang()}.txt`, rows.join('\n'), 'text/tab-separated-values;charset=utf-8');
+  }
+
+  /** 匯出原始 JSON（給 Obsidian 或腳本用）。 */
+  private async exportCardsJson() {
+    const doc = await this.cardsDoc();
+    if (!doc) return;
+    this.download(`acu-nexus-cards-${doc.version}.json`, JSON.stringify(doc, null, 1), 'application/json');
   }
 
   /** 分區按鈕文字依語言填入；「全部」按鈕走 data-t 機制不在此處理。 */
