@@ -26,13 +26,15 @@ MER_FULL = {
 cards = []
 
 
-def add(cid, kind, front, back, tags, ref):
+def add(cid, kind, front, back, tags, ref, source=None):
     front = (front or '').strip()
     back = (back or '').strip()
     if not front or not back:
         return
-    cards.append({'id': cid, 'kind': kind, 'front': front, 'back': back,
-                  'tags': tags, 'ref': ref})
+    card = {'id': cid, 'kind': kind, 'front': front, 'back': back, 'tags': tags, 'ref': ref}
+    if source:
+        card['source'] = source
+    cards.append(card)
 
 
 def main():
@@ -97,6 +99,23 @@ def main():
                 '、'.join([n for n in names if n] + [n for n in extra_names if n]),
                 ['acu-nexus', '倪師針方', '取穴'], f'/rx/{it["id"]}')
 
+    # 五之二、網絡科普方（網站科普層）：與教材方分開標記，不混在同一可信層級
+    web = json.loads((DATA / 'rx-web.v1.json').read_text(encoding='utf-8'))
+    src_of = {x['id']: x for x in web['sources']}
+    for it in web['items']:
+        src = src_of.get(it['source'], {})
+        type_label = '網絡科普' if it['sourceType'] == 'web' else '診療指南'
+        source_line = src.get('raw', '')
+        head = '·'.join([x for x in (it['disease'], it['pattern']) if x])
+        main_names = [p['name'] for p in it['main']]
+        if main_names:
+            add(f'wbm:{it["id"]}', 'rx_web_main', f'{head}　取穴是', '、'.join(main_names),
+                ['acu-nexus', '針方', type_label], f'/rx/#{it["id"]}', source_line)
+        adj_names = [p['name'] for p in it['adjunct']]
+        if adj_names:
+            add(f'wba:{it["id"]}', 'rx_web_adjunct', f'{head}　配穴是', '、'.join(adj_names),
+                ['acu-nexus', '針方', type_label], f'/rx/#{it["id"]}', source_line)
+
     # 六、董氏奇穴 2D 圖集：穴組與單穴
     atlas = (ROOT / 'site/public/dongshi/index.html').read_text(encoding='utf-8')
     m = re.search(r'<script type="application/json" id="dataset">(.*?)</script>', atlas, re.S)
@@ -130,10 +149,10 @@ def main():
         'dataset': 'acu-nexus study cards',
         'version': '1.0',
         'source': ('由 data/points.json、data/point-locations.v1.json、data/extra-points.json、'
-                   'data/rx-textbook.v1.json、data/ni-formulas.v1.json 與 site/public/dongshi/index.html '
+                   'data/rx-textbook.v1.json、data/rx-web.v1.json、data/ni-formulas.v1.json 與 site/public/dongshi/index.html '
                    '內嵌圖集資料生成；卡面文字全部取自上述來源，未改寫。'),
         'note': 'front 為題幹、back 為答案，皆為中文；tags 供 Anki 篩選；ref 指向站內位置或圖集深連結。',
-        'fields': 'id / kind / front / back / tags[] / ref',
+        'fields': 'id / kind / front / back / tags[] / ref / source（選填，方卡記出處原文）',
         'counts': counts,
         'total': len(uniq),
         'cards': uniq,

@@ -16,6 +16,7 @@ import { PARTS, PART_BY_ID, partBox, samplePoints, type Face, type PartSide, typ
 import { SHU_SUBS, SIMPLE_GROUPS, ENDPOINT_GROUP, FIRST_POINTS, LAST_POINTS, codesOfSelection, MER_ZH_SHORT } from './groups';
 import { PRESCRIPTIONS, RX_CATEGORIES, rxPoints } from './prescriptions';
 import { TEXTBOOK_NOTES, TEXTBOOK_RX, TEXTBOOK_DISEASES, type TextbookRx } from './rx-textbook';
+import { WEB_RX, WEB_RX_SOURCES, WEB_RX_DISEASES, type WebRx, type WebRxPoint } from './rx-web';
 import { POINT_LOC } from './point-loc';
 import { TOC_CHAPTERS, TOC_GROUPS, TOC_SECTIONS } from './rx-toc';
 import { rxIndexSlices, rxTitle } from './rx-index';
@@ -463,6 +464,45 @@ export class Explorer {
       `<input class="rx-q" type="search" data-q="tb" autocomplete="off">` +
       `<p class="anno-hint" data-t="rxTbHint"></p>` +
       `<ul class="grp-list tb-list">${tbFavSection}${tbRows}</ul></section>`;
+    // 網絡科普方（V4 第一批 77 方）：與教材方分層，另列一區；來源類型標在每方上
+    const wbSrcOf = (id: string) => WEB_RX_SOURCES.find((x) => x.id === id);
+    const wbBadge = (type: 'web' | 'guideline') =>
+      `<span class="wb-badge" data-wbk="${type === 'web' ? '网络科普' : '诊疗指南'}"></span>`;
+    const wbChip = (p: WebRxPoint) => (p.kind === 'extra'
+      ? `<li class="rx-extra-row"><button type="button" class="rx-ex-btn" data-ex="${esc(p.code)}" data-exname="${esc(p.name)}">` +
+        `<span data-tbt="${esc(p.name)}"></span></button><span class="rx-na">${esc(p.code)}</span></li>`
+      : tbChip(p.code));
+    const wbRow = (r: WebRx) => {
+      const src = wbSrcOf(r.source);
+      const n = r.main.length + r.adjunct.length;
+      const title = r.pattern ? `<span data-tbp="${esc(r.pattern)}"></span>` : `<span class="rx-na">—</span>`;
+      const adj = r.adjunct.length
+        ? `<li class="tb-grp"><span class="tb-lbl" data-t="rxTbAdjunct"></span><ul class="tb-chips">${r.adjunct.map(wbChip).join('')}</ul></li>`
+        : '';
+      return `<li class="grp-row wb-row"><button type="button" class="grp-btn" data-grp="wb:${r.id}">` +
+        `${wbBadge(r.sourceType)}${title}<span class="mk">${n}</span></button>` +
+        `<button type="button" class="grp-exp" data-exp="wb:${r.id}" aria-expanded="false"></button>` +
+        `<ul class="grp-detail" hidden>` +
+        `<li class="tb-grp"><span class="tb-lbl" data-t="rxTbMain"></span><ul class="tb-chips">` +
+        `${r.main.map(wbChip).join('')}` +
+        `${!r.main.length && r.ashi ? `<li class="rx-na" data-t="rxTbAshi"></li>` : ''}</ul></li>` +
+        `${adj}` +
+        (r.note ? `<li class="tb-note"><span class="tb-lbl" data-t="rxTbNoteLabel"></span><span data-wby="${esc(r.note)}"></span></li>` : '') +
+        `<li class="wb-src">${wbBadge(r.sourceType)}<span data-wbm="${esc(src ? `${src.publisher}｜${src.title}${src.date ? `（${src.date}）` : ''}` : '')}"></span></li>` +
+        `</ul></li>`;
+    };
+    const wbRows = WEB_RX_DISEASES.map((d) => {
+      const list = WEB_RX.filter((r) => r.disease === d);
+      if (!list.length) return '';
+      return `<li class="grp-row"><button type="button" class="grp-btn" data-grp="wb-dis:${esc(d)}">` +
+        `<span data-tbd="${esc(d)}"></span><span class="mk">${list.length}</span></button>` +
+        `<button type="button" class="grp-exp" data-exp="wb-dis:${esc(d)}" aria-expanded="false"></button>` +
+        `<ul class="grp-subs" hidden>${list.map(wbRow).join('')}</ul></li>`;
+    }).join('');
+    const wbSection = `<section class="psec rx-wb"><h3><span data-t="rxWbTitle"></span>` +
+      `<span class="mk">${WEB_RX.length}</span></h3>` +
+      `<p class="anno-hint" data-t="rxWbHint"></p>` +
+      `<ul class="grp-list wb-list">${wbRows}</ul></section>`;
     // 教材目錄（V4.2）：章級索引、章節速查、第七章各科病名→紙本頁；有方的病可一鍵跳方組
     const tocChapterRows = TOC_CHAPTERS.map((c) =>
       `<li class="toc-row toc-ch"><span class="toc-part" data-toct="${esc(c.part)}"></span>` +
@@ -590,6 +630,7 @@ export class Explorer {
         ${annoSection}
         ${rxSection}
         ${tbSection}
+        ${wbSection}
         ${tocSection}
         ${niSection}
         ${tcmSection}
@@ -1081,7 +1122,7 @@ export class Explorer {
       e.textContent = zhDisplay(e.dataset.toct!, lang);
     });
     // 兼症列：證候名與療法／安全提示同樣走 zhDisplay，繁簡即時切
-    for (const attr of ['tba', 'tbl', 'tbs', 'tbn'] as const) {
+    for (const attr of ['tba', 'tbl', 'tbs', 'tbn', 'wbk', 'wby', 'wbm'] as const) {
       this.panel.querySelectorAll<HTMLElement>(`[data-${attr}]`).forEach((e) => {
         e.textContent = zhDisplay((e.dataset as Record<string, string>)[attr]!, lang);
       });

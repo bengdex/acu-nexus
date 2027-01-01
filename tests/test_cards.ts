@@ -42,6 +42,15 @@ check('361 穴兩型各 361 張', doc.counts.point_meridian === 361 && doc.count
 check('奇穴三型各 41 張', doc.counts.extra_loc === 41 && doc.counts.extra_ind === 41 && doc.counts.extra_block === 41, doc.counts);
 check('董氏穴組 94、單穴 57', doc.counts.dongshi_group === 94 && doc.counts.dongshi_single === 57, doc.counts);
 
+// 科普方與教材方分層：各走各的 kind，tag 上看得出來
+check('網絡科普取穴 77、配穴 75', doc.counts.rx_web_main === 77 && doc.counts.rx_web_adjunct === 75, doc.counts);
+const webCards = cards.filter((c) => c.kind === 'rx_web_main' || c.kind === 'rx_web_adjunct');
+check('科普方卡在 tags 標了來源類型', webCards.every((c) => c.tags.some((x) => x === '網絡科普' || x === '診療指南')));
+const mixed = cards.filter((c) => (c.kind === 'rx_main' || c.kind === 'rx_adjunct') && c.tags.includes('網絡科普'));
+check('教材方卡不帶科普標籤', mixed.length === 0, mixed.length);
+const noSrc = webCards.filter((c) => !(c as unknown as { source?: string }).source);
+check('科普方卡都記了出處原文', noSrc.length === 0, noSrc.length);
+
 // 董氏卡的深連結要對得上圖集頁裡真的存在的 id
 const atlas = readFileSync('site/public/dongshi/index.html', 'utf8');
 const ds = JSON.parse(/<script type="application\/json" id="dataset">([\s\S]*?)<\/script>/.exec(atlas)![1]) as {

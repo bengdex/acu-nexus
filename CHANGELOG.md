@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.24.0 (2027-01-01)
+
+- **The 77 formulas of the first web batch are in, on their own layer.** `data/rx-web.v1.json` holds them row for row from the owner's 《常見病針方-第一批.docx》 — 20 diseases, 77 pattern-level formulas, wording copied and not rewritten. Their sources split cleanly: five consumer-health articles (four 醫學教育網, one 岳陽醫院) and one clinical guideline. The site shows them in a separate 網絡科普方 section under the textbook prescriptions, each formula carrying a 網絡科普 / 診療指南 badge and its source line, so a popular article is never read as if it were the textbook.
+- **Every point name resolves to the site's own table.** 361-point names come back as codes, the six extra groups used here (太陽 ×7, 印堂 ×3, 安眠 ×5, 外勞宮 ×2, 十七椎 ×4, 夾脊 ×3) come back as 奇穴 codes and stay clickable, and 阿是穴 appears in 18 formulas as text only — it has no fixed position, so it is never given a coordinate. Names are the site's canonical ones, not a re-transcription of the docx.
+- **Cards follow the same split.** The card file grows to 1,569: 77 → points and 75 → adjunct points for the web layer, tagged 網絡科普 or 診療指南 and carrying the source string, while textbook cards keep their own kinds and never take a 網絡科普 tag. A reader importing the TSV into Anki can filter the two layers apart.
+- **No needling detail, and the guideline stays a guideline.** The docx records no depths or angles, so none are added; notes such as 「中經絡；疑似急性中風須立即急診」 are kept verbatim.
+- Tests: `test_rx_web.ts` (new) pins 77/20, six sources split 5 + 1, unique ids, every point carrying a code, 18 阿是 formulas, point names identical to `points.json` / `extra-points.json`, and the generated site table staying in step with the data file; `test_cards.ts` adds the web/textbook split. 29 test files, all green.
+
 ## 1.23.0 (2026-12-31)
 
 - **The formula panel now opens the Tung atlas.** A button at the top of the 針方 section leads to `/dongshi/` in a new tab, so reading a textbook formula and checking the Tung group it resembles is one click, not a hunt through the header. The atlas page itself is untouched — its own lookup tool validates a SHA-256 of that file, so adding a link inside it would have broken the search it ships with. No point-by-point cross-linking: the four names the two systems share (三间, 光明, 天宗, 通天) mean different points in each, so matching on the name would have produced four wrong links instead of none.

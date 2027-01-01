@@ -309,6 +309,13 @@ html[data-lang="zh"] .psec h3 { letter-spacing: 0.04em; }
 .rx-cat[aria-pressed="true"] { background: var(--ink, #2a2622); border-color: var(--ink, #2a2622); color: #fbf8f2; }
 .rx-extra { font-size: 12.5px; color: var(--ink-2, #4a443d); padding: 2px 6px; }
 .rx-na { font-size: 10.5px; color: var(--muted); margin-left: 4px; }
+/* 網絡科普方：來源類型徽章，與教材方同一頁但不同層級 */
+.wb-badge {
+  display: inline-block; font-size: 10px; line-height: 1; padding: 3px 6px; border-radius: 4px;
+  background: #f3ece0; color: #7a5c22; border: 1px solid #e2d3b6; margin-right: 6px; white-space: nowrap;
+}
+.wb-src { display: flex; align-items: baseline; gap: 2px; margin: 2px 0 0 18px; font-size: 11.5px; color: var(--muted); line-height: 1.5; }
+.rx-wb .wb-row .grp-btn { align-items: baseline; }
 .rx-through { font-size: 12px; color: var(--muted); padding: 2px 6px; font-family: var(--mono, monospace); }
 .rx-through-pair { display: grid; gap: 2px; }
 .rx-ends { list-style: none; margin: 0; padding: 0 0 0 18px; display: grid; gap: 2px; }

@@ -1,9 +1,9 @@
 {
  "dataset": "acu-nexus study cards",
  "version": "1.0",
- "source": "由 data/points.json、data/point-locations.v1.json、data/extra-points.json、data/rx-textbook.v1.json、data/ni-formulas.v1.json 與 site/public/dongshi/index.html 內嵌圖集資料生成；卡面文字全部取自上述來源，未改寫。",
+ "source": "由 data/points.json、data/point-locations.v1.json、data/extra-points.json、data/rx-textbook.v1.json、data/rx-web.v1.json、data/ni-formulas.v1.json 與 site/public/dongshi/index.html 內嵌圖集資料生成；卡面文字全部取自上述來源，未改寫。",
  "note": "front 為題幹、back 為答案，皆為中文；tags 供 Anki 篩選；ref 指向站內位置或圖集深連結。",
- "fields": "id / kind / front / back / tags[] / ref",
+ "fields": "id / kind / front / back / tags[] / ref / source（選填，方卡記出處原文）",
  "counts": {
   "point_meridian": 361,
   "point_loc": 361,
@@ -14,10 +14,12 @@
   "rx_modify": 33,
   "rx_adjunct": 185,
   "rx_ni": 14,
+  "rx_web_main": 77,
+  "rx_web_adjunct": 75,
   "dongshi_group": 94,
   "dongshi_single": 57
  },
- "total": 1417,
+ "total": 1569,
  "cards": [
   {
    "id": "ptm:LU1",
@@ -15210,6 +15212,1982 @@
     "取穴"
    ],
    "ref": "/rx/RX-NH-011"
+  },
+  {
+   "id": "wbm:RX-WB-001",
+   "kind": "rx_web_main",
+   "front": "中风·肝阳暴亢　取穴是",
+   "back": "水沟、内关、三阴交、极泉、尺泽、委中",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-001",
+   "source": "医学教育网：内科病证的针灸治疗主配穴（2019-09-23）"
+  },
+  {
+   "id": "wba:RX-WB-001",
+   "kind": "rx_web_adjunct",
+   "front": "中风·肝阳暴亢　配穴是",
+   "back": "太冲、太溪",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-001",
+   "source": "医学教育网：内科病证的针灸治疗主配穴（2019-09-23）"
+  },
+  {
+   "id": "wbm:RX-WB-002",
+   "kind": "rx_web_main",
+   "front": "中风·风痰阻络　取穴是",
+   "back": "水沟、内关、三阴交、极泉、尺泽、委中",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-002",
+   "source": "医学教育网：内科病证的针灸治疗主配穴（2019-09-23）"
+  },
+  {
+   "id": "wba:RX-WB-002",
+   "kind": "rx_web_adjunct",
+   "front": "中风·风痰阻络　配穴是",
+   "back": "丰隆、合谷",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-002",
+   "source": "医学教育网：内科病证的针灸治疗主配穴（2019-09-23）"
+  },
+  {
+   "id": "wbm:RX-WB-003",
+   "kind": "rx_web_main",
+   "front": "中风·痰热腑实　取穴是",
+   "back": "水沟、内关、三阴交、极泉、尺泽、委中",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-003",
+   "source": "医学教育网：内科病证的针灸治疗主配穴（2019-09-23）"
+  },
+  {
+   "id": "wba:RX-WB-003",
+   "kind": "rx_web_adjunct",
+   "front": "中风·痰热腑实　配穴是",
+   "back": "曲池、内庭、丰隆",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-003",
+   "source": "医学教育网：内科病证的针灸治疗主配穴（2019-09-23）"
+  },
+  {
+   "id": "wbm:RX-WB-004",
+   "kind": "rx_web_main",
+   "front": "中风·气虚血瘀　取穴是",
+   "back": "水沟、内关、三阴交、极泉、尺泽、委中",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-004",
+   "source": "医学教育网：内科病证的针灸治疗主配穴（2019-09-23）"
+  },
+  {
+   "id": "wba:RX-WB-004",
+   "kind": "rx_web_adjunct",
+   "front": "中风·气虚血瘀　配穴是",
+   "back": "气海、血海、足三里",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-004",
+   "source": "医学教育网：内科病证的针灸治疗主配穴（2019-09-23）"
+  },
+  {
+   "id": "wbm:RX-WB-005",
+   "kind": "rx_web_main",
+   "front": "中风·阴虚风动　取穴是",
+   "back": "水沟、内关、三阴交、极泉、尺泽、委中",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-005",
+   "source": "医学教育网：内科病证的针灸治疗主配穴（2019-09-23）"
+  },
+  {
+   "id": "wba:RX-WB-005",
+   "kind": "rx_web_adjunct",
+   "front": "中风·阴虚风动　配穴是",
+   "back": "太溪、风池",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-005",
+   "source": "医学教育网：内科病证的针灸治疗主配穴（2019-09-23）"
+  },
+  {
+   "id": "wbm:RX-WB-006",
+   "kind": "rx_web_main",
+   "front": "面瘫·风寒外袭　取穴是",
+   "back": "攒竹、阳白、四白、颧髎、颊车、地仓、合谷、太冲",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-006",
+   "source": "医学教育网：内科病证的针灸治疗主配穴（2019-09-23）"
+  },
+  {
+   "id": "wba:RX-WB-006",
+   "kind": "rx_web_adjunct",
+   "front": "面瘫·风寒外袭　配穴是",
+   "back": "风池、风府",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-006",
+   "source": "医学教育网：内科病证的针灸治疗主配穴（2019-09-23）"
+  },
+  {
+   "id": "wbm:RX-WB-007",
+   "kind": "rx_web_main",
+   "front": "面瘫·风热侵袭　取穴是",
+   "back": "攒竹、阳白、四白、颧髎、颊车、地仓、合谷、太冲",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-007",
+   "source": "医学教育网：内科病证的针灸治疗主配穴（2019-09-23）"
+  },
+  {
+   "id": "wba:RX-WB-007",
+   "kind": "rx_web_adjunct",
+   "front": "面瘫·风热侵袭　配穴是",
+   "back": "外关、关冲",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-007",
+   "source": "医学教育网：内科病证的针灸治疗主配穴（2019-09-23）"
+  },
+  {
+   "id": "wbm:RX-WB-008",
+   "kind": "rx_web_main",
+   "front": "面瘫·气血不足　取穴是",
+   "back": "攒竹、阳白、四白、颧髎、颊车、地仓、合谷、太冲",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-008",
+   "source": "医学教育网：内科病证的针灸治疗主配穴（2019-09-23）"
+  },
+  {
+   "id": "wba:RX-WB-008",
+   "kind": "rx_web_adjunct",
+   "front": "面瘫·气血不足　配穴是",
+   "back": "足三里、气海",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-008",
+   "source": "医学教育网：内科病证的针灸治疗主配穴（2019-09-23）"
+  },
+  {
+   "id": "wbm:RX-WB-009",
+   "kind": "rx_web_main",
+   "front": "头痛·风寒　取穴是",
+   "back": "百会、太陽、风池、合谷",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-009",
+   "source": "医学教育网：内科病证的针灸治疗主配穴（2019-09-23）"
+  },
+  {
+   "id": "wba:RX-WB-009",
+   "kind": "rx_web_adjunct",
+   "front": "头痛·风寒　配穴是",
+   "back": "风门、列缺",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-009",
+   "source": "医学教育网：内科病证的针灸治疗主配穴（2019-09-23）"
+  },
+  {
+   "id": "wbm:RX-WB-010",
+   "kind": "rx_web_main",
+   "front": "头痛·风热　取穴是",
+   "back": "百会、太陽、风池、合谷",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-010",
+   "source": "医学教育网：内科病证的针灸治疗主配穴（2019-09-23）"
+  },
+  {
+   "id": "wba:RX-WB-010",
+   "kind": "rx_web_adjunct",
+   "front": "头痛·风热　配穴是",
+   "back": "曲池、大椎",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-010",
+   "source": "医学教育网：内科病证的针灸治疗主配穴（2019-09-23）"
+  },
+  {
+   "id": "wbm:RX-WB-011",
+   "kind": "rx_web_main",
+   "front": "头痛·风湿　取穴是",
+   "back": "百会、太陽、风池、合谷",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-011",
+   "source": "医学教育网：内科病证的针灸治疗主配穴（2019-09-23）"
+  },
+  {
+   "id": "wba:RX-WB-011",
+   "kind": "rx_web_adjunct",
+   "front": "头痛·风湿　配穴是",
+   "back": "头维、阴陵泉",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-011",
+   "source": "医学教育网：内科病证的针灸治疗主配穴（2019-09-23）"
+  },
+  {
+   "id": "wbm:RX-WB-012",
+   "kind": "rx_web_main",
+   "front": "头痛·肝阳上亢　取穴是",
+   "back": "百会、太陽、风池、合谷",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-012",
+   "source": "医学教育网：内科病证的针灸治疗主配穴（2019-09-23）"
+  },
+  {
+   "id": "wba:RX-WB-012",
+   "kind": "rx_web_adjunct",
+   "front": "头痛·肝阳上亢　配穴是",
+   "back": "太溪、太冲",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-012",
+   "source": "医学教育网：内科病证的针灸治疗主配穴（2019-09-23）"
+  },
+  {
+   "id": "wbm:RX-WB-013",
+   "kind": "rx_web_main",
+   "front": "头痛·痰浊　取穴是",
+   "back": "百会、太陽、风池、合谷",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-013",
+   "source": "医学教育网：内科病证的针灸治疗主配穴（2019-09-23）"
+  },
+  {
+   "id": "wba:RX-WB-013",
+   "kind": "rx_web_adjunct",
+   "front": "头痛·痰浊　配穴是",
+   "back": "中脘、丰隆",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-013",
+   "source": "医学教育网：内科病证的针灸治疗主配穴（2019-09-23）"
+  },
+  {
+   "id": "wbm:RX-WB-014",
+   "kind": "rx_web_main",
+   "front": "头痛·瘀血　取穴是",
+   "back": "百会、太陽、风池、合谷",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-014",
+   "source": "医学教育网：内科病证的针灸治疗主配穴（2019-09-23）"
+  },
+  {
+   "id": "wba:RX-WB-014",
+   "kind": "rx_web_adjunct",
+   "front": "头痛·瘀血　配穴是",
+   "back": "血海、膈俞",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-014",
+   "source": "医学教育网：内科病证的针灸治疗主配穴（2019-09-23）"
+  },
+  {
+   "id": "wbm:RX-WB-015",
+   "kind": "rx_web_main",
+   "front": "头痛·血虚　取穴是",
+   "back": "百会、太陽、风池、合谷",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-015",
+   "source": "医学教育网：内科病证的针灸治疗主配穴（2019-09-23）"
+  },
+  {
+   "id": "wba:RX-WB-015",
+   "kind": "rx_web_adjunct",
+   "front": "头痛·血虚　配穴是",
+   "back": "脾俞、足三里",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-015",
+   "source": "医学教育网：内科病证的针灸治疗主配穴（2019-09-23）"
+  },
+  {
+   "id": "wbm:RX-WB-016",
+   "kind": "rx_web_main",
+   "front": "眩晕·肝阳上亢　取穴是",
+   "back": "百会、风池、太冲、内关",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-016",
+   "source": "医学教育网：内科病证的针灸治疗主配穴（2019-09-23）"
+  },
+  {
+   "id": "wba:RX-WB-016",
+   "kind": "rx_web_adjunct",
+   "front": "眩晕·肝阳上亢　配穴是",
+   "back": "行间、侠溪、太溪",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-016",
+   "source": "医学教育网：内科病证的针灸治疗主配穴（2019-09-23）"
+  },
+  {
+   "id": "wbm:RX-WB-017",
+   "kind": "rx_web_main",
+   "front": "眩晕·痰湿中阻　取穴是",
+   "back": "百会、风池、太冲、内关",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-017",
+   "source": "医学教育网：内科病证的针灸治疗主配穴（2019-09-23）"
+  },
+  {
+   "id": "wba:RX-WB-017",
+   "kind": "rx_web_adjunct",
+   "front": "眩晕·痰湿中阻　配穴是",
+   "back": "头维、中脘、丰隆",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-017",
+   "source": "医学教育网：内科病证的针灸治疗主配穴（2019-09-23）"
+  },
+  {
+   "id": "wbm:RX-WB-018",
+   "kind": "rx_web_main",
+   "front": "眩晕·气血两虚　取穴是",
+   "back": "百会、风池、肝俞、肾俞、足三里",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-018",
+   "source": "医学教育网：内科病证的针灸治疗主配穴（2019-09-23）"
+  },
+  {
+   "id": "wba:RX-WB-018",
+   "kind": "rx_web_adjunct",
+   "front": "眩晕·气血两虚　配穴是",
+   "back": "气海、脾俞、胃俞",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-018",
+   "source": "医学教育网：内科病证的针灸治疗主配穴（2019-09-23）"
+  },
+  {
+   "id": "wbm:RX-WB-019",
+   "kind": "rx_web_main",
+   "front": "眩晕·肾精不足　取穴是",
+   "back": "百会、风池、肝俞、肾俞、足三里",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-019",
+   "source": "医学教育网：内科病证的针灸治疗主配穴（2019-09-23）"
+  },
+  {
+   "id": "wba:RX-WB-019",
+   "kind": "rx_web_adjunct",
+   "front": "眩晕·肾精不足　配穴是",
+   "back": "太溪、悬钟、三阴交",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-019",
+   "source": "医学教育网：内科病证的针灸治疗主配穴（2019-09-23）"
+  },
+  {
+   "id": "wbm:RX-WB-020",
+   "kind": "rx_web_main",
+   "front": "失眠·心脾两虚　取穴是",
+   "back": "百会、安眠、神门、三阴交、照海、申脉",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-020",
+   "source": "医学教育网：内科病证的针灸治疗主配穴（2019-09-23）"
+  },
+  {
+   "id": "wba:RX-WB-020",
+   "kind": "rx_web_adjunct",
+   "front": "失眠·心脾两虚　配穴是",
+   "back": "心俞、脾俞",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-020",
+   "source": "医学教育网：内科病证的针灸治疗主配穴（2019-09-23）"
+  },
+  {
+   "id": "wbm:RX-WB-021",
+   "kind": "rx_web_main",
+   "front": "失眠·心肾不交　取穴是",
+   "back": "百会、安眠、神门、三阴交、照海、申脉",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-021",
+   "source": "医学教育网：内科病证的针灸治疗主配穴（2019-09-23）"
+  },
+  {
+   "id": "wba:RX-WB-021",
+   "kind": "rx_web_adjunct",
+   "front": "失眠·心肾不交　配穴是",
+   "back": "太溪、肾俞",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-021",
+   "source": "医学教育网：内科病证的针灸治疗主配穴（2019-09-23）"
+  },
+  {
+   "id": "wbm:RX-WB-022",
+   "kind": "rx_web_main",
+   "front": "失眠·心胆气虚　取穴是",
+   "back": "百会、安眠、神门、三阴交、照海、申脉",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-022",
+   "source": "医学教育网：内科病证的针灸治疗主配穴（2019-09-23）"
+  },
+  {
+   "id": "wba:RX-WB-022",
+   "kind": "rx_web_adjunct",
+   "front": "失眠·心胆气虚　配穴是",
+   "back": "心俞、胆俞",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-022",
+   "source": "医学教育网：内科病证的针灸治疗主配穴（2019-09-23）"
+  },
+  {
+   "id": "wbm:RX-WB-023",
+   "kind": "rx_web_main",
+   "front": "失眠·肝火扰神　取穴是",
+   "back": "百会、安眠、神门、三阴交、照海、申脉",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-023",
+   "source": "医学教育网：内科病证的针灸治疗主配穴（2019-09-23）"
+  },
+  {
+   "id": "wba:RX-WB-023",
+   "kind": "rx_web_adjunct",
+   "front": "失眠·肝火扰神　配穴是",
+   "back": "行间、侠溪",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-023",
+   "source": "医学教育网：内科病证的针灸治疗主配穴（2019-09-23）"
+  },
+  {
+   "id": "wbm:RX-WB-024",
+   "kind": "rx_web_main",
+   "front": "失眠·脾胃不和　取穴是",
+   "back": "百会、安眠、神门、三阴交、照海、申脉",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-024",
+   "source": "医学教育网：内科病证的针灸治疗主配穴（2019-09-23）"
+  },
+  {
+   "id": "wba:RX-WB-024",
+   "kind": "rx_web_adjunct",
+   "front": "失眠·脾胃不和　配穴是",
+   "back": "足三里、内关",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-024",
+   "source": "医学教育网：内科病证的针灸治疗主配穴（2019-09-23）"
+  },
+  {
+   "id": "wbm:RX-WB-025",
+   "kind": "rx_web_main",
+   "front": "胃脘痛·寒邪客胃　取穴是",
+   "back": "中脘、足三里、内关",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-025",
+   "source": "医学教育网：内科病证的针灸治疗主配穴（2019-09-23）"
+  },
+  {
+   "id": "wba:RX-WB-025",
+   "kind": "rx_web_adjunct",
+   "front": "胃脘痛·寒邪客胃　配穴是",
+   "back": "胃俞",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-025",
+   "source": "医学教育网：内科病证的针灸治疗主配穴（2019-09-23）"
+  },
+  {
+   "id": "wbm:RX-WB-026",
+   "kind": "rx_web_main",
+   "front": "胃脘痛·饮食伤胃　取穴是",
+   "back": "中脘、足三里、内关",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-026",
+   "source": "医学教育网：内科病证的针灸治疗主配穴（2019-09-23）"
+  },
+  {
+   "id": "wba:RX-WB-026",
+   "kind": "rx_web_adjunct",
+   "front": "胃脘痛·饮食伤胃　配穴是",
+   "back": "梁门、下脘",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-026",
+   "source": "医学教育网：内科病证的针灸治疗主配穴（2019-09-23）"
+  },
+  {
+   "id": "wbm:RX-WB-027",
+   "kind": "rx_web_main",
+   "front": "胃脘痛·肝气犯胃　取穴是",
+   "back": "中脘、足三里、内关",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-027",
+   "source": "医学教育网：内科病证的针灸治疗主配穴（2019-09-23）"
+  },
+  {
+   "id": "wba:RX-WB-027",
+   "kind": "rx_web_adjunct",
+   "front": "胃脘痛·肝气犯胃　配穴是",
+   "back": "期门、太冲",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-027",
+   "source": "医学教育网：内科病证的针灸治疗主配穴（2019-09-23）"
+  },
+  {
+   "id": "wbm:RX-WB-028",
+   "kind": "rx_web_main",
+   "front": "胃脘痛·瘀血停胃　取穴是",
+   "back": "中脘、足三里、内关",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-028",
+   "source": "医学教育网：内科病证的针灸治疗主配穴（2019-09-23）"
+  },
+  {
+   "id": "wba:RX-WB-028",
+   "kind": "rx_web_adjunct",
+   "front": "胃脘痛·瘀血停胃　配穴是",
+   "back": "膈俞、三阴交",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-028",
+   "source": "医学教育网：内科病证的针灸治疗主配穴（2019-09-23）"
+  },
+  {
+   "id": "wbm:RX-WB-029",
+   "kind": "rx_web_main",
+   "front": "胃脘痛·脾胃虚寒　取穴是",
+   "back": "中脘、足三里、内关",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-029",
+   "source": "医学教育网：内科病证的针灸治疗主配穴（2019-09-23）"
+  },
+  {
+   "id": "wba:RX-WB-029",
+   "kind": "rx_web_adjunct",
+   "front": "胃脘痛·脾胃虚寒　配穴是",
+   "back": "关元、脾俞、胃俞",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-029",
+   "source": "医学教育网：内科病证的针灸治疗主配穴（2019-09-23）"
+  },
+  {
+   "id": "wbm:RX-WB-030",
+   "kind": "rx_web_main",
+   "front": "胃脘痛·胃阴不足　取穴是",
+   "back": "中脘、足三里、内关",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-030",
+   "source": "医学教育网：内科病证的针灸治疗主配穴（2019-09-23）"
+  },
+  {
+   "id": "wba:RX-WB-030",
+   "kind": "rx_web_adjunct",
+   "front": "胃脘痛·胃阴不足　配穴是",
+   "back": "胃俞、三阴交、内庭",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-030",
+   "source": "医学教育网：内科病证的针灸治疗主配穴（2019-09-23）"
+  },
+  {
+   "id": "wbm:RX-WB-031",
+   "kind": "rx_web_main",
+   "front": "便秘·热秘　取穴是",
+   "back": "天枢、大肠俞、上巨虚、支沟",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-031",
+   "source": "医学教育网：内科病证的针灸治疗主配穴（2019-09-23）"
+  },
+  {
+   "id": "wba:RX-WB-031",
+   "kind": "rx_web_adjunct",
+   "front": "便秘·热秘　配穴是",
+   "back": "合谷、曲池",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-031",
+   "source": "医学教育网：内科病证的针灸治疗主配穴（2019-09-23）"
+  },
+  {
+   "id": "wbm:RX-WB-032",
+   "kind": "rx_web_main",
+   "front": "便秘·气秘　取穴是",
+   "back": "天枢、大肠俞、上巨虚、支沟",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-032",
+   "source": "医学教育网：内科病证的针灸治疗主配穴（2019-09-23）"
+  },
+  {
+   "id": "wba:RX-WB-032",
+   "kind": "rx_web_adjunct",
+   "front": "便秘·气秘　配穴是",
+   "back": "太冲、中脘",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-032",
+   "source": "医学教育网：内科病证的针灸治疗主配穴（2019-09-23）"
+  },
+  {
+   "id": "wbm:RX-WB-033",
+   "kind": "rx_web_main",
+   "front": "便秘·冷秘　取穴是",
+   "back": "天枢、大肠俞、上巨虚、支沟",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-033",
+   "source": "医学教育网：内科病证的针灸治疗主配穴（2019-09-23）"
+  },
+  {
+   "id": "wba:RX-WB-033",
+   "kind": "rx_web_adjunct",
+   "front": "便秘·冷秘　配穴是",
+   "back": "神阙、关元",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-033",
+   "source": "医学教育网：内科病证的针灸治疗主配穴（2019-09-23）"
+  },
+  {
+   "id": "wbm:RX-WB-034",
+   "kind": "rx_web_main",
+   "front": "便秘·虚秘　取穴是",
+   "back": "天枢、大肠俞、上巨虚、支沟",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-034",
+   "source": "医学教育网：内科病证的针灸治疗主配穴（2019-09-23）"
+  },
+  {
+   "id": "wba:RX-WB-034",
+   "kind": "rx_web_adjunct",
+   "front": "便秘·虚秘　配穴是",
+   "back": "足三里、脾俞、气海",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-034",
+   "source": "医学教育网：内科病证的针灸治疗主配穴（2019-09-23）"
+  },
+  {
+   "id": "wbm:RX-WB-035",
+   "kind": "rx_web_main",
+   "front": "腰痛·寒湿　取穴是",
+   "back": "大肠俞、委中",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-035",
+   "source": "医学教育网：内科病证的针灸治疗主配穴（2019-09-23）"
+  },
+  {
+   "id": "wba:RX-WB-035",
+   "kind": "rx_web_adjunct",
+   "front": "腰痛·寒湿　配穴是",
+   "back": "命门、腰阳关",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-035",
+   "source": "医学教育网：内科病证的针灸治疗主配穴（2019-09-23）"
+  },
+  {
+   "id": "wbm:RX-WB-036",
+   "kind": "rx_web_main",
+   "front": "腰痛·瘀血　取穴是",
+   "back": "大肠俞、委中",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-036",
+   "source": "医学教育网：内科病证的针灸治疗主配穴（2019-09-23）"
+  },
+  {
+   "id": "wba:RX-WB-036",
+   "kind": "rx_web_adjunct",
+   "front": "腰痛·瘀血　配穴是",
+   "back": "膈俞、次髎",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-036",
+   "source": "医学教育网：内科病证的针灸治疗主配穴（2019-09-23）"
+  },
+  {
+   "id": "wbm:RX-WB-037",
+   "kind": "rx_web_main",
+   "front": "腰痛·肾虚　取穴是",
+   "back": "大肠俞、委中",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-037",
+   "source": "医学教育网：内科病证的针灸治疗主配穴（2019-09-23）"
+  },
+  {
+   "id": "wba:RX-WB-037",
+   "kind": "rx_web_adjunct",
+   "front": "腰痛·肾虚　配穴是",
+   "back": "肾俞、太溪",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-037",
+   "source": "医学教育网：内科病证的针灸治疗主配穴（2019-09-23）"
+  },
+  {
+   "id": "wbm:RX-WB-038",
+   "kind": "rx_web_main",
+   "front": "痛经·气滞血瘀　取穴是",
+   "back": "中极、次髎、地机、三阴交、十七椎",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-038",
+   "source": "医学教育网：妇儿科病证的针灸治疗（2020-09-06）"
+  },
+  {
+   "id": "wba:RX-WB-038",
+   "kind": "rx_web_adjunct",
+   "front": "痛经·气滞血瘀　配穴是",
+   "back": "太冲、血海",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-038",
+   "source": "医学教育网：妇儿科病证的针灸治疗（2020-09-06）"
+  },
+  {
+   "id": "wbm:RX-WB-039",
+   "kind": "rx_web_main",
+   "front": "痛经·寒凝血瘀　取穴是",
+   "back": "中极、次髎、地机、三阴交、十七椎",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-039",
+   "source": "医学教育网：妇儿科病证的针灸治疗（2020-09-06）"
+  },
+  {
+   "id": "wba:RX-WB-039",
+   "kind": "rx_web_adjunct",
+   "front": "痛经·寒凝血瘀　配穴是",
+   "back": "关元、归来",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-039",
+   "source": "医学教育网：妇儿科病证的针灸治疗（2020-09-06）"
+  },
+  {
+   "id": "wbm:RX-WB-040",
+   "kind": "rx_web_main",
+   "front": "痛经·气血虚弱　取穴是",
+   "back": "关元、足三里、三阴交、十七椎",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-040",
+   "source": "医学教育网：妇儿科病证的针灸治疗（2020-09-06）"
+  },
+  {
+   "id": "wba:RX-WB-040",
+   "kind": "rx_web_adjunct",
+   "front": "痛经·气血虚弱　配穴是",
+   "back": "气海、脾俞",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-040",
+   "source": "医学教育网：妇儿科病证的针灸治疗（2020-09-06）"
+  },
+  {
+   "id": "wbm:RX-WB-041",
+   "kind": "rx_web_main",
+   "front": "痛经·肾气亏损　取穴是",
+   "back": "关元、足三里、三阴交、十七椎",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-041",
+   "source": "医学教育网：妇儿科病证的针灸治疗（2020-09-06）"
+  },
+  {
+   "id": "wba:RX-WB-041",
+   "kind": "rx_web_adjunct",
+   "front": "痛经·肾气亏损　配穴是",
+   "back": "太溪、肾俞",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-041",
+   "source": "医学教育网：妇儿科病证的针灸治疗（2020-09-06）"
+  },
+  {
+   "id": "wbm:RX-WB-042",
+   "kind": "rx_web_main",
+   "front": "月经不调·实热　取穴是",
+   "back": "关元、三阴交、血海",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-042",
+   "source": "医学教育网：妇儿科病证的针灸治疗（2020-09-06）"
+  },
+  {
+   "id": "wba:RX-WB-042",
+   "kind": "rx_web_adjunct",
+   "front": "月经不调·实热　配穴是",
+   "back": "行间",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-042",
+   "source": "医学教育网：妇儿科病证的针灸治疗（2020-09-06）"
+  },
+  {
+   "id": "wbm:RX-WB-043",
+   "kind": "rx_web_main",
+   "front": "月经不调·虚热　取穴是",
+   "back": "关元、三阴交、血海",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-043",
+   "source": "医学教育网：妇儿科病证的针灸治疗（2020-09-06）"
+  },
+  {
+   "id": "wba:RX-WB-043",
+   "kind": "rx_web_adjunct",
+   "front": "月经不调·虚热　配穴是",
+   "back": "太溪",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-043",
+   "source": "医学教育网：妇儿科病证的针灸治疗（2020-09-06）"
+  },
+  {
+   "id": "wbm:RX-WB-044",
+   "kind": "rx_web_main",
+   "front": "月经不调·气虚　取穴是",
+   "back": "关元、三阴交、血海",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-044",
+   "source": "医学教育网：妇儿科病证的针灸治疗（2020-09-06）"
+  },
+  {
+   "id": "wba:RX-WB-044",
+   "kind": "rx_web_adjunct",
+   "front": "月经不调·气虚　配穴是",
+   "back": "足三里、脾俞",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-044",
+   "source": "医学教育网：妇儿科病证的针灸治疗（2020-09-06）"
+  },
+  {
+   "id": "wbm:RX-WB-045",
+   "kind": "rx_web_main",
+   "front": "月经不调·寒凝　取穴是",
+   "back": "气海、三阴交、归来",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-045",
+   "source": "医学教育网：妇儿科病证的针灸治疗（2020-09-06）"
+  },
+  {
+   "id": "wba:RX-WB-045",
+   "kind": "rx_web_adjunct",
+   "front": "月经不调·寒凝　配穴是",
+   "back": "关元、命门",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-045",
+   "source": "医学教育网：妇儿科病证的针灸治疗（2020-09-06）"
+  },
+  {
+   "id": "wbm:RX-WB-046",
+   "kind": "rx_web_main",
+   "front": "月经不调·血虚　取穴是",
+   "back": "气海、三阴交、归来",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-046",
+   "source": "医学教育网：妇儿科病证的针灸治疗（2020-09-06）"
+  },
+  {
+   "id": "wba:RX-WB-046",
+   "kind": "rx_web_adjunct",
+   "front": "月经不调·血虚　配穴是",
+   "back": "足三里、血海",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-046",
+   "source": "医学教育网：妇儿科病证的针灸治疗（2020-09-06）"
+  },
+  {
+   "id": "wbm:RX-WB-047",
+   "kind": "rx_web_main",
+   "front": "月经不调·肝郁　取穴是",
+   "back": "关元、三阴交、肝俞",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-047",
+   "source": "医学教育网：妇儿科病证的针灸治疗（2020-09-06）"
+  },
+  {
+   "id": "wba:RX-WB-047",
+   "kind": "rx_web_adjunct",
+   "front": "月经不调·肝郁　配穴是",
+   "back": "期门、太冲",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-047",
+   "source": "医学教育网：妇儿科病证的针灸治疗（2020-09-06）"
+  },
+  {
+   "id": "wbm:RX-WB-048",
+   "kind": "rx_web_main",
+   "front": "月经不调·肾虚　取穴是",
+   "back": "关元、三阴交、肝俞",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-048",
+   "source": "医学教育网：妇儿科病证的针灸治疗（2020-09-06）"
+  },
+  {
+   "id": "wba:RX-WB-048",
+   "kind": "rx_web_adjunct",
+   "front": "月经不调·肾虚　配穴是",
+   "back": "肾俞、太溪",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-048",
+   "source": "医学教育网：妇儿科病证的针灸治疗（2020-09-06）"
+  },
+  {
+   "id": "wbm:RX-WB-049",
+   "kind": "rx_web_main",
+   "front": "乳少·气血虚弱　取穴是",
+   "back": "乳根、膻中、少泽",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-049",
+   "source": "医学教育网：妇儿科病证的针灸治疗（2020-09-06）"
+  },
+  {
+   "id": "wba:RX-WB-049",
+   "kind": "rx_web_adjunct",
+   "front": "乳少·气血虚弱　配穴是",
+   "back": "足三里、脾俞、胃俞",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-049",
+   "source": "医学教育网：妇儿科病证的针灸治疗（2020-09-06）"
+  },
+  {
+   "id": "wbm:RX-WB-050",
+   "kind": "rx_web_main",
+   "front": "乳少·肝郁气滞　取穴是",
+   "back": "乳根、膻中、少泽",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-050",
+   "source": "医学教育网：妇儿科病证的针灸治疗（2020-09-06）"
+  },
+  {
+   "id": "wba:RX-WB-050",
+   "kind": "rx_web_adjunct",
+   "front": "乳少·肝郁气滞　配穴是",
+   "back": "太冲、内关",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-050",
+   "source": "医学教育网：妇儿科病证的针灸治疗（2020-09-06）"
+  },
+  {
+   "id": "wbm:RX-WB-051",
+   "kind": "rx_web_main",
+   "front": "耳鸣耳聋·外感风邪　取穴是",
+   "back": "听会、翳风、中渚、侠溪",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-051",
+   "source": "医学教育网：五官科病证的针灸治疗（2020-09-06）"
+  },
+  {
+   "id": "wba:RX-WB-051",
+   "kind": "rx_web_adjunct",
+   "front": "耳鸣耳聋·外感风邪　配穴是",
+   "back": "外关、合谷",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-051",
+   "source": "医学教育网：五官科病证的针灸治疗（2020-09-06）"
+  },
+  {
+   "id": "wbm:RX-WB-052",
+   "kind": "rx_web_main",
+   "front": "耳鸣耳聋·肝胆火盛　取穴是",
+   "back": "听会、翳风、中渚、侠溪",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-052",
+   "source": "医学教育网：五官科病证的针灸治疗（2020-09-06）"
+  },
+  {
+   "id": "wba:RX-WB-052",
+   "kind": "rx_web_adjunct",
+   "front": "耳鸣耳聋·肝胆火盛　配穴是",
+   "back": "行间、丘墟",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-052",
+   "source": "医学教育网：五官科病证的针灸治疗（2020-09-06）"
+  },
+  {
+   "id": "wbm:RX-WB-053",
+   "kind": "rx_web_main",
+   "front": "耳鸣耳聋·痰火郁结　取穴是",
+   "back": "听会、翳风、中渚、侠溪",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-053",
+   "source": "医学教育网：五官科病证的针灸治疗（2020-09-06）"
+  },
+  {
+   "id": "wba:RX-WB-053",
+   "kind": "rx_web_adjunct",
+   "front": "耳鸣耳聋·痰火郁结　配穴是",
+   "back": "丰隆、阴陵泉",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-053",
+   "source": "医学教育网：五官科病证的针灸治疗（2020-09-06）"
+  },
+  {
+   "id": "wbm:RX-WB-054",
+   "kind": "rx_web_main",
+   "front": "耳鸣耳聋·脾胃虚弱　取穴是",
+   "back": "听宫、翳风、太溪、肾俞",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-054",
+   "source": "医学教育网：五官科病证的针灸治疗（2020-09-06）"
+  },
+  {
+   "id": "wba:RX-WB-054",
+   "kind": "rx_web_adjunct",
+   "front": "耳鸣耳聋·脾胃虚弱　配穴是",
+   "back": "气海、足三里",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-054",
+   "source": "医学教育网：五官科病证的针灸治疗（2020-09-06）"
+  },
+  {
+   "id": "wbm:RX-WB-055",
+   "kind": "rx_web_main",
+   "front": "耳鸣耳聋·虚证　取穴是",
+   "back": "听宫、翳风、太溪、肾俞",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-055",
+   "source": "医学教育网：五官科病证的针灸治疗（2020-09-06）"
+  },
+  {
+   "id": "wbm:RX-WB-056",
+   "kind": "rx_web_main",
+   "front": "鼻渊·肺经风热　取穴是",
+   "back": "列缺、合谷、迎香、印堂",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-056",
+   "source": "岳阳医院：鼻渊（岳阳科普）"
+  },
+  {
+   "id": "wba:RX-WB-056",
+   "kind": "rx_web_adjunct",
+   "front": "鼻渊·肺经风热　配穴是",
+   "back": "少商",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-056",
+   "source": "岳阳医院：鼻渊（岳阳科普）"
+  },
+  {
+   "id": "wbm:RX-WB-057",
+   "kind": "rx_web_main",
+   "front": "鼻渊·肝胆郁热　取穴是",
+   "back": "列缺、合谷、迎香、印堂",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-057",
+   "source": "岳阳医院：鼻渊（岳阳科普）"
+  },
+  {
+   "id": "wba:RX-WB-057",
+   "kind": "rx_web_adjunct",
+   "front": "鼻渊·肝胆郁热　配穴是",
+   "back": "行间",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-057",
+   "source": "岳阳医院：鼻渊（岳阳科普）"
+  },
+  {
+   "id": "wbm:RX-WB-058",
+   "kind": "rx_web_main",
+   "front": "鼻渊·脾经湿热　取穴是",
+   "back": "列缺、合谷、迎香、印堂",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-058",
+   "source": "岳阳医院：鼻渊（岳阳科普）"
+  },
+  {
+   "id": "wba:RX-WB-058",
+   "kind": "rx_web_adjunct",
+   "front": "鼻渊·脾经湿热　配穴是",
+   "back": "阴陵泉",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-058",
+   "source": "岳阳医院：鼻渊（岳阳科普）"
+  },
+  {
+   "id": "wbm:RX-WB-059",
+   "kind": "rx_web_main",
+   "front": "牙痛·风火　取穴是",
+   "back": "合谷、颊车、下关",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-059",
+   "source": "医学教育网：五官科病证的针灸治疗（2020-09-06）"
+  },
+  {
+   "id": "wba:RX-WB-059",
+   "kind": "rx_web_adjunct",
+   "front": "牙痛·风火　配穴是",
+   "back": "外关、风池",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-059",
+   "source": "医学教育网：五官科病证的针灸治疗（2020-09-06）"
+  },
+  {
+   "id": "wbm:RX-WB-060",
+   "kind": "rx_web_main",
+   "front": "牙痛·胃火　取穴是",
+   "back": "合谷、颊车、下关",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-060",
+   "source": "医学教育网：五官科病证的针灸治疗（2020-09-06）"
+  },
+  {
+   "id": "wba:RX-WB-060",
+   "kind": "rx_web_adjunct",
+   "front": "牙痛·胃火　配穴是",
+   "back": "内庭、二间",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-060",
+   "source": "医学教育网：五官科病证的针灸治疗（2020-09-06）"
+  },
+  {
+   "id": "wbm:RX-WB-061",
+   "kind": "rx_web_main",
+   "front": "牙痛·虚火　取穴是",
+   "back": "合谷、颊车、下关",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-061",
+   "source": "医学教育网：五官科病证的针灸治疗（2020-09-06）"
+  },
+  {
+   "id": "wba:RX-WB-061",
+   "kind": "rx_web_adjunct",
+   "front": "牙痛·虚火　配穴是",
+   "back": "太溪、行间",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-061",
+   "source": "医学教育网：五官科病证的针灸治疗（2020-09-06）"
+  },
+  {
+   "id": "wbm:RX-WB-062",
+   "kind": "rx_web_main",
+   "front": "落枕·风寒袭络　取穴是",
+   "back": "外勞宮、天柱、后溪、悬钟",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-062",
+   "source": "医学教育网：瘾疹／蛇串疮／颈椎病／落枕／漏肩风／扭伤的针灸治疗（2020-10-09）"
+  },
+  {
+   "id": "wba:RX-WB-062",
+   "kind": "rx_web_adjunct",
+   "front": "落枕·风寒袭络　配穴是",
+   "back": "风池、合谷",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-062",
+   "source": "医学教育网：瘾疹／蛇串疮／颈椎病／落枕／漏肩风／扭伤的针灸治疗（2020-10-09）"
+  },
+  {
+   "id": "wbm:RX-WB-063",
+   "kind": "rx_web_main",
+   "front": "落枕·气滞血瘀　取穴是",
+   "back": "外勞宮、天柱、后溪、悬钟",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-063",
+   "source": "医学教育网：瘾疹／蛇串疮／颈椎病／落枕／漏肩风／扭伤的针灸治疗（2020-10-09）"
+  },
+  {
+   "id": "wba:RX-WB-063",
+   "kind": "rx_web_adjunct",
+   "front": "落枕·气滞血瘀　配穴是",
+   "back": "内关、合谷",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-063",
+   "source": "医学教育网：瘾疹／蛇串疮／颈椎病／落枕／漏肩风／扭伤的针灸治疗（2020-10-09）"
+  },
+  {
+   "id": "wbm:RX-WB-064",
+   "kind": "rx_web_main",
+   "front": "颈椎病·外邪内侵　取穴是",
+   "back": "夾脊、天柱、风池、曲池、悬钟",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-064",
+   "source": "医学教育网：瘾疹／蛇串疮／颈椎病／落枕／漏肩风／扭伤的针灸治疗（2020-10-09）"
+  },
+  {
+   "id": "wba:RX-WB-064",
+   "kind": "rx_web_adjunct",
+   "front": "颈椎病·外邪内侵　配穴是",
+   "back": "合谷、列缺",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-064",
+   "source": "医学教育网：瘾疹／蛇串疮／颈椎病／落枕／漏肩风／扭伤的针灸治疗（2020-10-09）"
+  },
+  {
+   "id": "wbm:RX-WB-065",
+   "kind": "rx_web_main",
+   "front": "颈椎病·气滞血瘀　取穴是",
+   "back": "夾脊、天柱、风池、曲池、悬钟",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-065",
+   "source": "医学教育网：瘾疹／蛇串疮／颈椎病／落枕／漏肩风／扭伤的针灸治疗（2020-10-09）"
+  },
+  {
+   "id": "wba:RX-WB-065",
+   "kind": "rx_web_adjunct",
+   "front": "颈椎病·气滞血瘀　配穴是",
+   "back": "膈俞、合谷",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-065",
+   "source": "医学教育网：瘾疹／蛇串疮／颈椎病／落枕／漏肩风／扭伤的针灸治疗（2020-10-09）"
+  },
+  {
+   "id": "wbm:RX-WB-066",
+   "kind": "rx_web_main",
+   "front": "颈椎病·肝肾不足　取穴是",
+   "back": "夾脊、天柱、风池、曲池、悬钟",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-066",
+   "source": "医学教育网：瘾疹／蛇串疮／颈椎病／落枕／漏肩风／扭伤的针灸治疗（2020-10-09）"
+  },
+  {
+   "id": "wba:RX-WB-066",
+   "kind": "rx_web_adjunct",
+   "front": "颈椎病·肝肾不足　配穴是",
+   "back": "肝俞、肾俞",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-066",
+   "source": "医学教育网：瘾疹／蛇串疮／颈椎病／落枕／漏肩风／扭伤的针灸治疗（2020-10-09）"
+  },
+  {
+   "id": "wbm:RX-WB-067",
+   "kind": "rx_web_main",
+   "front": "肩周炎·外邪内侵　取穴是",
+   "back": "肩髃、肩髎、肩贞、阳陵泉、条口、承山",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-067",
+   "source": "医学教育网：瘾疹／蛇串疮／颈椎病／落枕／漏肩风／扭伤的针灸治疗（2020-10-09）"
+  },
+  {
+   "id": "wba:RX-WB-067",
+   "kind": "rx_web_adjunct",
+   "front": "肩周炎·外邪内侵　配穴是",
+   "back": "合谷、风池",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-067",
+   "source": "医学教育网：瘾疹／蛇串疮／颈椎病／落枕／漏肩风／扭伤的针灸治疗（2020-10-09）"
+  },
+  {
+   "id": "wbm:RX-WB-068",
+   "kind": "rx_web_main",
+   "front": "肩周炎·气滞血瘀　取穴是",
+   "back": "肩髃、肩髎、肩贞、阳陵泉、条口、承山",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-068",
+   "source": "医学教育网：瘾疹／蛇串疮／颈椎病／落枕／漏肩风／扭伤的针灸治疗（2020-10-09）"
+  },
+  {
+   "id": "wba:RX-WB-068",
+   "kind": "rx_web_adjunct",
+   "front": "肩周炎·气滞血瘀　配穴是",
+   "back": "内关、膈俞",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-068",
+   "source": "医学教育网：瘾疹／蛇串疮／颈椎病／落枕／漏肩风／扭伤的针灸治疗（2020-10-09）"
+  },
+  {
+   "id": "wbm:RX-WB-069",
+   "kind": "rx_web_main",
+   "front": "肩周炎·气血虚弱　取穴是",
+   "back": "肩髃、肩髎、肩贞、阳陵泉、条口、承山",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-069",
+   "source": "医学教育网：瘾疹／蛇串疮／颈椎病／落枕／漏肩风／扭伤的针灸治疗（2020-10-09）"
+  },
+  {
+   "id": "wba:RX-WB-069",
+   "kind": "rx_web_adjunct",
+   "front": "肩周炎·气血虚弱　配穴是",
+   "back": "足三里、气海",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-069",
+   "source": "医学教育网：瘾疹／蛇串疮／颈椎病／落枕／漏肩风／扭伤的针灸治疗（2020-10-09）"
+  },
+  {
+   "id": "wbm:RX-WB-070",
+   "kind": "rx_web_main",
+   "front": "遗尿·肾气不足　取穴是",
+   "back": "关元、中极、膀胱俞、三阴交",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-070",
+   "source": "医学教育网：妇儿科病证的针灸治疗（2020-09-06）"
+  },
+  {
+   "id": "wba:RX-WB-070",
+   "kind": "rx_web_adjunct",
+   "front": "遗尿·肾气不足　配穴是",
+   "back": "肾俞、命门、太溪",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-070",
+   "source": "医学教育网：妇儿科病证的针灸治疗（2020-09-06）"
+  },
+  {
+   "id": "wbm:RX-WB-071",
+   "kind": "rx_web_main",
+   "front": "遗尿·脾肺气虚　取穴是",
+   "back": "关元、中极、膀胱俞、三阴交",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-071",
+   "source": "医学教育网：妇儿科病证的针灸治疗（2020-09-06）"
+  },
+  {
+   "id": "wba:RX-WB-071",
+   "kind": "rx_web_adjunct",
+   "front": "遗尿·脾肺气虚　配穴是",
+   "back": "肺俞、气海、足三里",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-071",
+   "source": "医学教育网：妇儿科病证的针灸治疗（2020-09-06）"
+  },
+  {
+   "id": "wbm:RX-WB-072",
+   "kind": "rx_web_main",
+   "front": "遗尿·肝经郁热　取穴是",
+   "back": "关元、中极、膀胱俞、三阴交",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-072",
+   "source": "医学教育网：妇儿科病证的针灸治疗（2020-09-06）"
+  },
+  {
+   "id": "wba:RX-WB-072",
+   "kind": "rx_web_adjunct",
+   "front": "遗尿·肝经郁热　配穴是",
+   "back": "行间、阳陵泉",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-072",
+   "source": "医学教育网：妇儿科病证的针灸治疗（2020-09-06）"
+  },
+  {
+   "id": "wbm:RX-WB-073",
+   "kind": "rx_web_main",
+   "front": "小儿泄泻·通用　取穴是",
+   "back": "足三里、中脘、天枢、脾俞",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "診療指南"
+   ],
+   "ref": "/rx/#RX-WB-073",
+   "source": "《中医儿科常见病诊疗指南·小儿泄泻》"
+  },
+  {
+   "id": "wbm:RX-WB-074",
+   "kind": "rx_web_main",
+   "front": "瘾疹·风热犯表　取穴是",
+   "back": "曲池、合谷、血海、膈俞、三阴交",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-074",
+   "source": "医学教育网：瘾疹／蛇串疮／颈椎病／落枕／漏肩风／扭伤的针灸治疗（2020-10-09）"
+  },
+  {
+   "id": "wba:RX-WB-074",
+   "kind": "rx_web_adjunct",
+   "front": "瘾疹·风热犯表　配穴是",
+   "back": "大椎、风门",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-074",
+   "source": "医学教育网：瘾疹／蛇串疮／颈椎病／落枕／漏肩风／扭伤的针灸治疗（2020-10-09）"
+  },
+  {
+   "id": "wbm:RX-WB-075",
+   "kind": "rx_web_main",
+   "front": "瘾疹·风寒束表　取穴是",
+   "back": "曲池、合谷、血海、膈俞、三阴交",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-075",
+   "source": "医学教育网：瘾疹／蛇串疮／颈椎病／落枕／漏肩风／扭伤的针灸治疗（2020-10-09）"
+  },
+  {
+   "id": "wba:RX-WB-075",
+   "kind": "rx_web_adjunct",
+   "front": "瘾疹·风寒束表　配穴是",
+   "back": "风门、肺俞",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-075",
+   "source": "医学教育网：瘾疹／蛇串疮／颈椎病／落枕／漏肩风／扭伤的针灸治疗（2020-10-09）"
+  },
+  {
+   "id": "wbm:RX-WB-076",
+   "kind": "rx_web_main",
+   "front": "瘾疹·胃肠积热　取穴是",
+   "back": "曲池、合谷、血海、膈俞、三阴交",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-076",
+   "source": "医学教育网：瘾疹／蛇串疮／颈椎病／落枕／漏肩风／扭伤的针灸治疗（2020-10-09）"
+  },
+  {
+   "id": "wba:RX-WB-076",
+   "kind": "rx_web_adjunct",
+   "front": "瘾疹·胃肠积热　配穴是",
+   "back": "天枢、足三里",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-076",
+   "source": "医学教育网：瘾疹／蛇串疮／颈椎病／落枕／漏肩风／扭伤的针灸治疗（2020-10-09）"
+  },
+  {
+   "id": "wbm:RX-WB-077",
+   "kind": "rx_web_main",
+   "front": "瘾疹·血虚风燥　取穴是",
+   "back": "曲池、合谷、血海、膈俞、三阴交",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-077",
+   "source": "医学教育网：瘾疹／蛇串疮／颈椎病／落枕／漏肩风／扭伤的针灸治疗（2020-10-09）"
+  },
+  {
+   "id": "wba:RX-WB-077",
+   "kind": "rx_web_adjunct",
+   "front": "瘾疹·血虚风燥　配穴是",
+   "back": "脾俞、足三里",
+   "tags": [
+    "acu-nexus",
+    "針方",
+    "網絡科普"
+   ],
+   "ref": "/rx/#RX-WB-077",
+   "source": "医学教育网：瘾疹／蛇串疮／颈椎病／落枕／漏肩风／扭伤的针灸治疗（2020-10-09）"
   },
   {
    "id": "dsm:palm-huo-xing",
